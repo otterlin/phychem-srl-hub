@@ -440,7 +440,7 @@
       <div>
         <span class="hero-tag">國中理化（第三～六冊｜八上至九下）• 科技輔助自主學習四學模式 • 數位實驗室總入口</span>
         <h1>⚛️ 國中理化自主學習總入口網（光・力・熱・電・化學）</h1>
-        <p>一站串聯國中理化各冊公開授課與自主學習資源！首發旗艦單元 <strong>八上第 4 章《光學：反射・折射・透鏡成像與色散》</strong> 已完整上線（含互動實驗室、4 關光路排序、8 格光學向量填圖錯題看板、原創 AI 彩漫學習單與 Google Sheet 教師後台），並持續擴充八下～九下核心單元！</p>
+        <p>一站串聯國中理化各冊公開授課與自主學習資源！目前已上線 <strong>八上 1～2 章《測量、密度與水溶液濃度》</strong> 與 <strong>八上第 4 章《光學：反射・折射・透鏡成像與色散》</strong>（皆含互動實驗室、4 關路徑排序、8 格向量填圖錯題看板、人物情境漫畫學習單與 Google Sheet 教師後台），並持續擴充八下～九下核心單元！</p>
       </div>
       <div class="hero-qr" id="openMasterQrBtn" title="點擊放大投影理化總入口 QR Code">
         <img id="masterQrImg" src="" alt="理化總入口 QR Code" />
@@ -479,7 +479,7 @@
     <!-- Semester / Status Filter Bar -->
     <div class="filter-bar" id="filterBar">
       <button class="filter-btn active" data-f="all" type="button">⚛️ 全部理化單元</button>
-      <button class="filter-btn" data-f="live" type="button">🟢 已上線可用（1）</button>
+      <button class="filter-btn" data-f="live" type="button">🟢 已上線可用（2）</button>
       <button class="filter-btn" data-f="g8a" type="button">📘 八上理化（光・波・熱・物質）</button>
       <button class="filter-btn" data-f="g8b" type="button">🧪 八下理化（化學反應・酸鹼・力）</button>
       <button class="filter-btn" data-f="g9a" type="button">⚡ 九上理化（運動・牛頓・功與能・電）</button>
@@ -514,6 +514,14 @@
             </tr>
           </thead>
           <tbody>
+            <tr>
+              <td><strong style="color:var(--teal);">八上 1～2 章｜測量、密度與水溶液濃度</strong></td>
+              <td>《量測大偵探：密度天平與濃度調配戰》</td>
+              <td>食鹽水五體積總質量 M-V 斜率實測（含空量筒 40g）</td>
+              <td>排水法測密度、估計值紀錄、粗鹽精製分離、切半密度陷阱</td>
+              <td>估計值／凹液面／D=M/V／M-V圖斜率截距／浮沉／P%／飽和／過濾結晶</td>
+              <td>純物質切半密度不變、濃度分母＝溶質＋溶劑、M-V截距＝空量筒重</td>
+            </tr>
             <tr>
               <td><strong style="color:var(--cyan);">八上 第 4 章｜光學（反射・折射・透鏡與色散）</strong></td>
               <td>《光影神射手：面鏡透鏡與色散大解密》</td>
@@ -563,6 +571,21 @@
 
     const LIVE_UNITS = [
       {
+        id: 'density', sem: 'g8a', theme: 'teal',
+        chap: '八上理化｜第 1～2 章 基本測量與物質世界',
+        title: '⚖️ 測量、密度與水溶液濃度',
+        comic: '⚖️ 人物情境彩漫：《量測大偵探：密度天平與濃度調配戰》',
+        desc: '五體積食鹽水總質量 M-V 斜率與截距實測、4 關排水法／估計值／粗鹽精製與切半密度陷阱排序、專屬 8 格測量密度濃度 SVG 填圖與錯題人數看板！',
+        pills: ['📈 M-V斜率截距', '🧠 4關量測排序', '🩻 密度8格SVG填圖', '📄 雙面人物彩漫單'],
+        hubUrl: 'https://otterlin.github.io/density-lesson-hub/',
+        labUrl: 'https://otterlin.github.io/density-lab/',
+        orderParam: 'order', labelParam: 'label',
+        wsPdf: 'https://otterlin.github.io/density-lesson-hub/downloads/' + encodeURIComponent('01_測量、密度與水溶液濃度_漫畫任務自主學習單.pdf'),
+        keyPdf: 'https://otterlin.github.io/density-lesson-hub/downloads/' + encodeURIComponent('02_測量、密度與水溶液濃度_漫畫任務自主學習單_教師參考答案版.pdf'),
+        signPdf: 'https://otterlin.github.io/density-lesson-hub/downloads/' + encodeURIComponent('03_公開授課觀課簽到單.pdf'),
+        pptxUrl: 'https://otterlin.github.io/density-lesson-hub/downloads/' + encodeURIComponent('01_測量、密度與水溶液濃度_圖解教學簡報.pptx')
+      },
+      {
         id: 'optics', sem: 'g8a', theme: 'sky',
         chap: '八上理化｜第 4 章 光、影像與顏色',
         title: '🔦 光學（反射・折射・透鏡成像與色散）',
@@ -580,7 +603,6 @@
     ];
 
     const PLANNED_UNITS = [
-      { sem: 'g8a', theme: 'teal',   chap: '八上理化｜第 1～2 章', title: '⚖️ 測量、密度與水溶液濃度', desc: '天平量筒實測密度 M-V 關係圖、飽和溶液溶解度與重量百分濃度探究。', pills: ['密度 M-V 曲線', '溶解度實驗'] },
       { sem: 'g8a', theme: 'purple', chap: '八上理化｜第 3 章', title: '🌊 波動與聲音（波速・回聲・音調）', desc: '橫波縱波波形圖辨識、回聲測距計算、響度／音調／音色三要素探究。', pills: ['波形 8 格填圖', '回聲測距實測'] },
       { sem: 'g8a', theme: 'orange', chap: '八上理化｜第 5 章', title: '🔥 溫度與熱（比熱・熱傳播・相變）', desc: '加熱時間-溫度曲線（H=msΔT）、傳導對流輻射與保溫瓶構造解析。', pills: ['比熱加熱曲線', '熱傳播填圖'] },
       { sem: 'g8a', theme: 'amber',  chap: '八上理化｜第 6 章', title: '⚛️ 元素、化合物與原子結構', desc: '週期表金屬／非金屬特性、原子核質子中子電子模型與化學式命名。', pills: ['原子模型填圖', '元素分類排序'] },
