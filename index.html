@@ -429,9 +429,9 @@
     <!-- Cross-Island Navigation -->
     <nav class="island-nav" aria-label="自然科教學島嶼切換">
       <div class="island-tabs">
-        <a class="island-link" href="https://otterlin.github.io/bio7-srl-hub/">🧬 國中生物總入口（18 單元全學年）</a>
+        <a class="island-link" href="https://otterlin.github.io/bio7-srl-hub/">🧬 國中生物總入口（19 單元全學年）</a>
         <a class="island-link active" href="https://otterlin.github.io/phychem-srl-hub/">⚛️ 國中理化總入口（八～九年級）</a>
-        <a class="island-link" href="https://otterlin.github.io/bio7-srl-hub/omr-scanner/" style="border-color:#34d399; color:#86efac;">📷 10分測驗卷 & OMR讀卡系統</a>
+        <a class="island-link" href="https://otterlin.github.io/bio7-srl-hub/omr-scanner/" style="border-color:#34d399; color:#86efac;">📷 10分測驗・線上答題 & OMR診斷</a>
       </div>
       <span style="font-size:0.78rem; color:var(--muted);">🏝️ 國中自然科自主學習四學模式數位教學島嶼</span>
     </nav>
@@ -665,6 +665,7 @@
         const omrId2 = String(19 + idx);
         const quizPdf = `https://otterlin.github.io/bio7-srl-hub/omr-scanner/quizzes/${omrId2}_${u.id}_quiz.pdf`;
         const quizKeyPdf = `https://otterlin.github.io/bio7-srl-hub/omr-scanner/quizzes/${omrId2}_${u.id}_key.pdf`;
+        const onlineQuizUrl = `https://otterlin.github.io/bio7-srl-hub/omr-scanner/quiz.html?unit=${u.id}` + (globalApi ? `&api=${encodeURIComponent(globalApi)}` : '');
         const omrScanUrl = `https://otterlin.github.io/bio7-srl-hub/omr-scanner/?unit=${u.id}` + (globalApi ? `&api=${encodeURIComponent(globalApi)}` : '');
         return `
           <article class="unit-card ${u.theme}">
@@ -683,7 +684,8 @@
               <a class="btn outline" href="${withApi(u.labUrl, u.orderParam)}" target="_blank" style="border-color:#f472b6; color:#fbcfe8;">🧠 4關排序</a>
               <a class="btn outline" href="${withApi(u.labUrl, u.labelParam)}" target="_blank" style="border-color:#2dd4bf; color:#99f6e4;">🩻 8格填圖</a>
               <a class="btn outline" href="${u.wsPdf}" target="_blank">📄 AI彩漫學習單</a>
-              <a class="btn outline" href="${quizPdf}" target="_blank" style="border-color:#facc15; color:#fde047;">📝 10分測驗</a>
+              <a class="btn outline" href="${onlineQuizUrl}" target="_blank" style="border-color:#4ade80; color:#86efac;">📱 線上測驗</a>
+              <a class="btn outline" href="${quizPdf}" target="_blank" style="border-color:#facc15; color:#fde047;">📝 紙本畫卡卷</a>
             </div>
             <div class="teacher-panel">
               <div class="teacher-panel-title">👨‍🏫 教師公開授課・說觀議課・OMR 讀卡與 Google Sheet 管理入口</div>
