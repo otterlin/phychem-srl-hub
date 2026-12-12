@@ -429,8 +429,9 @@
     <!-- Cross-Island Navigation -->
     <nav class="island-nav" aria-label="自然科教學島嶼切換">
       <div class="island-tabs">
-        <a class="island-link" href="https://otterlin.github.io/bio7-srl-hub/">🧬 七上生物總入口（9 單元）</a>
+        <a class="island-link" href="https://otterlin.github.io/bio7-srl-hub/">🧬 國中生物總入口（18 單元全學年）</a>
         <a class="island-link active" href="https://otterlin.github.io/phychem-srl-hub/">⚛️ 國中理化總入口（八～九年級）</a>
+        <a class="island-link" href="https://otterlin.github.io/bio7-srl-hub/omr-scanner/" style="border-color:#34d399; color:#86efac;">📷 10分測驗卷 & OMR讀卡系統</a>
       </div>
       <span style="font-size:0.78rem; color:var(--muted);">🏝️ 國中自然科自主學習四學模式數位教學島嶼</span>
     </nav>
@@ -661,6 +662,10 @@
       const liveGrid = document.getElementById('liveGrid');
       liveGrid.innerHTML = shownLive.map(u => {
         const idx = LIVE_UNITS.indexOf(u);
+        const omrId2 = String(19 + idx);
+        const quizPdf = `https://otterlin.github.io/bio7-srl-hub/omr-scanner/quizzes/${omrId2}_${u.id}_quiz.pdf`;
+        const quizKeyPdf = `https://otterlin.github.io/bio7-srl-hub/omr-scanner/quizzes/${omrId2}_${u.id}_key.pdf`;
+        const omrScanUrl = `https://otterlin.github.io/bio7-srl-hub/omr-scanner/?unit=${u.id}` + (globalApi ? `&api=${encodeURIComponent(globalApi)}` : '');
         return `
           <article class="unit-card ${u.theme}">
             <div class="unit-head">
@@ -678,15 +683,18 @@
               <a class="btn outline" href="${withApi(u.labUrl, u.orderParam)}" target="_blank" style="border-color:#f472b6; color:#fbcfe8;">🧠 4關排序</a>
               <a class="btn outline" href="${withApi(u.labUrl, u.labelParam)}" target="_blank" style="border-color:#2dd4bf; color:#99f6e4;">🩻 8格填圖</a>
               <a class="btn outline" href="${u.wsPdf}" target="_blank">📄 AI彩漫學習單</a>
+              <a class="btn outline" href="${quizPdf}" target="_blank" style="border-color:#facc15; color:#fde047;">📝 10分測驗</a>
             </div>
             <div class="teacher-panel">
-              <div class="teacher-panel-title">👨‍🏫 教師公開授課・說觀議課・Google Sheet 管理入口</div>
+              <div class="teacher-panel-title">👨‍🏫 教師公開授課・說觀議課・OMR 讀卡與 Google Sheet 管理入口</div>
               <div class="btn-row" style="margin-top:0;">
                 <a class="btn sky sm" href="${withApi(u.hubUrl)}" target="_blank">🏫 單元公開課入口網</a>
+                <a class="btn emerald sm" href="${omrScanUrl}" target="_blank">📷 OMR 讀卡</a>
                 <a class="btn teal sm" href="${withApi(u.hubUrl, '', '#admin')}" target="_blank">⚙️ 教師管理後台</a>
                 <a class="btn amber sm" href="${withApi(u.hubUrl, '', '#feedback')}" target="_blank">📝 線上議課表</a>
                 <a class="btn outline sm" href="${u.pptxUrl}" download>📊 簡報 PPTX</a>
-                <a class="btn outline sm" href="${u.keyPdf}" target="_blank">✅ 參考答案</a>
+                <a class="btn outline sm" href="${u.keyPdf}" target="_blank">✅ 學習單解答</a>
+                <a class="btn outline sm" href="${quizKeyPdf}" target="_blank" style="border-color:#34d399; color:#86efac;">✅ 測驗卷解答</a>
                 <a class="btn outline sm" href="${u.signPdf}" target="_blank">✍️ 1頁簽到單</a>
               </div>
             </div>
