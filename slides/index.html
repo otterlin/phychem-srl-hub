@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🖥️ 線上互動網頁簡報（全學年 45 單元）｜自主學習數位教學島嶼</title>
+  <style>
+    :root {
+      --bg: #070d1b;
+      --card: rgba(20, 31, 56, 0.92);
+      --border: rgba(148, 163, 184, 0.25);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --teal: #2dd4bf;
+      --green: #4ade80;
+      --amber: #facc15;
+      --orange: #fb923c;
+      --rose: #fb7185;
+      --purple: #c084fc;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: radial-gradient(circle at 18% 12%, #172554 0%, #070d1b 70%);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* Top Control Bar */
+    .topbar {
+      flex-shrink: 0;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 8px 16px; background: rgba(9, 15, 29, 0.96);
+      border-bottom: 1px solid var(--border); flex-wrap: wrap; z-index: 40;
+    }
+    .tb-left, .tb-mid, .tb-right { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .unit-sel {
+      background: #0f172a; color: #f8fafc; border: 1px solid rgba(56, 189, 248, 0.5);
+      border-radius: 10px; padding: 6px 10px; font-size: 0.84rem; font-weight: 800;
+      font-family: inherit; max-width: 310px; cursor: pointer;
+    }
+    .tbtn {
+      background: rgba(255, 255, 255, 0.07); border: 1px solid var(--border);
+      color: #f8fafc; padding: 5px 11px; border-radius: 9px; font-size: 0.8rem;
+      font-weight: 800; cursor: pointer; font-family: inherit; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 4px; transition: all 0.14s;
+    }
+    .tbtn:hover { border-color: var(--cyan); background: rgba(56, 189, 248, 0.18); }
+    .tbtn.active { background: linear-gradient(135deg, #0ea5e9, #6366f1); border-color: transparent; }
+    .tbtn.pen-on { background: linear-gradient(135deg, #f43f5e, #ea580c); border-color: transparent; }
+    .dots { display: flex; gap: 5px; align-items: center; }
+    .dot {
+      width: 9px; height: 9px; border-radius: 999px; background: rgba(255, 255, 255, 0.22);
+      cursor: pointer; transition: all 0.2s;
+    }
+    .dot.active { width: 24px; background: var(--cyan); box-shadow: 0 0 8px rgba(56, 189, 248, 0.7); }
+    .timer-pill {
+      display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px;
+      border-radius: 999px; background: rgba(250, 204, 21, 0.14);
+      border: 1px solid rgba(250, 204, 21, 0.45); color: #fde047;
+      font-size: 0.82rem; font-weight: 900; cursor: pointer;
+    }
+
+    /* Slide Viewport */
+    .stage {
+      flex: 1; position: relative; overflow: hidden; display: flex; align-items: stretch;
+    }
+    .slide-scroll {
+      width: 100%; height: 100%; overflow-y: auto; padding: 20px 38px;
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    @media (max-width: 760px) { .slide-scroll { padding: 14px 16px; justify-content: flex-start; } }
+    .slide-inner {
+      max-width: 1200px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 14px;
+    }
+
+    /* Pen Overlay Canvas */
+    #penCanvas {
+      position: absolute; inset: 0; width: 100%; height: 100%; z-index: 35;
+      pointer-events: none;
+    }
+    #penCanvas.drawing { pointer-events: auto; cursor: crosshair; }
+    .pen-bar {
+      display: none; position: absolute; top: 12px; right: 16px; z-index: 38;
+      background: rgba(15, 23, 42, 0.94); border: 1px solid var(--rose);
+      border-radius: 999px; padding: 5px 10px; gap: 7px; align-items: center;
+    }
+    .pen-bar.open { display: flex; }
+    .pdot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #fff; cursor: pointer; }
+
+    /* Slide Typography & Cards */
+    .kicker {
+      display: inline-flex; align-items: center; gap: 8px; align-self: flex-start;
+      padding: 4px 13px; border-radius: 999px; font-size: 0.82rem; font-weight: 800;
+      background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.45); color: #7dd3fc;
+    }
+    .s-title { font-size: clamp(1.45rem, 2.7vw, 2.25rem); font-weight: 900; color: #fff; line-height: 1.25; }
+    .s-sub { font-size: clamp(0.95rem, 1.4vw, 1.15rem); color: #cbd5e1; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 18px 22px; box-shadow: 0 14px 36px rgba(0, 0, 0, 0.4);
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 11px; }
+    @media (max-width: 900px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+
+    /* Objectives Checklist */
+    .obj-item {
+      display: flex; gap: 10px; align-items: flex-start; padding: 11px 14px;
+      border-radius: 12px; background: rgba(15, 23, 42, 0.78);
+      border-left: 4px solid var(--cyan); font-size: 1rem; cursor: pointer;
+    }
+    .obj-item.checked { border-left-color: var(--green); background: rgba(20, 83, 45, 0.3); }
+
+    /* 4-Phase Interactive Flow */
+    .phase-card {
+      background: rgba(15, 23, 42, 0.85); border: 2px solid var(--border);
+      border-radius: 14px; padding: 14px; cursor: pointer; transition: all 0.16s;
+    }
+    .phase-card.active { border-color: var(--amber); background: rgba(30, 41, 59, 0.96); transform: translateY(-2px); }
+
+    /* Misconception Flip Cards */
+    .flip-card {
+      background: rgba(15, 23, 42, 0.88); border: 2px solid rgba(251, 113, 133, 0.5);
+      border-radius: 16px; padding: 18px; cursor: pointer; transition: all 0.2s;
+      display: flex; flex-direction: column; gap: 10px; min-height: 220px;
+    }
+    .flip-card.revealed { border-color: var(--green); background: rgba(6, 78, 59, 0.28); }
+    .flip-ans { display: none; padding-top: 10px; border-top: 1px dashed rgba(74, 222, 128, 0.45); color: #bbf7d0; font-size: 0.95rem; }
+    .flip-card.revealed .flip-ans { display: block; }
+
+    /* Concept Slide Bullets (with focus-reveal) */
+    .b-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+    .b-item {
+      padding: 14px 18px; border-radius: 13px; background: rgba(15, 23, 42, 0.82);
+      border-left: 5px solid var(--cyan); font-size: clamp(1rem, 1.45vw, 1.18rem);
+      color: #f1f5f9; transition: opacity 0.25s, transform 0.25s;
+    }
+    .b-item.dim { opacity: 0.12; filter: blur(4px); cursor: pointer; }
+    .callout {
+      padding: 14px 18px; border-radius: 13px; background: rgba(250, 204, 21, 0.13);
+      border: 1.5px solid rgba(250, 204, 21, 0.5); color: #fef08a;
+      font-size: clamp(0.98rem, 1.35vw, 1.12rem); font-weight: 800;
+    }
+
+    /* 8-Concept Flashcards */
+    .fc-card {
+      background: rgba(15, 23, 42, 0.88); border: 1.8px solid rgba(56, 189, 248, 0.4);
+      border-radius: 13px; padding: 12px 14px; cursor: pointer; min-height: 112px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
+      transition: all 0.16s;
+    }
+    .fc-card.open { border-color: var(--amber); background: rgba(120, 53, 15, 0.25); }
+    .fc-ans { display: none; font-size: 0.92rem; font-weight: 900; color: #fde047; }
+    .fc-card.open .fc-ans { display: block; }
+    .fc-mask { font-size: 0.84rem; font-weight: 800; color: var(--cyan); }
+    .fc-card.open .fc-mask { display: none; }
+
+    /* Interactive 5-Q Classroom Quiz */
+    .q-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .q-opt {
+      width: 100%; text-align: left; padding: 13px 16px; border-radius: 12px;
+      background: rgba(15, 23, 42, 0.85); border: 1.8px solid var(--border);
+      color: #f8fafc; font-size: 1rem; font-weight: 700; cursor: pointer; font-family: inherit;
+      transition: all 0.14s;
+    }
+    .q-opt:hover { border-color: var(--cyan); }
+    .q-opt.ok { border-color: var(--green); background: rgba(22, 163, 74, 0.3); color: #bbf7d0; }
+    .q-opt.bad { border-color: var(--rose); background: rgba(225, 29, 72, 0.28); color: #fecdd3; }
+
+    /* Embedded Sim Stage */
+    .sim-frame-box {
+      width: 100%; height: min(68vh, 560px); border-radius: 14px; overflow: hidden;
+      border: 2px solid rgba(56, 189, 248, 0.45); background: #050a16;
+    }
+    .sim-frame-box iframe { width: 100%; height: 100%; border: none; }
+
+    /* QR Dispatch Cards */
+    .qr-card {
+      background: rgba(15, 23, 42, 0.9); border: 1.5px solid var(--border);
+      border-radius: 16px; padding: 16px; text-align: center;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+    }
+    .qr-card img { width: 156px; height: 156px; background: #fff; padding: 8px; border-radius: 12px; }
+
+    /* Bottom Footer */
+    .site-footer {
+      flex-shrink: 0; padding: 6px 16px; text-align: center; font-size: 0.78rem;
+      color: #94a3b8; border-top: 1px solid rgba(148, 163, 184, 0.24);
+      background: rgba(9, 15, 29, 0.96); z-index: 40;
+    }
+    .site-footer a { color: #7dd3fc; text-decoration: none; font-weight: 700; }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="tb-left">
+    <select class="unit-sel" id="unitSel" aria-label="切換 45 單元互動簡報"></select>
+    <a class="tbtn" href="https://otterlin.github.io/bio7-srl-hub/" title="返回生物總入口">🧬 生物</a>
+    <a class="tbtn" href="https://otterlin.github.io/phychem-srl-hub/" title="返回理化總入口">⚛️ 理化</a>
+  </div>
+  <div class="tb-mid">
+    <button class="tbtn" id="btnPrev" type="button">◀ 上頁</button>
+    <div class="dots" id="dots"></div>
+    <span style="font-size:0.82rem; font-weight:800; color:var(--cyan);" id="pageNum">1 / 10</span>
+    <button class="tbtn" id="btnNext" type="button">下頁 ▶</button>
+  </div>
+  <div class="tb-right">
+    <span class="timer-pill" id="timerPill" title="點擊開始/暫停倒數；雙擊切換 5/10/15 分鐘">⏱️ 05:00</span>
+    <button class="tbtn" id="btnPen" type="button" title="在簡報上直接畫筆圈畫重點">✏️ 畫筆</button>
+    <button class="tbtn" id="btnFs" type="button" title="全螢幕投影 (F 鍵)">🖥️ 全螢幕</button>
+  </div>
+</header>
+
+<main class="stage" id="stage">
+  <div class="slide-scroll" id="slideScroll">
+    <div class="slide-inner" id="slideHost"></div>
+  </div>
+  <canvas id="penCanvas"></canvas>
+  <div class="pen-bar" id="penBar">
+    <span style="font-size:0.75rem; font-weight:800; color:#fda4af;">畫筆：</span>
+    <span class="pdot" data-col="#fb7185" style="background:#fb7185;"></span>
+    <span class="pdot" data-col="#facc15" style="background:#facc15;"></span>
+    <span class="pdot" data-col="#4ade80" style="background:#4ade80;"></span>
+    <span class="pdot" data-col="#38bdf8" style="background:#38bdf8;"></span>
+    <button class="tbtn" id="btnPenClr" type="button" style="padding:3px 9px; font-size:0.74rem;">🗑️ 清除</button>
+  </div>
+</main>
+
+<footer id="site-author-footer" class="site-footer">
+  作者：臺中市大雅國中林永祥老師｜信箱：<a href="mailto:9502@tyjh.tc.edu.tw">9502@tyjh.tc.edu.tw</a>
+</footer>
+
+<script src="./slides_data.js"></script>
+<script>
+(function() {
+  const GROUPS = [
+    { k: 'g8a', l: '📘 翰林八上・自然第 3 冊理化 (6 單元)' },
+    { k: 'g8b', l: '🧪 翰林八下・自然第 4 冊理化 (5 單元)' },
+    { k: 'g7a', l: '🌱 翰林七上・自然第 1 冊生物 (15 單元)' },
+    { k: 'g7b', l: '🌍 翰林七下・自然第 2 冊生物 (19 單元)' }
+  ];
+
+  // Populate 45-unit dropdown
+  const sel = document.getElementById('unitSel');
+  GROUPS.forEach(g => {
+    const og = document.createElement('optgroup');
+    og.label = g.l;
+    window.SLIDES_CATALOG.filter(u => u.g === g.k).forEach(u => {
+      const op = document.createElement('option');
+      op.value = u.slug;
+      op.textContent = `#${String(u.id).padStart(2, '0')} ${u.title}`;
+      og.appendChild(op);
+    });
+    sel.appendChild(og);
+  });
+
+  let curUnit = null;
+  let slides = [];
+  let curIdx = 0;
+  let quizIdx = 0;
+  let quizPicked = {};
+  let activeFlowIdx = 0;
+  let focusReveal = false;
+  let revealCount = 99;
+
+  function esc(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function buildDeck(u) {
+    const arr = [];
+    arr.push({ type: 'cover', title: '封面與自學定標' });
+    if (u.flow && u.flow.length) arr.push({ type: 'flow', title: '四學模式流程' });
+    if (u.misconceptions && u.misconceptions.length) arr.push({ type: 'myth', title: '三大迷思翻牌' });
+    (u.conceptSlides || []).forEach((cs, i) => arr.push({ type: 'concept', data: cs, idx: i + 1, title: cs.title }));
+    arr.push({ type: 'sim', title: '即時原理模擬' });
+    if (u.flashcards && u.flashcards.length) arr.push({ type: 'flash', title: '8格概念翻牌牆' });
+    if (u.quiz && u.quiz.length) arr.push({ type: 'quiz', title: '5題隨堂互動快答' });
+    arr.push({ type: 'qr', title: 'QR派發與議課' });
+    return arr;
+  }
+
+  function renderSlide() {
+    const u = curUnit;
+    const sl = slides[curIdx];
+    const host = document.getElementById('slideHost');
+    document.getElementById('slideScroll').scrollTop = 0;
+
+    // Update top progress
+    document.getElementById('pageNum').textContent = `${curIdx + 1} / ${slides.length}`;
+    const dots = document.getElementById('dots');
+    dots.innerHTML = slides.map((s, i) => `<span class="dot ${i === curIdx ? 'active' : ''}" data-i="${i}" title="${esc(s.title)}"></span>`).join('');
+    clearPen();
+
+    if (sl.type === 'cover') {
+      host.innerHTML = `
+        <span class="kicker">📖 ${esc(u.chapter)} ｜ 單元碼 #${String(u.id).padStart(2, '0')}</span>
+        <h1 class="s-title">${esc(u.title)}</h1>
+        ${u.comicTheme ? `<p class="s-sub" style="color:var(--amber); font-weight:800;">🎨 漫畫任務主題：《${esc(u.comicTheme)}》</p>` : ''}
+        <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+          <div style="font-size:0.95rem; font-weight:800; color:var(--cyan);">🎯 本節自主學習定標目標（點擊目標可現場勾選確認）</div>
+          ${(u.objectives || []).map((o, i) => `
+            <div class="obj-item" data-obj="${i}">
+              <span style="font-size:1.15rem;">⬜</span>
+              <span>${esc(o)}</span>
+            </div>
+          `).join('')}
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <a class="tbtn active" href="${u.labUrl}" target="_blank" style="padding:9px 16px; font-size:0.9rem;">🧪 開啟單元互動實驗室</a>
+          <a class="tbtn" href="${u.simUrl}" target="_blank" style="padding:9px 16px; font-size:0.9rem; border-color:var(--cyan); color:#bae6fd;">🔬 全螢幕原理模擬</a>
+          <a class="tbtn" href="${u.quizUrl}" target="_blank" style="padding:9px 16px; font-size:0.9rem; border-color:var(--green); color:#86efac;">📱 10分鐘線上診斷</a>
+          <a class="tbtn" href="${u.hubUrl}" target="_blank" style="padding:9px 16px; font-size:0.9rem;">🏫 單元公開課入口</a>
+          ${u.classicSlidesUrl ? `<a class="tbtn" href="${u.classicSlidesUrl}" target="_blank" style="padding:9px 16px; font-size:0.9rem; border-color:var(--amber); color:#fde047;">🎨 16頁原創圖解專版簡報</a>` : ''}
+        </div>
+      `;
+      host.querySelectorAll('.obj-item').forEach(el => {
+        el.addEventListener('click', () => {
+          el.classList.toggle('checked');
+          el.children[0].textContent = el.classList.contains('checked') ? '✅' : '⬜';
+        });
+      });
+    } else if (sl.type === 'flow') {
+      const f = u.flow[activeFlowIdx] || u.flow[0];
+      host.innerHTML = `
+        <span class="kicker">🧭 科技輔助自主學習四學模式（45 分鐘）</span>
+        <h2 class="s-title">本節課堂四學流程與即時任務分工</h2>
+        <div class="grid-4">
+          ${u.flow.map((it, i) => `
+            <div class="phase-card ${i === activeFlowIdx ? 'active' : ''}" data-fi="${i}">
+              <div style="display:flex; justify-content:space-between; font-size:0.8rem; font-weight:800; color:var(--cyan);">
+                <span>${esc(it.phase)}</span><span>⏱️ ${it.minutes} 分</span>
+              </div>
+              <div style="font-size:1rem; font-weight:900; color:#fff; margin-top:6px;">${esc(it.title)}</div>
+            </div>
+          `).join('')}
+        </div>
+        <div class="grid-2">
+          <div class="card" style="border-top:4px solid var(--green);">
+            <div style="font-size:0.95rem; font-weight:900; color:var(--green); margin-bottom:8px;">👩‍🎓 學生自主任務（${esc(f.phase)}・${f.minutes} 分鐘）</div>
+            <p style="font-size:1.05rem; line-height:1.65;">${esc(f.stu)}</p>
+          </div>
+          <div class="card" style="border-top:4px solid var(--amber);">
+            <div style="font-size:0.95rem; font-weight:900; color:var(--amber); margin-bottom:8px;">👨‍🏫 教師引導策略</div>
+            <p style="font-size:1.05rem; line-height:1.65;">${esc(f.tch)}</p>
+            <button class="tbtn active" id="btnSetPhaseTimer" type="button" style="margin-top:12px;">⏱️ 套用本階段 ${f.minutes} 分鐘倒數計時</button>
+          </div>
+        </div>
+      `;
+      host.querySelectorAll('.phase-card').forEach(el => {
+        el.addEventListener('click', () => { activeFlowIdx = Number(el.dataset.fi); renderSlide(); });
+      });
+      const bpt = document.getElementById('btnSetPhaseTimer');
+      if (bpt) bpt.addEventListener('click', () => startTimer(f.minutes * 60));
+    } else if (sl.type === 'myth') {
+      host.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div>
+            <span class="kicker" style="color:#fda4af; border-color:rgba(251,113,133,0.5);">⚡ 迷思翻牌大破解（先討論投票，再點卡片揭曉真相！）</span>
+            <h2 class="s-title" style="margin-top:6px;">會考三大常見迷思挑戰</h2>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="tbtn active" id="btnAllMyth" type="button">🔓 全部揭曉</button>
+            <button class="tbtn" id="btnHideMyth" type="button">🔒 全部蓋牌</button>
+          </div>
+        </div>
+        <div class="grid-3">
+          ${u.misconceptions.map((m, i) => `
+            <div class="flip-card" data-mi="${i}">
+              <div style="font-size:0.84rem; font-weight:900; color:var(--rose);">❓ 迷思挑戰 ${i + 1}（點我翻牌！）</div>
+              <div style="font-size:1.03rem; font-weight:800; color:#fff; line-height:1.5;">${esc(m.myth)}</div>
+              <div class="flip-ans">
+                <div style="font-weight:900; color:var(--green); margin-bottom:4px;">✅ 科學真相解密：</div>
+                ${esc(m.truth)}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+      host.querySelectorAll('.flip-card').forEach(fc => fc.addEventListener('click', () => fc.classList.toggle('revealed')));
+      document.getElementById('btnAllMyth').addEventListener('click', () => host.querySelectorAll('.flip-card').forEach(x => x.classList.add('revealed')));
+      document.getElementById('btnHideMyth').addEventListener('click', () => host.querySelectorAll('.flip-card').forEach(x => x.classList.remove('revealed')));
+    } else if (sl.type === 'concept') {
+      const cs = sl.data;
+      const totalB = (cs.bullets || []).length;
+      if (!focusReveal) revealCount = totalB;
+      host.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <span class="kicker">💡 核心概念講解 ${sl.idx}</span>
+          <div style="display:flex; gap:7px;">
+            <button class="tbtn ${focusReveal ? 'active' : ''}" id="btnFocusMode" type="button">👁️ 逐條聚焦模式：${focusReveal ? '開' : '關'}</button>
+            ${focusReveal ? `<button class="tbtn" id="btnNextBullet" type="button">✨ 顯示下一條重點</button>` : ''}
+          </div>
+        </div>
+        <h2 class="s-title">${esc(cs.title)}</h2>
+        ${cs.subtitle ? `<p class="s-sub">${esc(cs.subtitle)}</p>` : ''}
+        <ul class="b-list">
+          ${(cs.bullets || []).map((b, i) => `
+            <li class="b-item ${i >= revealCount ? 'dim' : ''}" data-bi="${i}">${esc(b)}</li>
+          `).join('')}
+        </ul>
+        ${cs.callout ? `<div class="callout">${esc(cs.callout)}</div>` : ''}
+      `;
+      document.getElementById('btnFocusMode').addEventListener('click', () => {
+        focusReveal = !focusReveal;
+        revealCount = focusReveal ? 1 : totalB;
+        renderSlide();
+      });
+      const bnb = document.getElementById('btnNextBullet');
+      if (bnb) bnb.addEventListener('click', () => { revealCount = Math.min(totalB, revealCount + 1); renderSlide(); });
+      host.querySelectorAll('.b-item.dim').forEach(li => li.addEventListener('click', () => { revealCount = Number(li.dataset.bi) + 1; renderSlide(); }));
+    } else if (sl.type === 'sim') {
+      host.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div>
+            <span class="kicker">🔬 現場互動科學原理模擬</span>
+            <h2 class="s-title" style="font-size:1.55rem; margin-top:4px;">${esc(u.title)} — 即時模擬實作台</h2>
+          </div>
+          <a class="tbtn active" href="${u.simUrl}" target="_blank">↗ 新分頁全螢幕開啟模擬</a>
+        </div>
+        <div class="sim-frame-box">
+          <iframe src="../sim-lab/?unit=${encodeURIComponent(u.slug)}" title="互動原理模擬"></iframe>
+        </div>
+      `;
+    } else if (sl.type === 'flash') {
+      host.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div>
+            <span class="kicker">🩻 8 格核心概念搶答點檢牆</span>
+            <h2 class="s-title" style="margin-top:4px;">先讀線索搶答，點擊卡片翻開標準名詞！</h2>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="tbtn active" id="btnAllFc" type="button">🔓 全部翻開</button>
+            <button class="tbtn" id="btnHideFc" type="button">🔒 全部蓋牌</button>
+            <a class="tbtn" href="${u.labUrl}?mode=label" target="_blank">🎯 進入正式 8 格填圖測驗</a>
+          </div>
+        </div>
+        <div class="grid-4">
+          ${u.flashcards.map((fc, i) => `
+            <div class="fc-card" data-fci="${i}">
+              <div style="font-size:0.84rem; color:#cbd5e1; line-height:1.45;">
+                <strong style="color:var(--cyan);">${esc(fc.num)}</strong> ${esc(fc.hint)}
+              </div>
+              <div class="fc-mask">👆 點擊揭曉答案</div>
+              <div class="fc-ans">✅ ${esc(fc.label)}</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+      host.querySelectorAll('.fc-card').forEach(c => c.addEventListener('click', () => c.classList.toggle('open')));
+      document.getElementById('btnAllFc').addEventListener('click', () => host.querySelectorAll('.fc-card').forEach(x => x.classList.add('open')));
+      document.getElementById('btnHideFc').addEventListener('click', () => host.querySelectorAll('.fc-card').forEach(x => x.classList.remove('open')));
+    } else if (sl.type === 'quiz') {
+      const q = u.quiz[quizIdx] || u.quiz[0];
+      const picked = quizPicked[quizIdx];
+      const letters = ['A', 'B', 'C', 'D'];
+      host.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <span class="kicker" style="color:#86efac; border-color:rgba(74,222,128,0.5);">⚡ 隨堂互動快問快答（取自本單元十分鐘診斷題庫）</span>
+          <div class="q-tabs">
+            ${u.quiz.map((_, i) => `<button class="tbtn ${i === quizIdx ? 'active' : ''}" data-qi="${i}" type="button">第 ${i + 1} 題 ${quizPicked[i] ? (quizPicked[i] === u.quiz[i].ans ? '✅' : '❌') : ''}</button>`).join('')}
+          </div>
+        </div>
+        <div class="card" style="display:flex; flex-direction:column; gap:12px;">
+          <div style="font-size:0.84rem; color:var(--amber); font-weight:800;">🏷️ 檢測概念：${esc(q.tag)}</div>
+          <div style="font-size:clamp(1.08rem, 1.6vw, 1.32rem); font-weight:900; color:#fff; line-height:1.45;">Q${quizIdx + 1}. ${esc(q.q)}</div>
+          <div style="display:flex; flex-direction:column; gap:9px;">
+            ${q.opts.map((opt, oi) => {
+              const L = letters[oi];
+              let cls = '';
+              if (picked) {
+                if (L === q.ans) cls = 'ok';
+                else if (L === picked) cls = 'bad';
+              }
+              return `<button class="q-opt ${cls}" data-opt="${L}" type="button">(${L}) ${esc(opt)}</button>`;
+            }).join('')}
+          </div>
+          ${picked ? `<div class="callout" style="background:rgba(34,197,94,0.14); border-color:rgba(74,222,128,0.5); color:#bbf7d0;">✅ 正確答案：(${q.ans}) ｜ 💡 解析：${esc(q.exp)}</div>` : ''}
+        </div>
+      `;
+      host.querySelectorAll('[data-qi]').forEach(b => b.addEventListener('click', () => { quizIdx = Number(b.dataset.qi); renderSlide(); }));
+      host.querySelectorAll('[data-opt]').forEach(b => b.addEventListener('click', () => { quizPicked[quizIdx] = b.dataset.opt; renderSlide(); }));
+    } else if (sl.type === 'qr') {
+      const qrImg = url => `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(url)}`;
+      host.innerHTML = `
+        <span class="kicker">📱 全班掃碼實作與課後議課討論</span>
+        <h2 class="s-title">立即掃碼進入自主學習任務＆十分鐘線上診斷！</h2>
+        <div class="grid-3">
+          <div class="qr-card" style="border-color:rgba(56,189,248,0.5);">
+            <div style="font-weight:900; color:var(--cyan);">🧪 1. 單元互動實驗室</div>
+            <img src="${qrImg(u.labUrl)}" alt="單元實驗室QR" />
+            <a class="tbtn active" href="${u.labUrl}" target="_blank">直接開啟</a>
+          </div>
+          <div class="qr-card" style="border-color:rgba(192,132,252,0.5);">
+            <div style="font-weight:900; color:var(--purple);">🔬 2. 互動科學原理模擬</div>
+            <img src="${qrImg(u.simUrl)}" alt="原理模擬QR" />
+            <a class="tbtn active" href="${u.simUrl}" target="_blank">直接開啟</a>
+          </div>
+          <div class="qr-card" style="border-color:rgba(74,222,128,0.5);">
+            <div style="font-weight:900; color:var(--green);">📱 3. 10分鐘線上診斷測驗</div>
+            <img src="${qrImg(u.quizUrl)}" alt="線上測驗QR" />
+            <a class="tbtn active" href="${u.quizUrl}" target="_blank">直接開啟</a>
+          </div>
+        </div>
+        ${(u.discussions && u.discussions.length) ? `
+          <div class="card">
+            <div style="font-size:0.94rem; font-weight:900; color:var(--amber); margin-bottom:8px;">💬 組間互學與課後議課延伸思考</div>
+            <ul style="padding-left:20px; display:flex; flex-direction:column; gap:6px; font-size:0.95rem; color:#e2e8f0;">
+              ${u.discussions.map(dp => `<li>${esc(dp)}</li>`).join('')}
+            </ul>
+          </div>
+        ` : ''}
+      `;
+    }
+  }
+
+  function loadUnit(slug, updateUrl) {
+    const u = window.SLIDES_DATA[slug] || window.SLIDES_DATA['optics'];
+    curUnit = u;
+    slides = buildDeck(u);
+    curIdx = 0; quizIdx = 0; quizPicked = {}; activeFlowIdx = 0; focusReveal = false;
+    sel.value = u.slug;
+    document.title = `🖥️ ${u.title}｜互動網頁簡報`;
+    renderSlide();
+    if (updateUrl && window.history && window.history.replaceState) {
+      const url = new URL(window.location.href);
+      url.searchParams.set('unit', u.slug);
+      window.history.replaceState({}, '', url.toString());
+    }
+  }
+
+  function go(delta) {
+    const n = curIdx + delta;
+    if (n >= 0 && n < slides.length) { curIdx = n; renderSlide(); }
+  }
+
+  // Top bar & keyboard navigation
+  sel.addEventListener('change', () => loadUnit(sel.value, true));
+  document.getElementById('btnPrev').addEventListener('click', () => go(-1));
+  document.getElementById('btnNext').addEventListener('click', () => go(1));
+  document.getElementById('dots').addEventListener('click', e => {
+    const d = e.target.closest('.dot');
+    if (d) { curIdx = Number(d.dataset.i); renderSlide(); }
+  });
+  document.addEventListener('keydown', e => {
+    if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') go(1);
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') go(-1);
+    else if (e.key === ' ') { e.preventDefault(); go(1); }
+    else if (e.key === 'f' || e.key === 'F') toggleFs();
+  });
+
+  // Touch swipe navigation
+  let tx0 = 0;
+  document.getElementById('stage').addEventListener('touchstart', e => { if (!penMode) tx0 = e.touches[0].clientX; }, { passive: true });
+  document.getElementById('stage').addEventListener('touchend', e => {
+    if (penMode) return;
+    const dx = e.changedTouches[0].clientX - tx0;
+    if (Math.abs(dx) > 60) go(dx < 0 ? 1 : -1);
+  }, { passive: true });
+
+  // Fullscreen
+  function toggleFs() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+    else document.exitFullscreen().catch(() => {});
+  }
+  document.getElementById('btnFs').addEventListener('click', toggleFs);
+
+  // Classroom Countdown Timer
+  let timerSec = 300, timerRun = false, timerPresetIdx = 0;
+  const presets = [300, 600, 900];
+  const tPill = document.getElementById('timerPill');
+  function fmtTimer() {
+    const m = String(Math.floor(timerSec / 60)).padStart(2, '0');
+    const s = String(timerSec % 60).padStart(2, '0');
+    tPill.textContent = (timerRun ? '⏳ ' : '⏱️ ') + m + ':' + s;
+  }
+  function startTimer(sec) { timerSec = sec; timerRun = true; fmtTimer(); }
+  tPill.addEventListener('click', () => { timerRun = !timerRun; fmtTimer(); });
+  tPill.addEventListener('dblclick', () => { timerPresetIdx = (timerPresetIdx + 1) % presets.length; timerSec = presets[timerPresetIdx]; timerRun = false; fmtTimer(); });
+  setInterval(() => {
+    if (timerRun && timerSec > 0) {
+      timerSec--; fmtTimer();
+      if (timerSec === 0) {
+        timerRun = false; tPill.textContent = '🔔 時間到！';
+        try {
+          const ac = new (window.AudioContext || window.webkitAudioContext)();
+          const o = ac.createOscillator(), g = ac.createGain();
+          o.frequency.value = 880; g.gain.value = 0.15;
+          o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.45);
+        } catch (err) {}
+      }
+    }
+  }, 1000);
+
+  // Whiteboard Pen Annotation Overlay
+  const pCanvas = document.getElementById('penCanvas');
+  const pCtx = pCanvas.getContext('2d');
+  let penMode = false, penDown = false, penCol = '#fb7185';
+  function resizePen() {
+    const r = document.getElementById('stage').getBoundingClientRect();
+    pCanvas.width = r.width; pCanvas.height = r.height;
+  }
+  function clearPen() { pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height); }
+  resizePen(); window.addEventListener('resize', resizePen);
+  document.getElementById('btnPen').addEventListener('click', () => {
+    penMode = !penMode;
+    document.getElementById('btnPen').classList.toggle('pen-on', penMode);
+    pCanvas.classList.toggle('drawing', penMode);
+    document.getElementById('penBar').classList.toggle('open', penMode);
+  });
+  document.getElementById('btnPenClr').addEventListener('click', clearPen);
+  document.querySelectorAll('.pdot').forEach(d => d.addEventListener('click', () => { penCol = d.dataset.col; }));
+  pCanvas.addEventListener('pointerdown', e => {
+    if (!penMode) return;
+    penDown = true;
+    const r = pCanvas.getBoundingClientRect();
+    pCtx.strokeStyle = penCol; pCtx.lineWidth = 4; pCtx.lineCap = 'round';
+    pCtx.beginPath(); pCtx.moveTo(e.clientX - r.left, e.clientY - r.top);
+  });
+  pCanvas.addEventListener('pointermove', e => {
+    if (!penDown) return;
+    const r = pCanvas.getBoundingClientRect();
+    pCtx.lineTo(e.clientX - r.left, e.clientY - r.top); pCtx.stroke();
+  });
+  window.addEventListener('pointerup', () => { penDown = false; });
+
+  // Boot from URL ?unit=
+  const initSlug = new URLSearchParams(window.location.search).get('unit') || 'optics';
+  loadUnit(initSlug, false);
+})();
+</script>
+</body>
+</html>

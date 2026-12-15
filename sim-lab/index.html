@@ -221,6 +221,7 @@
       <a class="nav-pill" href="https://otterlin.github.io/bio7-srl-hub/">🧬 國中生物總入口（34單元）</a>
       <a class="nav-pill" href="https://otterlin.github.io/phychem-srl-hub/">⚛️ 國中理化總入口（第3～4冊 11單元）</a>
       <a class="nav-pill active" href="./">🔬 互動科學原理模擬實驗室（45單元）</a>
+      <a class="nav-pill" href="https://otterlin.github.io/phychem-srl-hub/slides/">🖥️ 互動網頁簡報（45單元）</a>
       <a class="nav-pill" href="https://otterlin.github.io/bio7-srl-hub/omr-scanner/">📷 45單元 10分測驗 & OMR診斷</a>
     </div>
     <button class="btn btn-outline" id="btnFs" type="button">🖥️ 投影全螢幕模式</button>
@@ -254,6 +255,7 @@
         </div>
         <div class="unit-links">
           <a class="btn btn-cyan" id="lnkLab" href="#" target="_blank">🚀 單元互動實驗室</a>
+          <a class="btn btn-purple" id="lnkSlides" href="#" target="_blank">🖥️ 互動簡報</a>
           <a class="btn btn-outline" id="lnkHub" href="#" target="_blank">📖 公開課入口</a>
           <a class="btn btn-amber" id="lnkQuiz" href="#" target="_blank">📱 10分鐘線上測驗</a>
         </div>
@@ -648,6 +650,7 @@ window.SIM_CATALOG = [
     document.getElementById('hdrPrinciple').textContent = curEng.principle || '';
     document.getElementById('lnkLab').href = meta.lab;
     document.getElementById('lnkHub').href = meta.hub;
+    document.getElementById('lnkSlides').href = 'https://otterlin.github.io/phychem-srl-hub/slides/?unit=' + meta.slug;
     document.getElementById('lnkQuiz').href = 'https://otterlin.github.io/bio7-srl-hub/omr-scanner/quiz.html?unit=' + meta.slug;
     document.getElementById('formulaBox').textContent = '📐 ' + (curEng.formula || '');
 
