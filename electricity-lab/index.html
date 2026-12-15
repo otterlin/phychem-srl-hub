@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>靜電現象、歐姆定律與串並聯電路｜學生互動實驗室 × 排序遊戲 × 填圖錯題診斷</title>
+  <style>
+    :root {
+      --bg:#0b1120; --card:rgba(18,26,42,0.95); --text:#f8fafc; --muted:#94a3b8;
+      --blue:#38bdf8; --green:#4ade80; --pink:#f472b6; --teal:#2dd4bf; --amber:#facc15; --red:#ff3b5c;
+    }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:"Segoe UI","PingFang TC","Microsoft JhengHei",sans-serif; background:radial-gradient(circle at 50% 0%,#172554 0%,#0b1120 68%); color:var(--text); min-height:100vh; padding-bottom:40px; }
+    header { background:rgba(10,15,28,0.96); border-bottom:1px solid rgba(255,255,255,0.12); padding:12px 20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+    header h1 { font-size:1.15rem; color:#fff; }
+    header p { font-size:0.76rem; color:var(--muted); }
+    .bar { background:rgba(15,23,42,0.94); border-bottom:1px solid rgba(255,255,255,0.1); padding:9px 18px; display:flex; justify-content:center; align-items:center; gap:10px; flex-wrap:wrap; }
+    .mode-switch { display:inline-flex; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.16); border-radius:999px; padding:4px; gap:4px; flex-wrap:wrap; }
+    .mode-btn { border:none; background:transparent; color:var(--muted); padding:7px 15px; border-radius:999px; font-size:0.86rem; font-weight:700; cursor:pointer; font-family:inherit; }
+    .mode-btn.act-exp { background:linear-gradient(135deg,#22c55e,#16a34a); color:#052e16; }
+    .mode-btn.act-ord { background:linear-gradient(135deg,#f472b6,#ec4899); color:#2b0518; }
+    .mode-btn.act-lbl { background:linear-gradient(135deg,#2dd4bf,#0d9488); color:#042f2e; }
+    .student-bar { display:inline-flex; gap:6px; align-items:center; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.16); border-radius:999px; padding:4px 10px; }
+    .student-bar input { background:transparent; border:none; color:#fff; outline:none; font-size:0.84rem; font-weight:700; }
+    .wrap { max-width:980px; margin:18px auto; padding:0 16px; }
+    .panel { display:none; background:var(--card); border:1px solid rgba(255,255,255,0.14); border-radius:18px; padding:20px 22px; box-shadow:0 18px 50px rgba(0,0,0,0.6); }
+    .panel.active { display:block; }
+    .btn { display:inline-flex; align-items:center; gap:5px; padding:8px 14px; border-radius:9px; border:none; font-size:0.84rem; font-weight:700; cursor:pointer; font-family:inherit; }
+    .btn.primary { background:linear-gradient(135deg,#38bdf8,#2563eb); color:#fff; }
+    .btn.green { background:linear-gradient(135deg,#22c55e,#16a34a); color:#052e16; }
+    .btn.pink { background:linear-gradient(135deg,#f472b6,#ec4899); color:#2b0518; }
+    .btn.teal { background:linear-gradient(135deg,#2dd4bf,#0d9488); color:#042f2e; }
+    .btn.outline { background:rgba(255,255,255,0.08); color:#f8fafc; border:1px solid rgba(255,255,255,0.18); }
+    .btn-row { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; justify-content:center; }
+    .grid-5 { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin:14px 0; }
+    .grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:12px 0; }
+    .grid-4 { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:12px 0; }
+    .grid-2 { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin:12px 0; }
+    .trial-box { background:rgba(255,255,255,0.04); border:1px solid rgba(74,222,128,0.35); border-radius:12px; padding:10px; text-align:center; }
+    .trial-box input { width:100%; background:#0b1120; border:1px solid rgba(255,255,255,0.22); border-radius:8px; color:#fff; font-size:1.1rem; font-weight:800; text-align:center; padding:6px; margin-top:6px; }
+    .kpi { background:rgba(15,23,42,0.85); border:1px solid rgba(255,255,255,0.12); border-radius:12px; padding:10px; text-align:center; }
+    .kpi .k-v { font-size:1.35rem; font-weight:800; margin-top:3px; color:var(--blue); }
+    .slots-wrap { display:flex; flex-wrap:wrap; align-items:center; gap:6px; background:rgba(10,15,28,0.75); border:1px dashed rgba(244,114,182,0.45); border-radius:12px; padding:12px; margin:10px 0; min-height:78px; }
+    .slot { flex:1 1 115px; min-height:62px; background:rgba(255,255,255,0.04); border:1.5px dashed rgba(148,163,184,0.4); border-radius:10px; padding:6px; text-align:center; cursor:pointer; }
+    .slot.filled { border-style:solid; border-color:var(--pink); background:rgba(236,72,153,0.15); }
+    .slot.ok { border-color:var(--green)!important; background:rgba(34,197,94,0.2)!important; }
+    .slot.err { border-color:var(--red)!important; background:rgba(239,68,68,0.22)!important; }
+    .bank { display:flex; flex-wrap:wrap; gap:8px; padding:10px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.1); border-radius:12px; margin:10px 0; }
+    .chip { background:#1e293b; border:1.5px solid rgba(56,189,248,0.5); color:#fff; border-radius:9px; padding:7px 12px; font-size:0.84rem; font-weight:700; cursor:pointer; }
+    .chip:hover { border-color:var(--amber); }
+    .feedback { padding:11px 14px; border-radius:11px; margin:10px 0; font-size:0.86rem; line-height:1.5; display:none; }
+    .feedback.show { display:block; }
+    .feedback.ok { background:rgba(34,197,94,0.16); border:1px solid var(--green); color:#dcfce7; }
+    .feedback.err { background:rgba(239,68,68,0.16); border:1px solid var(--red); color:#fee2e2; }
+    .lbl-card { background:rgba(15,23,42,0.85); border:1px solid rgba(45,212,191,0.3); border-radius:14px; padding:12px; }
+    .lbl-slot { background:rgba(15,23,42,0.92); border:1.8px dashed rgba(45,212,191,0.6); border-radius:10px; padding:8px 10px; margin-bottom:8px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .lbl-slot.sel { border-style:solid; border-color:var(--amber); box-shadow:0 0 10px rgba(250,204,21,0.4); }
+    .lbl-slot.filled { border-style:solid; border-color:var(--teal); background:rgba(13,148,136,0.22); }
+    .lbl-slot.ok { border-color:var(--green)!important; background:rgba(34,197,94,0.22)!important; }
+    .lbl-slot.err { border-color:var(--red)!important; background:rgba(239,68,68,0.24)!important; }
+    .modal-bg { position:fixed; inset:0; background:rgba(5,10,22,0.9); display:none; align-items:center; justify-content:center; z-index:70; padding:16px; }
+    .modal-bg.open { display:flex; }
+    .dash { background:#0f172a; border:1px solid rgba(56,189,248,0.45); border-radius:18px; width:min(98vw,1080px); max-height:92vh; overflow-y:auto; padding:18px 20px; }
+    table { width:100%; border-collapse:collapse; font-size:0.8rem; margin-top:10px; }
+    th, td { padding:7px; text-align:center; border-bottom:1px solid rgba(255,255,255,0.08); white-space:nowrap; }
+    th { background:rgba(30,41,59,0.9); color:#7dd3fc; }
+    @media (max-width:760px) { .grid-5,.grid-4,.grid-2 { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div><h1 id="labTitle"></h1><p id="labSub"></p></div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn primary" id="openDashBtn" type="button">📊 全班統計與錯題人數看板</button>
+    </div>
+  </header>
+
+  <div class="bar">
+    <div class="mode-switch">
+      <button class="mode-btn act-exp" data-mode="exp">📏 實驗五次登錄</button>
+      <button class="mode-btn" data-mode="order">🧠 科學路徑排序遊戲</button>
+      <button class="mode-btn" data-mode="label">🩻 8 格圖解填圖測驗</button>
+    </div>
+    <div class="student-bar">
+      <span>👤</span>
+      <input id="seatInput" style="width:66px;" placeholder="座號" maxlength="10" />
+      <input id="nameInput" style="width:108px;" placeholder="請輸入姓名" maxlength="16" />
+    </div>
+  </div>
+
+  <div class="wrap">
+    <!-- MODE 1: 5-Trial Experiment Logger -->
+    <section class="panel active" id="panel-exp">
+      <h2 id="expTitle" style="color:var(--green);"></h2>
+      <p id="expDesc" style="font-size:0.86rem; color:var(--muted); margin-top:4px;"></p>
+      <div class="grid-5" id="expInputs"></div>
+      <div class="grid-4">
+        <div class="kpi"><div style="font-size:0.75rem;color:var(--muted);">五次平均</div><div class="k-v" id="expAvg" style="color:var(--green);">--</div></div>
+        <div class="kpi"><div style="font-size:0.75rem;color:var(--muted);">標準差 SD</div><div class="k-v" id="expSd">--</div></div>
+        <div class="kpi"><div style="font-size:0.75rem;color:var(--muted);">第 5 － 第 1 次</div><div class="k-v" id="expDiff">--</div></div>
+        <div class="kpi"><div style="font-size:0.75rem;color:var(--muted);">趨勢判讀</div><div class="k-v" id="expHint" style="font-size:0.86rem;color:var(--amber);">輸入 5 次計算</div></div>
+      </div>
+      <div class="feedback" id="expMsg"></div>
+      <div class="btn-row">
+        <button class="btn green" id="uploadExpBtn" type="button">☁️ 上傳五次數據至全班看板</button>
+        <button class="btn outline" id="fillSampleBtn" type="button">🧪 填入範例數值</button>
+        <button class="btn outline" id="clearExpBtn" type="button">🧹 清空</button>
+      </div>
+    </section>
+
+    <!-- MODE 2: 4-Stage Ordering Game -->
+    <section class="panel" id="panel-order">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h2 style="color:var(--pink);">🧠 科學流程／路徑排序大挑戰（3 關）</h2>
+        <button class="btn outline" id="ordOpenDashBtn" type="button" style="border-color:var(--pink); color:#fbcfe8;">📊 查看全班正確率</button>
+      </div>
+      <div class="grid-3" id="ordTabs"></div>
+      <div style="background:rgba(15,23,42,0.85); border:1px solid rgba(244,114,182,0.3); border-radius:12px; padding:12px;">
+        <strong id="ordTitle" style="font-size:1rem; color:#fff;"></strong>
+        <p id="ordDesc" style="font-size:0.85rem; color:#cbd5e1; margin-top:4px;"></p>
+        <div id="ordTrap" style="font-size:0.78rem; color:var(--amber); margin-top:4px;"></div>
+      </div>
+      <div class="slots-wrap" id="ordSlots"></div>
+      <div class="bank" id="ordBank"></div>
+      <div class="feedback" id="ordFb"></div>
+      <div class="btn-row">
+        <button class="btn pink" id="ordCheckBtn" type="button">✅ 送出本關排序檢查</button>
+        <button class="btn outline" id="ordClearBtn" type="button">🧹 清空重排</button>
+        <button class="btn green" id="ordNextBtn" type="button" style="display:none;">➡️ 下一關</button>
+        <button class="btn primary" id="ordUploadBtn" type="button" style="display:none;">☁️ 送出 3 關成績至全班看板</button>
+      </div>
+    </section>
+
+    <!-- MODE 3: 8-Blank Labeling Quiz -->
+    <section class="panel" id="panel-label">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h2 id="lblMainTitle" style="color:var(--teal);"></h2>
+        <button class="btn outline" id="lblOpenDashBtn" type="button" style="border-color:var(--teal); color:#99f6e4;">🚨 查看各題錯題人數統計</button>
+      </div>
+            <div class="lbl-card" style="margin:12px 0; padding:12px; background:linear-gradient(135deg,#08192e,#2e1065); border:1px solid rgba(192,132,252,0.45);">
+        <div style="font-size:0.86rem; font-weight:800; color:#e9d5ff; margin-bottom:8px; text-align:center;">⚡ 靜電三起電與電子流 × 電表接法・歐姆定律與串並聯 8 格對照圖</div>
+        <svg viewBox="0 0 900 320" style="width:100%; height:auto; max-height:320px; display:block; margin:0 auto;" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="900" height="320" rx="14" fill="#091526"/>
+          <rect x="18" y="16" width="424" height="288" rx="12" fill="#1e1b4b" stroke="#c084fc" stroke-width="2"/>
+          <text x="230" y="42" fill="#e9d5ff" font-size="14" font-weight="bold" text-anchor="middle">靜電起電、電流與電壓（①～④）</text>
+          <rect x="34" y="56" width="392" height="52" rx="10" fill="#3b0764" stroke="#c084fc" stroke-width="1.6"/>
+          <circle cx="58" cy="82" r="13" fill="#9333ea"/><text x="58" y="87" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">①</text>
+          <text x="80" y="78" fill="#f3e8ff" font-size="12.2" font-weight="bold">所有起電全靠【電子轉移】（核內質子絕不移動！）</text>
+          <text x="80" y="97" fill="#d8b4fe" font-size="11">庫侖靜電力 F ∝ Q₁Q₂/r²（同斥異吸、距離 2 倍力 1/4）</text>
+          <rect x="34" y="116" width="392" height="54" rx="10" fill="#172554" stroke="#60a5fa" stroke-width="1.6"/>
+          <circle cx="58" cy="143" r="13" fill="#2563eb"/><text x="58" y="148" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">②</text>
+          <text x="80" y="139" fill="#e0f2fe" font-size="12.2" font-weight="bold">摩擦(異性)・接觸(同性)・感應起電(接地帶異性)</text>
+          <text x="80" y="159" fill="#93c5fd" font-size="11">★ 感應起電必「先移開接地手指，最後移走帶電體」！</text>
+          <rect x="34" y="178" width="392" height="54" rx="10" fill="#431407" stroke="#fb923c" stroke-width="1.8"/>
+          <circle cx="58" cy="205" r="13" fill="#ea580c"/><text x="58" y="210" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">③</text>
+          <text x="80" y="201" fill="#fef08a" font-size="12.2" font-weight="bold">電流 I＝Q/t(正→負) vs. 【電子流(負→正)】相反！</text>
+          <text x="80" y="221" fill="#fdba74" font-size="11">1 A ＝ 1 庫侖/秒；1 庫侖 ＝ 6.25×10¹⁸ 個電子電量</text>
+          <rect x="34" y="240" width="392" height="54" rx="10" fill="#064e3b" stroke="#4ade80" stroke-width="1.6"/>
+          <circle cx="58" cy="267" r="13" fill="#16a34a"/><text x="58" y="272" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">④</text>
+          <text x="80" y="263" fill="#dcfce7" font-size="12.2" font-weight="bold">電壓 V＝E/Q（1 V＝1 J/C）：電池串相加・並相等</text>
+          <text x="80" y="283" fill="#86efac" font-size="11">並聯電池總電壓不變，但可提供更持久的供電時間</text>
+
+          <rect x="456" y="16" width="426" height="288" rx="12" fill="#0d2329" stroke="#38bdf8" stroke-width="2"/>
+          <text x="669" y="42" fill="#7dd3fc" font-size="14" font-weight="bold" text-anchor="middle">電表、歐姆定律與串並聯電路（⑤～⑧）</text>
+          <rect x="472" y="56" width="394" height="54" rx="10" fill="#4c0519" stroke="#fb7185" stroke-width="1.8"/>
+          <circle cx="496" cy="83" r="13" fill="#e11d48"/><text x="496" y="88" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">⑤</text>
+          <text x="518" y="79" fill="#ffe4e6" font-size="12.2" font-weight="bold">安培計【串聯】(禁直連電池!) vs. 伏特計【並聯】</text>
+          <text x="518" y="99" fill="#fda4af" font-size="11">皆須正極接正極、先接最大量程；左偏表接反！</text>
+          <rect x="472" y="118" width="394" height="52" rx="10" fill="#422006" stroke="#facc15" stroke-width="1.6"/>
+          <circle cx="496" cy="144" r="13" fill="#ca8a04"/><text x="496" y="149" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">⑥</text>
+          <text x="518" y="140" fill="#fef08a" font-size="12.2" font-weight="bold">歐姆定律：V ＝ I × R ｜ 電阻 R ∝ 長度 L ÷ 面積 A</text>
+          <text x="518" y="159" fill="#fde68a" font-size="11">同材質導線越長越細電阻越大；V-I 圖斜率即 R</text>
+          <rect x="472" y="178" width="394" height="52" rx="10" fill="#0f3d4c" stroke="#22d3ee" stroke-width="1.6"/>
+          <circle cx="496" cy="204" r="13" fill="#0891b2"/><text x="496" y="209" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">⑦</text>
+          <text x="518" y="200" fill="#cffafe" font-size="12.2" font-weight="bold">串聯：I 相同、V 相加、R總＝R₁＋R₂（斷一全熄）</text>
+          <text x="518" y="219" fill="#a5f3fc" font-size="11">電阻越大分得電壓越大（V₁：V₂ ＝ R₁：R₂）</text>
+          <rect x="472" y="238" width="394" height="56" rx="10" fill="#134e4a" stroke="#2dd4bf" stroke-width="1.8"/>
+          <circle cx="496" cy="266" r="13" fill="#0d9488"/><text x="496" y="271" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">⑧</text>
+          <text x="518" y="262" fill="#ccfbf1" font-size="12.2" font-weight="bold">並聯：V 相同、I 相加、1/R總＝1/R₁＋1/R₂(越並越小!)</text>
+          <text x="518" y="282" fill="#99f6e4" font-size="11">家用電器全並聯互不干擾；電阻越小支路電流越大！</text>
+        </svg>
+      </div>
+      <div class="grid-2">
+        <div class="lbl-card">
+          <strong id="lblLeftTitle" style="color:#99f6e4; display:block; margin-bottom:10px;"></strong>
+          <div id="lblLeftSlots"></div>
+        </div>
+        <div class="lbl-card">
+          <strong id="lblRightTitle" style="color:#7dd3fc; display:block; margin-bottom:10px;"></strong>
+          <div id="lblRightSlots"></div>
+        </div>
+      </div>
+      <div style="font-size:0.8rem; color:#fde047; margin-top:6px;">🏷️ 名詞牌庫（點選標籤即可依序填入選中空格；點已填空格可收回）：</div>
+      <div class="bank" id="lblBank"></div>
+      <div class="feedback" id="lblFb"></div>
+      <div class="btn-row">
+        <button class="btn teal" id="lblCheckBtn" type="button">✅ 送出 8 格填圖批改</button>
+        <button class="btn primary" id="lblUploadBtn" type="button" style="display:none;">☁️ 送出至全班錯題人數統計</button>
+        <button class="btn outline" id="lblClearBtn" type="button">🧹 清空重填</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Unified Class Dashboard Modal -->
+  <div class="modal-bg" id="dashModal">
+    <div class="dash">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+        <h2 style="font-size:1.15rem;">📊 全班即時統計看板（實驗趨勢 × 路徑正確率 × 填圖錯題人數）</h2>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn outline" id="dashRefreshBtn" type="button">⟳ 同步雲端</button>
+          <button class="btn outline" id="dashDemoBtn" type="button">🧪 預覽 20 人示範數據</button>
+          <button class="btn outline" id="dashCsvBtn" type="button">📥 匯出錯題 CSV</button>
+          <button class="btn outline" id="closeDashBtn" type="button" style="border-color:var(--red); color:#ff7b93;">✕ 關閉</button>
+        </div>
+      </div>
+      <div class="btn-row" style="justify-content:flex-start; margin-bottom:12px;" id="dashTabs">
+        <button class="btn primary" data-dt="label" type="button">🩻 填圖各題錯題人數</button>
+        <button class="btn outline" data-dt="order" type="button">🧠 排序測驗正確率</button>
+        <button class="btn outline" data-dt="exp" type="button">📏 實驗五次趨勢</button>
+      </div>
+      <div id="dashContent"></div>
+    </div>
+  </div>
+
+  <script>
+    const UNIT_CONFIG = {"unit_id": "phy9a-ch4-electricity", "grade": "國中自然科學第五冊（九上理化・翰林版）", "chapter": "翰林九上第 4 章 基本的靜電現象與電路｜靜電起電・電流電壓・歐姆定律與串並聯", "title": "靜電現象、歐姆定律與串並聯電路", "subtitle": "科技輔助自主學習四學模式公開授課完整套件", "comic_theme": "電流閃電特務：電子流大逆轉、歐姆 V=IR 與串並聯電表接法", "teacher_placeholder": "____________", "class_placeholder": "九年 ____ 班", "online_urls": {"portal": "https://otterlin.github.io/phychem-srl-hub/electricity-lesson-hub/", "lab": "https://otterlin.github.io/phychem-srl-hub/electricity-lab/"}, "learning_objectives": ["能說明靜電起電全靠【負電電子轉移】（質子在核絕不移動！），並區辨【摩擦起電（絕緣體異性電）】、【接觸起電（同性電）】與【感應起電（金屬導體接地帶異性電）】及庫侖靜電力 F ∝ Q₁Q₂/r²。", "能掌握【電流 I＝Q/t（1 A＝1 C/s，1 庫侖＝6.25×10¹⁸ 個電子）】、【傳統電流（正→負）與真實電子流（負→正）方向相反】、【電壓 V＝E/Q（1 V＝1 J/C）】，並正確連接【安培計（串聯・禁直連電池）】與【伏特計（並聯）】。", "能運用【歐姆定律 V＝I×R（電阻 R ∝ 長度 L / 截面積 A）】計算串聯（I 同、V 加、R總＝R₁+R₂）與並聯（V 同、I 加、1/R總＝1/R₁+1/R₂，越並總電阻越小！）電路！"], "misconceptions": [{"myth": "絲絹摩擦玻璃棒後，玻璃棒帶正電，是因為絲絹把「正電質子」轉移到了玻璃棒上？", "truth": "電學超級地雷！原子核內的質子緊鎖不動，所有起電現象【全部都是負電電子（e⁻）在轉移】！玻璃棒帶正電是因為它【失去電子】給絲絹，絲絹得到電子帶等量負電！"}, {"myth": "並聯電路中多並聯一顆燈泡，整體電路的「總電阻」會變大，電池流出的總電流會變小？", "truth": "正好相反！多並聯一條支路就像高速公路多開一條車道，讓電流更好通過 ➔ 並聯越多個電阻，【總電阻越小】、電池流出的【總電流越大】（也因此延長線插太多並聯電器容易過載走火！）"}, {"myth": "金屬導線內電流從電池正極流向負極，所以導線裡的「電子」也是從正極流向負極？", "truth": "方向完全相反！歷史上先規定「電流（I）：電池正極 → 外電路 → 負極」，後來發現金屬內真正移動的是帶負電的自由電子 ➔ 【電子流：電池負極 → 外電路 → 正極】！"}], "four_learning_flow": [{"phase": "學生自學", "minutes": 5, "color": "#0284C7", "title": "閃電定標・氣球吸頭髮與電子流大逆轉", "student_action": "閱讀《電流閃電特務》彩漫，預測「塑膠尺摩擦毛皮吸引碎紙屑的真相」與「串並聯燒斷一顆燈泡哪種全熄」並定標。", "teacher_action": "現場示範摩擦塑膠棒吸引小水流（靜電感應）與串並聯燈泡拆一顆對照，帶入電壓、電流與電阻！"}, {"phase": "組內共學", "minutes": 18, "color": "#16A34A", "title": "五組電壓量測 10 Ω 電阻電流實測（驗證歐姆定律 V＝IR）", "student_action": "在 10 Ω 歐姆導體兩端依序施加 1.5、3.0、4.5、6.0、7.5 V 電壓，記錄安培計電流（0.15 → 0.30 → 0.45 → 0.60 → 0.75 A）上傳看板，驗證 V-I 過原點直線斜率即電阻 R＝10 Ω！", "teacher_action": "巡視檢查學生接線：安培計必「串聯」、伏特計必「並聯」、皆採「正接正、負接負」且先接大檔位！"}, {"phase": "組間互學", "minutes": 12, "color": "#7C3AED", "title": "3 關電路靜電排序 × 8 格電表與串並聯填圖", "student_action": "挑戰 3 關「金屬球感應起電／安培伏特計安全接線／串並聯電阻電流判讀」排序與 8 格填圖，跨組互教。", "teacher_action": "投影全班錯題看板，重點狙擊「感應起電接地先移手再移帶電體」、「安培計禁直連電池（防短路燒毀）」、「並聯越並總電阻越小」。"}, {"phase": "教師導學", "minutes": 10, "color": "#D97706", "title": "高錯題收斂・金屬導線粗細長短與家中並聯電路", "student_action": "判斷同材質導線拉長變細電阻變化，並解釋為何家用插座全部採用並聯設計，完成課末自評。", "teacher_action": "收斂九上 Ch4 靜電、電表與歐姆定律全章必考精華，完美銜接九下電功率！"}], "observation_dimensions": [{"title": "維度一：自主定標自學", "desc": "學生能以電子轉移解釋三種起電方式，並準確分辨電流（正→負）與真實電子流（負→正）。"}, {"title": "維度二：伏安法歐姆探究共學", "desc": "小組完成 5 組 V-I 實測上傳，能由 V-I 圖斜率求出電阻 R（斜率越大電阻越大）。"}, {"title": "維度三：排序與 8 格填圖互學", "desc": "能正確操作感應起電順序（帶電體靠近→接地→移開手→移開帶電體）並熟記安培串、伏特並接法。"}, {"title": "維度四：串並聯分配素養", "desc": "能迅速算出串聯與並聯之總電阻與各支路電流，並連結家用電器並聯互不干擾原理。"}], "discussion_prompts": ["在金屬球「感應起電」步驟中，如果搞錯順序「先移走帶電體、再移開接地手指」，最後金屬球會變成什麼電性？（恢復電中性！）", "為什麼安培計絕對不能直接並聯接在電池正負極兩端，而伏特計卻可以？（安培計內阻極小會短路燒毀！）", "同樣材質的銅線，如果「長度變 2 倍、截面積變一半」，它的電阻會變成原來的幾倍？（4 倍！）"], "experiment": {"name": "五組電壓（1.5→7.5 V）測 10 Ω 電阻之電流實測（A）", "unit_label": "A", "instruction": "以伏安法在 10 Ω 歐姆定值電阻兩端依序施加 1.5、3.0、4.5、6.0、7.5 V 電壓，記錄安培計電流（0.15 → 0.30 → 0.45 → 0.60 → 0.75 A），上傳看板驗證歐姆定律 V ＝ I × R（V/I 比值恆定＝10 Ω）！", "sample_values": [0.15, 0.3, 0.45, 0.6, 0.75], "trend_hint": "歐姆導體之 V-I 圖為過原點斜直線，斜率 V/I 即為電阻 R（10 Ω）；斜率越陡代表電阻越大！"}, "ordering_stages": [{"id": "Q1", "shortName": "Q1 感應起電四步驟", "title": "關卡 1 / 3｜⚡ 讓中性金屬球「感應起電帶正電」零出錯四步驟（用帶負電塑膠棒靠近，4 步）", "desc": "感應起電步驟順序只要顛倒最後兩步就會前功盡棄！請排出讓金屬球成功帶正電的正確 4 步！", "trapNote": "⚠️ 必考致命錯誤：必須【先移開接地手指】，【最後才移走帶負電棒】！若先移棒，逃走的電子立刻跑回變電中性！", "answer": ["bring_rod", "touch_gnd", "remove_hand", "remove_rod"], "cards": [{"id": "bring_rod", "label": "🪄 將「帶負電塑膠棒」靠近（不接觸！）絕緣支架上的中性金屬球左側", "sub": "靜電感應：電子被排斥到球右側，球左側呈正電、右側呈負電"}, {"id": "touch_gnd", "label": "👆 用手指輕觸金屬球右側【接地】，讓被排斥的負電電子經人體流入大地！", "sub": "注意：只有電子會流走，左側正電被負棒吸住不會動"}, {"id": "remove_hand", "label": "✋ 【先移開接地手指】切斷接地通路，把缺乏電子的狀態鎖死在球上！", "sub": "最關鍵步驟！此時負棒仍必須留在原位吸引正電"}, {"id": "remove_rod", "label": "✨ 【最後移走帶負電塑膠棒】：金屬球淨剩正電均勻分布表面 ➔ 感應起電帶異性正電成功！", "sub": "感應起電必帶「異性電」；接觸起電則帶「同性電」！"}], "explain": "帶負棒靠近 → 手指接地排走電子 → 先移開手指 → 最後移走負棒（帶正電成功）！"}, {"id": "Q2", "shortName": "Q2 電表安全接線SOP", "title": "關卡 2 / 3｜🔌 實驗室連接安培計與伏特計測電阻安全 SOP（4 步）", "desc": "接錯電表可是會冒煙燒壞儀表的！請排出安全量測未知電阻 V 與 I 的正確 4 步！", "trapNote": "⚠️ 記憶口訣：【安培串聯、伏特並聯；正進負出、先大檔位；安培禁直連電池】！", "answer": ["zero_chk", "wire_amp", "wire_volt", "scale_read"], "cards": [{"id": "zero_chk", "label": "🔧 斷開開關，先調歸零鈕使指針歸零，並均先接在【最大量程端子】（如 5A / 15V）", "sub": "預防未知電流或電壓過大瞬間打彎指針燒壞電表！"}, {"id": "wire_amp", "label": "🔗 將【安培計（A）串聯】在電路中（正極端朝電池正極），絕不直接並聯電池！", "sub": "安培計內電阻極小，若直接接電池會發生嚴重短路！"}, {"id": "wire_volt", "label": "🔀 將【伏特計（V）並聯】在待測電阻兩端（正接正、負接負）", "sub": "伏特計內電阻極大，可直接跨接電池量測總電壓！"}, {"id": "scale_read", "label": "📊 接通開關確認偏轉過小再切小量程精讀 V 與 I，計算電阻 R ＝ V ÷ I！", "sub": "若指針反向左偏，代表正負極接反，立刻斷電對調！"}], "explain": "先歸零選大檔 → 安培計串聯 → 伏特計並聯 → 通電精讀算 R=V/I！"}, {"id": "Q3", "shortName": "Q3 串並聯電阻排大小", "title": "關卡 3 / 3｜💡 兩顆 6 Ω 電阻四種接法：由「總電阻最大 → 總電阻最小（總電流最大）」排序（4 步）", "desc": "把 6 Ω 電阻單接、串聯、並聯或三顆並聯，哪種總電阻最大、哪種總電流最大？排出 4 步！", "trapNote": "💡 速算神技：n 顆相同電阻 R 並聯 ➔ 總電阻 ＝ R ÷ n（越並越小，總電流越並越大！）", "answer": ["r_ser2", "r_one", "r_par2", "r_par3"], "cards": [{"id": "r_ser2", "label": "1️⃣ 兩顆 6 Ω 串聯：R總 ＝ 6 ＋ 6 ＝ 【12 Ω】（電阻最大・總電流最小！）", "sub": "串聯：I 處處相等、V 相加（V總＝V₁＋V₂）"}, {"id": "r_one", "label": "2️⃣ 單接一顆 6 Ω：R總 ＝ 【6 Ω】", "sub": "作為基準對照組（接 12 V 電池時電流為 2 A）"}, {"id": "r_par2", "label": "3️⃣ 兩顆 6 Ω 並聯：R總 ＝ 6 ÷ 2 ＝ 【3 Ω】（總電流變單顆 2 倍！）", "sub": "並聯：各支路電壓 V 皆相等、總電流 I總 ＝ I₁ ＋ I₂"}, {"id": "r_par3", "label": "4️⃣ 三顆 6 Ω 並聯：R總 ＝ 6 ÷ 3 ＝ 【2 Ω】（電阻最小・總電流飆到 3 倍！）", "sub": "家用延長線插滿並聯電器 ➔ 總電阻驟降、總電流暴增易過載！"}], "explain": "總電阻由大到小：雙串(12Ω) ＞ 單顆(6Ω) ＞ 雙並(3Ω) ＞ 三並(2Ω)！"}], "labeling_quiz": {"title": "靜電三起電・電流電子流・電表接法・歐姆定律與串並聯 8 格填圖測驗", "left_panel_title": "靜電現象、電流與電壓（①～④）", "right_panel_title": "電表、歐姆定律與串並聯（⑤～⑧）", "items": [{"id": "static_e", "num": "①", "label": "所有起電皆為【電子轉移】（質子不動！）｜庫侖 F ∝ Q₁Q₂/r²", "hint": "得電子帶負電、失電子帶正電；距離加倍靜電力變 1/4！"}, {"id": "charge_3", "num": "②", "label": "摩擦(絕緣體異性)・接觸(同性)・感應起電(導體接地異性)", "hint": "感應起電必「先移開接地手、最後移開帶電體」！"}, {"id": "curr_e", "num": "③", "label": "電流 I＝Q/t（正→負）vs. 真實【電子流（負→正）】方向相反！", "hint": "1 安培(A)＝1 庫侖/秒；1 庫侖 ≈ 6.25×10¹⁸ 個電子！"}, {"id": "volt_def", "num": "④", "label": "電壓 V＝E/Q（1 伏特＝1 焦耳/庫侖）：推動電荷流動的電位差", "hint": "電池串聯電壓相加(更亮)；電池並聯電壓不變(撐更久)！"}, {"id": "meters", "num": "⑤", "label": "安培計【串聯】（禁直連電池！）vs. 伏特計【並聯】（正進負出）", "hint": "兩者皆先接最大量程防燒毀；指針左偏表正負接反！"}, {"id": "ohm_law", "num": "⑥", "label": "歐姆定律：V ＝ I × R ｜ 電阻 R ∝ 長度 L ÷ 截面積 A", "hint": "V-I 圖過原點斜直線斜率即電阻 R；越細越長電阻越大！"}, {"id": "series_r", "num": "⑦", "label": "串聯電路：I 同、V 加、R總＝R₁＋R₂（燒斷一顆全熄滅！）", "hint": "串聯時電阻越大分得電壓越大（V ∝ R）！"}, {"id": "paral_r", "num": "⑧", "label": "並聯電路：V 同、I 加、1/R總＝1/R₁＋1/R₂（越並總電阻越小！）", "hint": "家用電器皆並聯：獨立開關互不影響，但並太多總電流易過載！"}]}, "slides": [{"title": "靜電現象、歐姆定律與串並聯電路", "subtitle": "翰林九上 Ch4｜科技輔助自主學習四學模式公開授課", "bullets": ["《電流閃電特務》：摩擦起電是誰在跑？電子流跟電流為何相反？並聯電器越多總電阻變大還是變小？", "自主學習四學：自學靜電定標 → 共學伏安法五組 V-I 實測 → 互學 3 關排序與 8 格填圖 → 導學居家並聯安全"], "callout": "⚡ 掃描 QR Code 體驗互動串並聯電路與歐姆定律模擬台！"}, {"title": "4-1 靜電現象：電子轉移與三種起電方式", "subtitle": "原子核質子絕不移動，全是外層【負電電子】在搬家！", "bullets": ["【摩擦起電（絕緣體）】：絲絹摩擦玻璃棒（棒失電子帶正、絹帶負）；毛皮摩擦塑膠尺（尺得電子帶負）", "【接觸起電】：帶電體直接碰中性導體，分擔同性電荷（帶【同性電】）", "【感應起電（金屬導體）】：帶電體靠近 → 手指接地 → 【先移手】 → 【再移帶電體】（帶【異性電】！）", "【庫侖定律】：靜電力 F ∝ (Q₁×Q₂)/r²（同性相斥、異性相吸，距離變 2 倍力變 1/4）"], "callout": "⚡ 吸引碎紙屑：任何帶電體（正或負）都能藉靜電感應吸引「中性輕小紙屑」！"}, {"title": "4-2 電流、真實電子流與電壓（電位差）", "subtitle": "看懂 1 A、1 V 與安培計／伏特計接線保命口訣", "bullets": ["【電流 I ＝ Q / t】：單位安培（A ＝ C/s）；1 庫侖電量 ＝ 6.25×10¹⁸ 個電子電量", "【方向大逆轉】：傳統電流（電池正極 → 負極）與金屬內真實【電子流（負極 → 正極）】方向完全相反！", "【電壓 V ＝ E / Q】：每庫侖電荷獲得之電能（1 V ＝ 1 J/C）；電池串聯電壓相加、並聯電壓不變", "【電表口訣】：安培計【串聯】（禁直連電池防短路）、伏特計【並聯】，皆正進負出、先選大檔！"], "callout": "🔌 1.5 V 乾電池 2 顆串聯＝3.0 V；2 顆並聯＝1.5 V（供電時間加倍）！"}, {"title": "4-3 電阻與歐姆定律（V ＝ I × R）", "subtitle": "掌握電學最核心公式與導線幾何特性", "bullets": ["【電阻影響因素】：同材質同溫下，電阻 R ∝ 長度 L ÷ 截面積 A（導線【越長越細】電阻越大！）", "【歐姆定律】：歐姆導體在定溫下 V/I ＝ 定值 ＝ 電阻 R（單位：歐姆 Ω）", "【圖形判讀】：V-I 圖（V 在縱軸）過原點斜直線斜率越陡 ➔ 電阻 R 越大！"], "callout": "📐 三角神公式：V ＝ I × R、I ＝ V / R、R ＝ V / I！"}, {"title": "4-4 串聯 vs. 並聯電路全比較", "subtitle": "為何家用插座全採並聯，且延長線不能插滿高功率電器？", "bullets": ["【串聯】：I總＝I₁＝I₂、V總＝V₁＋V₂、R總＝R₁＋R₂（燒斷一顆全熄滅；電阻大分壓大）", "【並聯】：V總＝V₁＝V₂、I總＝I₁＋I₂、1/R總＝1/R₁＋1/R₂（各支路獨立不干擾；電阻小分流大！）", "【並聯陷阱】：多並聯一條支路 ➔ 總電阻【變小】、總電流【變大】！"], "callout": "🏠 家用插座皆並聯（110 V）：獨立開關、燒一盞不影響其他燈，但總電流不可超載！"}, {"title": "組內共學與組間互學：伏安實測 × 3 關排序 × 8 格填圖", "subtitle": "實測 V-I 斜率，跨組破解感應起電與並聯陷阱", "bullets": ["登錄五組電壓電流（0.15→0.75 A）上傳看板驗證 10 Ω 歐姆定律", "挑戰 3 關排序（感應起電／電表安全／串並聯電阻）與 8 格填圖", "課末掃碼完成十分鐘線上診斷！"], "callout": "🏆 翰林九上 Ch4 靜電與基本電路大滿貫！"}]};
+    const STORAGE_API = 'srl_gas_api_url_' + (UNIT_CONFIG.unit_id || 'default');
+    const LKEY_EXP = 'srl_loc_exp_' + (UNIT_CONFIG.unit_id || 'default');
+    const LKEY_ORD = 'srl_loc_ord_' + (UNIT_CONFIG.unit_id || 'default');
+    const LKEY_LBL = 'srl_loc_lbl_' + (UNIT_CONFIG.unit_id || 'default');
+
+    let gasApiUrl = '';
+    let cloudData = { experiment:{records:[]}, pathway:{records:[]}, labeling:{records:[]} };
+    let dashTab = 'label';
+
+    const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    const shuffle = a => { const x = a.slice(); for (let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]];} return x; };
+    const getLoc = k => { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch(_) { return []; } };
+    const saveLoc = (k, rec) => { const l = getLoc(k); l.unshift(rec); localStorage.setItem(k, JSON.stringify(l.slice(0, 100))); };
+
+    // Init Header & Mode Switch
+    document.getElementById('labTitle').textContent = `⚡ ${UNIT_CONFIG.title}｜互動實驗室`;
+    document.getElementById('labSub').textContent = `${UNIT_CONFIG.grade} • ${UNIT_CONFIG.chapter}`;
+    function setMode(m) {
+      document.querySelectorAll('.mode-btn').forEach(b => {
+        b.className = 'mode-btn' + (b.dataset.mode === m ? (m==='exp'?' act-exp':(m==='order'?' act-ord':' act-lbl')) : '');
+      });
+      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === `panel-${m}`));
+    }
+    document.querySelectorAll('.mode-btn').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+
+    // --- MODE 1: Experiment ---
+    const expCfg = UNIT_CONFIG.experiment || { name:'實驗登錄', unit_label:'', instruction:'', sample_values:[10,9,8,7,6], trend_hint:'' };
+    document.getElementById('expTitle').textContent = `📏 ${expCfg.name}`;
+    document.getElementById('expDesc').textContent = expCfg.instruction;
+    document.getElementById('expInputs').innerHTML = [0,1,2,3,4].map(i => `<div class="trial-box"><label style="font-size:0.8rem;color:#bbf7d0;">第 ${i+1} 次 (${esc(expCfg.unit_label)})</label><input type="number" step="any" id="ev-${i}" placeholder="數值" /></div>`).join('');
+    const evInputs = [0,1,2,3,4].map(i => document.getElementById(`ev-${i}`));
+    function recalcExp() {
+      const vs = evInputs.map(el => parseFloat(el.value));
+      if (vs.every(v => !isNaN(v))) {
+        const avg = vs.reduce((a,b)=>a+b,0)/5;
+        const sd = Math.sqrt(vs.reduce((a,v)=>a+Math.pow(v-avg,2),0)/5);
+        const diff = vs[4] - vs[0];
+        document.getElementById('expAvg').textContent = `${avg.toFixed(1)} ${expCfg.unit_label}`;
+        document.getElementById('expSd').textContent = `±${sd.toFixed(1)}`;
+        document.getElementById('expDiff').textContent = `${diff>0?'+':''}${diff.toFixed(1)}`;
+        document.getElementById('expHint').textContent = expCfg.trend_hint || '已計算完成';
+      }
+    }
+    evInputs.forEach(el => el.addEventListener('input', recalcExp));
+    document.getElementById('fillSampleBtn').addEventListener('click', () => { (expCfg.sample_values||[240,225,212,200,190]).forEach((v,i)=>{ evInputs[i].value = v; }); recalcExp(); });
+    document.getElementById('clearExpBtn').addEventListener('click', () => { evInputs.forEach(e=>e.value=''); document.getElementById('expAvg').textContent='--'; });
+    document.getElementById('uploadExpBtn').addEventListener('click', async () => {
+      const name = document.getElementById('nameInput').value.trim(), seat = document.getElementById('seatInput').value.trim();
+      const times = evInputs.map(el => parseFloat(el.value));
+      const msg = document.getElementById('expMsg');
+      if (!name || times.some(isNaN)) { msg.className='feedback err show'; msg.textContent='⚠️ 請填妥姓名與全部 5 次數值！'; return; }
+      const avg = Number((times.reduce((a,b)=>a+b,0)/5).toFixed(1)), diff51 = Number((times[4]-times[0]).toFixed(1));
+      const rec = { seat, name, modeLabel: expCfg.name, times, avg, diff51 };
+      saveLoc(LKEY_EXP, rec);
+      if (gasApiUrl) {
+        try { await fetch(gasApiUrl, { method:'POST', redirect:'follow', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ ...rec, mode:'experiment' }) }); } catch(_) {}
+      }
+      msg.className='feedback ok show'; msg.textContent=`✅ ${name} 的五次實驗數據（平均 ${avg} ${expCfg.unit_label}）已送出！`;
+    });
+
+    // --- MODE 2: Ordering Game (4 Stages) ---
+    const STAGES = UNIT_CONFIG.ordering_stages || [];
+    let ordIdx = 0, ordBanks = STAGES.map(s => shuffle(s.cards)), ordPlaced = STAGES.map(s => new Array(s.answer.length).fill(null));
+    let ordChecked = STAGES.map(() => false), ordFirst = STAGES.map(() => null), ordStart = Date.now();
+    function renderOrder() {
+      const st = STAGES[ordIdx]; if (!st) return;
+      const cmap = Object.fromEntries(st.cards.map(c => [c.id, c]));
+      document.getElementById('ordTabs').innerHTML = STAGES.map((s,i) => {
+        const icon = ordFirst[i]===true?'✅':(ordFirst[i]===false?'❌':(i===ordIdx?'🔵':'⚪'));
+        return `<button class="btn ${i===ordIdx?'pink':'outline'}" data-os="${i}" type="button" style="justify-content:space-between;"><span>${esc(s.shortName)}</span><span>${icon}</span></button>`;
+      }).join('');
+      document.querySelectorAll('[data-os]').forEach(b => b.addEventListener('click', () => { ordIdx = Number(b.dataset.os); renderOrder(); }));
+      document.getElementById('ordTitle').textContent = st.title;
+      document.getElementById('ordDesc').textContent = st.desc;
+      document.getElementById('ordTrap').textContent = st.trapNote || '';
+      const pl = ordPlaced[ordIdx], chk = ordChecked[ordIdx];
+      document.getElementById('ordSlots').innerHTML = pl.map((cid, i) => {
+        const c = cid ? cmap[cid] : null;
+        const cls = 'slot' + (c?' filled':'') + (chk?(cid===st.answer[i]?' ok':' err'):'');
+        return `${i>0?'<span style="color:var(--pink);font-weight:900;">➔</span>':''}<div class="${cls}" data-rm="${i}"><div style="font-size:0.7rem;color:var(--muted);">步驟 ${i+1}</div><div style="font-weight:800;font-size:0.84rem;">${c?esc(c.label):'點下方卡片'}</div></div>`;
+      }).join('');
+      document.querySelectorAll('[data-rm]').forEach(el => el.addEventListener('click', () => { pl[Number(el.dataset.rm)] = null; ordChecked[ordIdx] = false; renderOrder(); }));
+      const used = new Set(pl.filter(Boolean));
+      document.getElementById('ordBank').innerHTML = ordBanks[ordIdx].filter(c => !used.has(c.id)).map(c =>
+        `<button class="chip" data-add="${c.id}" type="button">${esc(c.label)}<div style="font-size:0.7rem;color:var(--muted);">${esc(c.sub||'')}</div></button>`
+      ).join('') || '<span style="color:var(--muted);font-size:0.82rem;">卡片已全部填入空格！</span>';
+      document.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', () => {
+        const ei = pl.indexOf(null); if (ei >= 0) { pl[ei] = b.dataset.add; ordChecked[ordIdx] = false; renderOrder(); }
+      }));
+      const fb = document.getElementById('ordFb');
+      if (chk) {
+        const ok = pl.every((id, i) => id === st.answer[i]);
+        fb.className = 'feedback show ' + (ok ? 'ok' : 'err');
+        fb.innerHTML = (ok ? '<strong>🎉 本關排序完全正確！</strong> ' : '<strong>❌ 部分順序有誤！</strong> ') + `<br/>💡 解析：${esc(st.explain)}`;
+      } else fb.className = 'feedback';
+      document.getElementById('ordNextBtn').style.display = (chk && ordIdx < STAGES.length - 1) ? 'inline-flex' : 'none';
+      document.getElementById('ordUploadBtn').style.display = ordFirst.every(v => v !== null) ? 'inline-flex' : 'none';
+    }
+    document.getElementById('ordCheckBtn').addEventListener('click', () => {
+      const st = STAGES[ordIdx], pl = ordPlaced[ordIdx];
+      if (pl.some(v => v === null)) { const fb=document.getElementById('ordFb'); fb.className='feedback show err'; fb.textContent='⚠️ 請將全部空格排滿再送出檢查！'; return; }
+      const ok = pl.every((id, i) => id === st.answer[i]);
+      ordChecked[ordIdx] = true;
+      if (ordFirst[ordIdx] === null) ordFirst[ordIdx] = ok;
+      renderOrder();
+    });
+    document.getElementById('ordClearBtn').addEventListener('click', () => { ordPlaced[ordIdx] = new Array(STAGES[ordIdx].answer.length).fill(null); ordChecked[ordIdx] = false; renderOrder(); });
+    document.getElementById('ordNextBtn').addEventListener('click', () => { if (ordIdx < STAGES.length - 1) { ordIdx++; renderOrder(); } });
+    document.getElementById('ordUploadBtn').addEventListener('click', async () => {
+      const name = document.getElementById('nameInput').value.trim(), seat = document.getElementById('seatInput').value.trim();
+      const fb = document.getElementById('ordFb');
+      if (!name) { fb.className='feedback show err'; fb.textContent='⚠️ 請先於上方輸入姓名！'; return; }
+      const results = ordFirst.map(Boolean), cc = results.filter(Boolean).length, acc = Math.round((cc / STAGES.length) * 100);
+      const mis = STAGES.filter((_,i)=>!results[i]).map(s=>s.shortName).join('、') || '✨ 全對';
+      const rec = { seat, name, results, correctCount: cc, accuracy: acc, durationSec: Math.floor((Date.now()-ordStart)/1000), misconception: mis };
+      saveLoc(LKEY_ORD, rec);
+      if (gasApiUrl) { try { await fetch(gasApiUrl, { method:'POST', redirect:'follow', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ type:'pathway', ...rec }) }); } catch(_) {} }
+      fb.className='feedback show ok'; fb.textContent=`🎉 ${name} 的排序測驗（${cc}/${STAGES.length} 題正確，${acc}%）已送出至全班看板！`;
+    });
+
+    // --- MODE 3: 8-Blank Labeling Quiz (With Wrong-Count Analytics) ---
+    const LCFG = UNIT_CONFIG.labeling_quiz || { title:'8 格填圖測驗', items:[] };
+    const LITEMS = LCFG.items || [];
+    const LMAP = Object.fromEntries(LITEMS.map(it => [it.id, it]));
+    let lblBank = shuffle(LITEMS), lblPlaced = new Array(LITEMS.length).fill(null), lblSel = 0, lblChecked = false, lblFirst = null, lblStart = Date.now();
+    document.getElementById('lblMainTitle').textContent = `🩻 ${LCFG.title}`;
+    document.getElementById('lblLeftTitle').textContent = LCFG.left_panel_title || '區塊一（①～③ ＋ ⑦）';
+    document.getElementById('lblRightTitle').textContent = LCFG.right_panel_title || '區塊二（④～⑥ ＋ ⑧）';
+
+    function renderLabelQuiz() {
+      const makeSlotHtml = idx => {
+        const it = LITEMS[idx]; if (!it) return '';
+        const pid = lblPlaced[idx], pObj = pid ? LMAP[pid] : null;
+        const ok = lblChecked && pid === it.id, err = lblChecked && pid !== it.id;
+        const cls = 'lbl-slot' + (pObj?' filled':'') + (idx===lblSel&&!lblChecked?' sel':'') + (ok?' ok':'') + (err?' err':'');
+        return `<div class="${cls}" data-ls="${idx}"><div><strong style="color:#5eead4;">${esc(it.num)}</strong> <span style="font-size:0.76rem;color:var(--muted);">(${esc(it.hint)})</span></div><div style="text-align:right;"><strong style="color:#fff;">${pObj?esc(pObj.label):'點擊填入'}</strong>${err?`<div style="font-size:0.7rem;color:#fde047;">正解：${esc(it.label)}</div>`:''}</div></div>`;
+      };
+      document.getElementById('lblLeftSlots').innerHTML = [0,1,2,6].map(makeSlotHtml).join('');
+      document.getElementById('lblRightSlots').innerHTML = [3,4,5,7].map(makeSlotHtml).join('');
+      document.querySelectorAll('[data-ls]').forEach(el => el.addEventListener('click', () => {
+        const i = Number(el.dataset.ls);
+        if (lblPlaced[i]) { lblPlaced[i] = null; lblSel = i; lblChecked = false; } else { lblSel = i; }
+        renderLabelQuiz();
+      }));
+      const used = new Set(lblPlaced.filter(Boolean));
+      document.getElementById('lblBank').innerHTML = lblBank.filter(it => !used.has(it.id)).map(it =>
+        `<button class="chip" data-lc="${it.id}" type="button">${esc(it.label)}</button>`
+      ).join('') || '<span style="color:var(--muted);font-size:0.82rem;">全部 8 張標籤已填入，請點「✅ 送出 8 格填圖批改」！</span>';
+      document.querySelectorAll('[data-lc]').forEach(b => b.addEventListener('click', () => {
+        const target = (lblSel >= 0 && !lblPlaced[lblSel]) ? lblSel : lblPlaced.indexOf(null);
+        if (target >= 0) { lblPlaced[target] = b.dataset.lc; lblChecked = false; const nx = lblPlaced.indexOf(null); lblSel = nx >= 0 ? nx : -1; renderLabelQuiz(); }
+      }));
+    }
+    document.getElementById('lblCheckBtn').addEventListener('click', () => {
+      const fb = document.getElementById('lblFb');
+      if (lblPlaced.some(v => v === null)) { fb.className='feedback show err'; fb.textContent='⚠️ 請將全部 8 格填完再批改！'; return; }
+      lblChecked = true;
+      const res = LITEMS.map((it, i) => lblPlaced[i] === it.id);
+      if (!lblFirst) lblFirst = res;
+      const cc = res.filter(Boolean).length, wc = res.length - cc;
+      const missed = LITEMS.filter((_,i)=>!res[i]).map(it=>it.short).join('、');
+      fb.className = 'feedback show ' + (wc === 0 ? 'ok' : 'err');
+      fb.innerHTML = wc === 0 ? '<strong>🎉 全部 8 格完全正確（100 分）！</strong> 請點擊送出匯入全班看板！' : `<strong>📋 批改完成：答對 ${cc}/8 格，錯 ${wc} 題（${esc(missed)}）</strong>，紅框處已顯示正確答案！`;
+      document.getElementById('lblUploadBtn').style.display = 'inline-flex';
+      renderLabelQuiz();
+    });
+    document.getElementById('lblClearBtn').addEventListener('click', () => { lblPlaced.fill(null); lblSel=0; lblChecked=false; lblFirst=null; document.getElementById('lblFb').className='feedback'; document.getElementById('lblUploadBtn').style.display='none'; renderLabelQuiz(); });
+    document.getElementById('lblUploadBtn').addEventListener('click', async () => {
+      const name = document.getElementById('nameInput').value.trim(), seat = document.getElementById('seatInput').value.trim();
+      const fb = document.getElementById('lblFb');
+      if (!name) { fb.className='feedback show err'; fb.textContent='⚠️ 請先於上方輸入姓名！'; return; }
+      const results = lblFirst.slice(0, 8), cc = results.filter(Boolean).length, wc = 8 - cc, score = Number(((cc/8)*100).toFixed(1));
+      const wrongSummary = wc ? '錯：' + LITEMS.filter((_,i)=>!results[i]).map(it=>it.short).join('、') : '✨ 8格全對';
+      const rec = { seat, name, results, correctCount: cc, wrongCount: wc, score, durationSec: Math.floor((Date.now()-lblStart)/1000), wrongSummary };
+      saveLoc(LKEY_LBL, rec);
+      if (gasApiUrl) { try { await fetch(gasApiUrl, { method:'POST', redirect:'follow', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ type:'labeling', ...rec }) }); } catch(_) {} }
+      fb.className='feedback show ok'; fb.textContent=`🎉 ${name} 的填圖成績（答對 ${cc}/8、錯 ${wc} 題）已計入全班錯題人數統計！`;
+    });
+
+    // --- Unified Class Dashboard Modal ---
+    async function syncCloud() {
+      if (!gasApiUrl) { renderDash(); return; }
+      try {
+        const sep = gasApiUrl.includes('?') ? '&' : '?';
+        const d = await (await fetch(`${gasApiUrl}${sep}type=admin_summary&_t=${Date.now()}`, { redirect:'follow' })).json();
+        if (d.ok) cloudData = d;
+      } catch(_) {}
+      renderDash();
+    }
+    const getList = (key, locKey) => (cloudData[key] && cloudData[key].records && cloudData[key].records.length) ? cloudData[key].records : getLoc(locKey);
+    function renderDash() {
+      document.querySelectorAll('#dashTabs button').forEach(b => b.className = 'btn ' + (b.dataset.dt===dashTab?'primary':'outline'));
+      const box = document.getElementById('dashContent');
+      if (dashTab === 'label') {
+        const list = getList('labeling', LKEY_LBL), n = list.length;
+        const wc = [0,0,0,0,0,0,0,0], wNames = [[],[],[],[],[],[],[],[]];
+        list.forEach(r => (r.results||[]).slice(0,8).forEach((ok,i)=>{ if(!ok){ wc[i]++; wNames[i].push(r.name); } }));
+        const ranked = LITEMS.map((it,i)=>({ it, w:wc[i], pct:n?Math.round((wc[i]/n)*100):0, names:wNames[i] })).sort((a,b)=>b.w-a.w);
+        box.innerHTML = `<div class="grid-4"><div class="kpi"><div>作答人數</div><div class="k-v" style="color:var(--teal);">${n} 人</div></div><div class="kpi"><div>平均得分</div><div class="k-v" style="color:var(--green);">${n?(list.reduce((a,r)=>a+Number(r.score||0),0)/n).toFixed(1):'--'} 分</div></div><div class="kpi"><div>🚨 錯題最多</div><div class="k-v" style="color:#ff7b93;font-size:1rem;">${ranked[0]&&ranked[0].w>0?`${ranked[0].it.short}(錯${ranked[0].w}人)`:'無錯題'}</div></div><div class="kpi"><div>8 格全對</div><div class="k-v">${list.filter(r=>r.wrongCount===0).length} 人</div></div></div>` +
+          `<div class="grid-2">${ranked.map(x=>`<div style="background:rgba(30,41,59,0.85);border-left:4px solid ${x.pct>=30?'#ff3b5c':(x.pct>=15?'#facc15':'#4ade80')};border-radius:9px;padding:8px 10px;font-size:0.82rem;"><div style="display:flex;justify-content:space-between;"><strong>${esc(x.it.short)}</strong><strong>錯 ${x.w} 人 (${x.pct}%)</strong></div><div style="font-size:0.74rem;color:var(--muted);margin-top:3px;">答錯名單：${x.names.length?esc(x.names.join('、')):'全員答對！'}</div></div>`).join('')}</div>` +
+          (n ? `<table><thead><tr><th>座號</th><th>姓名</th>${LITEMS.map(it=>`<th>${it.num}</th>`).join('')}<th>錯題數</th><th>得分</th></tr></thead><tbody>${list.map(r=>`<tr><td>${esc(r.seat)}</td><td>${esc(r.name)}</td>${(r.results||[]).slice(0,8).map(ok=>`<td>${ok?'✅':'❌'}</td>`).join('')}<td style="color:#ff7b93;font-weight:800;">錯${r.wrongCount}題</td><td>${r.score}</td></tr>`).join('')}</tbody></table>` : '');
+      } else if (dashTab === 'order') {
+        const list = getList('pathway', LKEY_ORD), n = list.length;
+        box.innerHTML = n ? `<table><thead><tr><th>座號</th><th>姓名</th>${STAGES.map(s=>`<th>${esc(s.shortName)}</th>`).join('')}<th>正確率</th><th>診斷</th></tr></thead><tbody>${list.map(r=>`<tr><td>${esc(r.seat)}</td><td>${esc(r.name)}</td>${(r.results||[]).map(ok=>`<td>${ok?'✅':'❌'}</td>`).join('')}<td style="color:var(--pink);font-weight:800;">${r.accuracy}%</td><td>${esc(r.misconception)}</td></tr>`).join('')}</tbody></table>` : '<p style="text-align:center;color:var(--muted);padding:20px;">尚無排序測驗紀錄，可點上方「🧪 預覽 20 人示範數據」。</p>';
+      } else {
+        const list = getList('experiment', LKEY_EXP), n = list.length;
+        box.innerHTML = n ? `<table><thead><tr><th>座號</th><th>姓名</th><th>第1次</th><th>第2次</th><th>第3次</th><th>第4次</th><th>第5次</th><th>平均</th><th>第5-第1</th></tr></thead><tbody>${list.map(r=>`<tr><td>${esc(r.seat)}</td><td>${esc(r.name)}</td>${(r.times||[]).map(t=>`<td>${t}</td>`).join('')}<td style="color:var(--green);font-weight:800;">${r.avg}</td><td>${r.diff51}</td></tr>`).join('')}</tbody></table>` : '<p style="text-align:center;color:var(--muted);padding:20px;">尚無實驗數據。</p>';
+      }
+    }
+
+    function openDash(t) { dashTab = t || dashTab; document.getElementById('dashModal').classList.add('open'); syncCloud(); }
+    document.getElementById('openDashBtn').addEventListener('click', () => openDash());
+    document.getElementById('ordOpenDashBtn').addEventListener('click', () => openDash('order'));
+    document.getElementById('lblOpenDashBtn').addEventListener('click', () => openDash('label'));
+    document.getElementById('closeDashBtn').addEventListener('click', () => document.getElementById('dashModal').classList.remove('open'));
+    document.querySelectorAll('#dashTabs button').forEach(b => b.addEventListener('click', () => { dashTab = b.dataset.dt; renderDash(); }));
+    document.getElementById('dashRefreshBtn').addEventListener('click', syncCloud);
+    document.getElementById('dashDemoBtn').addEventListener('click', () => {
+      const names = ['陳品睿','林宥廷','黃語彤','張子軒','李品妍','王冠宇','吳思妤','劉承翰','蔡宜臻','楊柏翰','許芷晴','鄭宇辰','謝心語','郭秉宸','曾詠晴','洪楷翔','邱沛珊','周彥廷','徐子晴','孫浩宇'];
+      cloudData.labeling.records = names.map((nm,i)=>{ const r=[i%10!==0,i%7!==1,i%5!==2,i%4!==0,i%3!==1,i%3!==2,i%4!==1,i%4!==1]; const cc=r.filter(Boolean).length; return { seat:`${i+1}號`, name:nm, results:r, correctCount:cc, wrongCount:8-cc, score:Number(((cc/8)*100).toFixed(1)) }; });
+      cloudData.pathway.records = names.map((nm,i)=>{ const r=[i%6!==0,i%8!==1,i%4!==2,i%3!==0]; const r3=r.slice(0,3); const cc=r3.filter(Boolean).length; return { seat:`${i+1}號`, name:nm, results:r3, correctCount:cc, accuracy:Math.round((cc/3)*100), misconception:cc===4?'✨全對':'部分順序有誤' }; });
+      cloudData.experiment.records = names.map((nm,i)=>{ const sv=expCfg.sample_values||[240,225,212,200,190]; const ts=sv.map(v=>Math.round(v+(i%5)*6)); const avg=Number((ts.reduce((a,b)=>a+b,0)/5).toFixed(1)); return { seat:`${i+1}號`, name:nm, times:ts, avg, diff51:ts[4]-ts[0] }; });
+      renderDash();
+    });
+    document.getElementById('dashCsvBtn').addEventListener('click', () => {
+      const list = getList('labeling', LKEY_LBL); if (!list.length) return;
+      const wc = [0,0,0,0,0,0,0,0]; list.forEach(r => (r.results||[]).slice(0,8).forEach((ok,i)=>{ if(!ok) wc[i]++; }));
+      const rows = ['題號部位,錯題人數,錯誤率(%)', ...LITEMS.map((it,i)=>`${it.short},${wc[i]},${((wc[i]/list.length)*100).toFixed(1)}%`), '', '座號,姓名,錯題數,得分', ...list.map(r=>`${r.seat},${r.name},${r.wrongCount},${r.score}`)];
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\uFEFF'+rows.join('\r\n')],{type:'text/csv;charset=utf-8;'})); a.download = `${UNIT_CONFIG.title}_錯題人數統計.csv`; a.click();
+    });
+
+    // Boot
+    const ps = new URLSearchParams(window.location.search);
+    if (ps.get('api') && ps.get('api').startsWith('https://script.google.com/')) { gasApiUrl = ps.get('api').trim(); localStorage.setItem(STORAGE_API, gasApiUrl); }
+    else gasApiUrl = (localStorage.getItem(STORAGE_API) || '').trim();
+    renderOrder(); renderLabelQuiz();
+    if (['exp','order','label'].includes(ps.get('mode'))) setMode(ps.get('mode'));
+  </script>
+
+<footer id="site-author-footer" style="margin-top:28px; padding:14px 18px; text-align:center; font-size:0.84rem; color:#94a3b8; border-top:1px solid rgba(148,163,184,0.22); background:rgba(10,16,30,0.78); font-family:'Segoe UI','PingFang TC','Microsoft JhengHei',sans-serif;">作者：臺中市大雅國中林永祥老師｜信箱：<a href="mailto:9502@tyjh.tc.edu.tw" style="color:#7dd3fc; text-decoration:none; font-weight:700;">9502@tyjh.tc.edu.tw</a></footer>
+</body>
+</html>

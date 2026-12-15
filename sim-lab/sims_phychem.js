@@ -1404,4 +1404,496 @@
     }
   };
 
+  // #46 motion-newton: v-t 圖斜率面積即時小車運動 + 牛頓第二定律 F=ma 滑車模擬
+  E['motion-newton'] = {
+    principle: 'v-t 圖斜率＝加速度 a、面積＝位移 Δx；牛頓第一慣性、第二 F＝ma、第三作用力反作用力作用於異物不可抵銷！',
+    formula: 'v = v₀ + at ｜ Δx = v₀t + ½at² (v-t 面積) ｜ F = m × a (1 kgw = 9.8 N)',
+    missions: [
+      '在「📈 v-t 圖面積與小車」設定 v₀=0、a=5 m/s²、t=4s，驗證斜率=5、三角形位移面積=40 m！',
+      '把初速 v₀ 設為 +15、加速度設為 -5（減速煞車），觀察速度穿過 v=0 橫軸瞬間小車立刻折返！',
+      '切換到「🏎️ 滑車 F=ma」，比較改變拉力 F 與滑車質量 m 對加速度的影響！'
+    ],
+    modes: [
+      { id: 'vt',  label: '📈 v-t 圖斜率面積與小車' },
+      { id: 'fma', label: '🏎️ 滑車驗證 F = m × a' }
+    ],
+    controls: [
+      { id: 'v0', label: '初速度 v₀', type: 'range', min: 0, max: 20, step: 5, value: 0, unit: ' m/s', mode: 'vt' },
+      { id: 'acc', label: '加速度 a（負值表減速煞車）', type: 'range', min: -6, max: 6, step: 1, value: 5, unit: ' m/s²', mode: 'vt' },
+      { id: 'dur', label: '運動時間 t', type: 'range', min: 1, max: 6, step: 1, value: 4, unit: ' s', mode: 'vt' },
+      { id: 'fPull', label: '水平淨拉力 F', type: 'range', min: 0, max: 20, step: 2, value: 10, unit: ' N', mode: 'fma' },
+      { id: 'cartM', label: '滑車總質量 m', type: 'range', min: 1, max: 5, step: 1, value: 2, unit: ' kg', mode: 'fma' }
+    ],
+    init(st) { st.cx = 90; st.cv = 0; },
+    update(dt, st, p) {
+      if (p.mode === 'fma') {
+        const a = p.fPull / p.cartM;
+        st.cv += a * dt * 22;
+        st.cx += st.cv * dt;
+        if (st.cx > 760 || p.fPull === 0) { st.cx = 90; st.cv = 0; }
+      }
+    },
+    draw(c, W, H, st, p, HLP) {
+      HLP.clear(c); HLP.grid(c, 40);
+      if (p.mode === 'vt') {
+        const vEnd = p.v0 + p.acc * p.dur;
+        const disp = (p.v0 + vEnd) * 0.5 * p.dur;
+        const box = HLP.plotBox(c, 48, 58, 495, 345, '📈 速度－時間（v-t）圖：斜率＝a、著色面積＝位移！', '時間 t (s)', '速度 v (m/s)');
+        const zeroY = box.gy + box.gh * 0.62;
+        c.strokeStyle = 'rgba(255,255,255,0.45)'; c.lineWidth = 1.5;
+        c.beginPath(); c.moveTo(box.gx, zeroY); c.lineTo(box.gx + box.gw, zeroY); c.stroke();
+        const x1 = box.gx, y1 = zeroY - (p.v0 / 35) * (box.gh * 0.6);
+        const x2 = box.gx + (p.dur / 6) * box.gw, y2 = zeroY - (Math.max(-22, Math.min(35, vEnd)) / 35) * (box.gh * 0.6);
+        // Shaded displacement area
+        c.fillStyle = disp >= 0 ? 'rgba(56,189,248,0.26)' : 'rgba(251,113,133,0.26)';
+        c.beginPath(); c.moveTo(x1, zeroY); c.lineTo(x1, y1); c.lineTo(x2, y2); c.lineTo(x2, zeroY); c.closePath(); c.fill();
+        c.strokeStyle = '#facc15'; c.lineWidth = 3.5;
+        c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+        c.fillStyle = '#4ade80'; c.beginPath(); c.arc(x2, y2, 7, 0, Math.PI * 2); c.fill();
+
+        // Right summary & animated car track
+        HLP.rrect(c, 570, 58, 290, 345, 16, 'rgba(15,23,42,0.9)', '#38bdf8', 1.8);
+        HLP.text(c, '🏎️ 運動狀態即時解讀', 715, 94, { size: 16, bold: true, align: 'center', color: '#7dd3fc' });
+        HLP.text(c, `末速度 v = ${vEnd.toFixed(1)} m/s`, 595, 140, { size: 15, bold: true, color: '#fde047' });
+        HLP.text(c, `斜率(加速度) a = ${p.acc} m/s²`, 595, 178, { size: 14, color: '#e2e8f0' });
+        HLP.text(c, `圖下面積(位移) = ${disp.toFixed(1)} m`, 595, 216, { size: 15, bold: true, color: '#4ade80' });
+        const modeTxt = p.acc === 0 ? '水平線 ➔ 等速度運動！' : (p.v0 > 0 && vEnd < 0 ? '⚡ 穿過 v=0 ➔ 速度反向折返！' : (p.acc > 0 ? '↗️ 等加速度加速中' : '↘️ 等減速度煞車中'));
+        HLP.text(c, modeTxt, 595, 265, { size: 13, bold: true, color: '#fb923c' });
+        // Mini track
+        c.strokeStyle = '#64748b'; c.lineWidth = 4; c.beginPath(); c.moveTo(595, 345); c.lineTo(835, 345); c.stroke();
+        const prog = (st.t * 0.45) % 1;
+        const tCur = prog * p.dur;
+        const dCur = p.v0 * tCur + 0.5 * p.acc * tCur * tCur;
+        const cx = Math.max(605, Math.min(820, 610 + dCur * 2.1));
+        HLP.rrect(c, cx - 18, 320, 36, 22, 6, '#38bdf8', '#fff', 1.5);
+      } else {
+        const a = p.fPull / p.cartM;
+        c.fillStyle = '#334155'; c.fillRect(40, 295, 820, 20);
+        HLP.rrect(c, st.cx, 220, 110, 72, 12, '#2563eb', '#93c5fd', 2.5);
+        HLP.text(c, `${p.cartM} kg 滑車`, st.cx + 55, 256, { size: 15, bold: true, align: 'center', color: '#fff' });
+        if (p.fPull > 0) HLP.arrow(c, st.cx + 112, 256, st.cx + 112 + p.fPull * 6, 256, '#4ade80', 5);
+        HLP.badge(c, `牛頓第二定律：a = F ÷ m = ${p.fPull} ÷ ${p.cartM} = ${a.toFixed(2)} m/s²（合力為 0 ➔ 慣性靜止或等速！）`, 90, 62, 'rgba(56,189,248,0.22)', '#7dd3fc');
+        HLP.rrect(c, 85, 345, 730, 82, 14, 'rgba(15,23,42,0.9)', '#facc15', 1.5);
+        HLP.text(c, `質量 ${p.cartM} kg 滑車在地球重量 ＝ ${p.cartM} kgw ＝ ${(p.cartM * 9.8).toFixed(1)} 牛頓 (N)`, 450, 375, { size: 15, bold: true, align: 'center', color: '#fde047' });
+        HLP.text(c, '💡 牛頓第三定律：滑車壓桌面與桌面撐滑車等大反向，但作用於不同物體【絕不可抵銷】！', 450, 405, { size: 13, align: 'center', color: '#cbd5e1' });
+      }
+    },
+    readouts(st, p) {
+      if (p.mode === 'vt') {
+        const vEnd = p.v0 + p.acc * p.dur, d = (p.v0 + vEnd) * 0.5 * p.dur;
+        return [
+          { label: '末速度 v = v₀+at', value: vEnd.toFixed(1) + ' m/s', color: '#facc15' },
+          { label: '位移 Δx (v-t 面積)', value: d.toFixed(1) + ' m', color: '#4ade80' },
+          { label: '加速度 a (斜率)', value: p.acc + ' m/s²', color: '#38bdf8' }
+        ];
+      }
+      return [
+        { label: '加速度 a = F/m', value: (p.fPull / p.cartM).toFixed(2) + ' m/s²', color: '#4ade80' },
+        { label: '物重換算 (1kgw=9.8N)', value: (p.cartM * 9.8).toFixed(1) + ' N', color: '#facc15' },
+        { label: '合力為 0 狀態', value: '靜止或等速直線（慣性）', color: '#38bdf8' }
+      ];
+    }
+  };
+
+  // #47 work-energy: 雲霄飛車力學能守恆 (Ek↔Ep 能量條) + 蹺蹺板力矩平衡
+  E['work-energy'] = {
+    principle: '無摩擦時力學能守恆（Ek＋Ep＝定值）；力矩 τ＝F×d，平衡時順時針力矩和＝逆時針力矩和；簡單機械永不省功！',
+    formula: 'W = F×s ｜ Ek = ½mv² ｜ Ep = mgh ｜ 力矩 τ = F×d（垂直力臂）',
+    missions: [
+      '在「🎢 雲霄飛車能量守恆」觀察鋼球滑到最低點時，藍色位能 Ep 完全轉為綠色動能 Ek，但黃色總能永遠水平不變！',
+      '切換到「⚖️ 蹺蹺板力矩平衡」，調整右邊力臂 d₂ 讓 40kg×2m 與 20kg×d₂ 達成完美水平平衡！'
+    ],
+    modes: [
+      { id: 'coaster', label: '🎢 雲霄飛車力學能守恆' },
+      { id: 'torque',  label: '⚖️ 蹺蹺板力矩平衡 τ=Fd' }
+    ],
+    controls: [
+      { id: 'h0', label: '起始釋放高度 h（2 kg 鋼球）', type: 'range', min: 2, max: 10, step: 1, value: 8, unit: ' m', mode: 'coaster' },
+      { id: 'f1', label: '左側重量 F₁（逆時針）', type: 'range', min: 10, max: 60, step: 5, value: 40, unit: ' kgw', mode: 'torque' },
+      { id: 'd1', label: '左側力臂 d₁', type: 'range', min: 1, max: 5, step: 0.5, value: 2, unit: ' m', mode: 'torque' },
+      { id: 'f2', label: '右側重量 F₂（順時針）', type: 'range', min: 10, max: 60, step: 5, value: 20, unit: ' kgw', mode: 'torque' },
+      { id: 'd2', label: '右側力臂 d₂（調到平衡！）', type: 'range', min: 1, max: 5, step: 0.5, value: 3, unit: ' m', mode: 'torque' }
+    ],
+    draw(c, W, H, st, p, HLP) {
+      HLP.clear(c); HLP.grid(c, 40);
+      if (p.mode === 'coaster') {
+        const g = 9.8, m = 2;
+        const phase = Math.cos(st.t * 1.9); // -1..+1 horizontal position along parabolic U-track
+        const hCur = p.h0 * phase * phase;
+        const ep = m * g * hCur;
+        const eTot = m * g * p.h0;
+        const ek = eTot - ep;
+        const vCur = Math.sqrt(Math.max(0, 2 * g * (p.h0 - hCur)));
+        // U-shaped frictionless track
+        c.strokeStyle = '#38bdf8'; c.lineWidth = 5; c.beginPath();
+        for (let u = -1; u <= 1.01; u += 0.05) {
+          const tx = 290 + u * 210, ty = 375 - (u * u) * (p.h0 * 24);
+          if (u === -1) c.moveTo(tx, ty); else c.lineTo(tx, ty);
+        }
+        c.stroke();
+        const bx = 290 + phase * 210, by = 375 - hCur * 24;
+        c.fillStyle = '#facc15'; c.beginPath(); c.arc(bx, by - 12, 14, 0, Math.PI * 2); c.fill();
+        HLP.text(c, `v=${vCur.toFixed(1)}m/s`, bx, by - 36, { size: 12, bold: true, align: 'center', color: '#fde047' });
+
+        // Real-time Energy Bars on right
+        HLP.rrect(c, 555, 65, 305, 335, 16, 'rgba(15,23,42,0.9)', '#4ade80', 1.8);
+        HLP.text(c, '⚡ 即時能量守恆長條圖', 708, 98, { size: 16, bold: true, align: 'center', color: '#86efac' });
+        const maxE = 2 * 9.8 * 10;
+        [
+          { l: '動能 Ek', v: ek, col: '#4ade80', x: 595 },
+          { l: '位能 Ep', v: ep, col: '#38bdf8', x: 682 },
+          { l: '總力學能', v: eTot, col: '#facc15', x: 769 }
+        ].forEach(b => {
+          const bh = Math.max(4, (b.v / maxE) * 210);
+          HLP.rrect(c, b.x, 340 - bh, 52, bh, 6, b.col);
+          HLP.text(c, b.l, b.x + 26, 360, { size: 12, bold: true, align: 'center', color: b.col });
+          HLP.text(c, b.v.toFixed(0) + 'J', b.x + 26, 326 - bh, { size: 11, bold: true, align: 'center', color: '#fff' });
+        });
+      } else {
+        const tL = p.f1 * p.d1, tR = p.f2 * p.d2;
+        const diff = tR - tL;
+        const ang = Math.max(-0.32, Math.min(0.32, diff * 0.005));
+        const cx = 450, cy = 275;
+        // Fulcrum triangle
+        c.fillStyle = '#facc15'; c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx - 32, cy + 75); c.lineTo(cx + 32, cy + 75); c.closePath(); c.fill();
+        c.save(); c.translate(cx, cy); c.rotate(ang);
+        HLP.rrect(c, -320, -10, 640, 20, 8, '#94a3b8', '#f8fafc', 2);
+        // Left weight
+        const lx = -p.d1 * 56, rx = p.d2 * 56;
+        HLP.rrect(c, lx - 34, -68, 68, 56, 8, '#38bdf8', '#fff', 2);
+        HLP.text(c, `${p.f1}kg`, lx, -40, { size: 14, bold: true, align: 'center', color: '#0f172a' });
+        HLP.rrect(c, rx - 34, -68, 68, 56, 8, '#fb7185', '#fff', 2);
+        HLP.text(c, `${p.f2}kg`, rx, -40, { size: 14, bold: true, align: 'center', color: '#fff' });
+        c.restore();
+        const bal = Math.abs(diff) < 0.01;
+        HLP.badge(c, bal
+          ? `✅ 完美力矩平衡！逆時針 ${tL.toFixed(1)} ＝ 順時針 ${tR.toFixed(1)} kgw·m`
+          : `⚠️ 傾斜中！逆時針 ${tL.toFixed(1)} vs 順時針 ${tR.toFixed(1)}（往${diff > 0 ? '右順時針' : '左逆時針'}傾倒！）`,
+          155, 58, bal ? 'rgba(34,197,94,0.25)' : 'rgba(251,113,133,0.25)', bal ? '#86efac' : '#fda4af');
+      }
+    },
+    readouts(st, p) {
+      if (p.mode === 'coaster') {
+        const tot = 2 * 9.8 * p.h0, vmax = Math.sqrt(2 * 9.8 * p.h0);
+        return [
+          { label: '總力學能 (守恆定值)', value: tot.toFixed(1) + ' J', color: '#facc15' },
+          { label: '最低點最大速率', value: vmax.toFixed(1) + ' m/s', color: '#4ade80' },
+          { label: '軌道支撐力作功', value: '0 J (永遠垂直位移!)', color: '#38bdf8' }
+        ];
+      }
+      const tL = p.f1 * p.d1, tR = p.f2 * p.d2;
+      return [
+        { label: '逆時針力矩 F₁d₁', value: tL.toFixed(1) + ' kgw·m', color: '#38bdf8' },
+        { label: '順時針力矩 F₂d₂', value: tR.toFixed(1) + ' kgw·m', color: '#fb7185' },
+        { label: '平衡狀態', value: Math.abs(tL - tR) < 0.01 ? '✅ 水平平衡！' : (tR > tL ? '向右順時針傾' : '向左逆時針傾'), color: '#4ade80' }
+      ];
+    }
+  };
+
+  // #48 electricity: 串並聯歐姆定律電路台 (電子流vs電流) + 感應起電四步驟
+  E['electricity'] = {
+    principle: '歐姆定律 V=IR；串聯 I同V加(R總變大)；並聯 V同I加(越並總電阻越小、總電流越大!)；真實電子流與電流相反！',
+    formula: 'V = I × R ｜ 串聯：R總 = R₁+R₂ ｜ 並聯：1/R總 = 1/R₁ + 1/R₂ ｜ 電子流：負極 → 正極',
+    missions: [
+      '固定 V=12V、R₁=6Ω、R₂=6Ω，比較「串聯（R總=12Ω, I=1A）」與「並聯（R總=3Ω, I=4A）」總電流暴增 4 倍！',
+      '觀察藍色電子流顆粒由「電池負極 → 正極」流動，與紅色傳統電流箭頭方向完全相反！'
+    ],
+    modes: [
+      { id: 'circuit', label: '💡 串聯 vs 並聯歐姆電路台' },
+      { id: 'induct',  label: '⚡ 金屬球感應起電四步驟' }
+    ],
+    controls: [
+      { id: 'conn', label: '電路接法', type: 'select', value: 'par', mode: 'circuit', options: [
+        { v: 'ser', t: '🔗 串聯電路（I 同・V 加・R總 = R₁ + R₂）' },
+        { v: 'par', t: '🔀 並聯電路（V 同・I 加・越並總電阻越小！）' }
+      ]},
+      { id: 'volt', label: '電池總電壓 V', type: 'range', min: 3, max: 18, step: 3, value: 12, unit: ' V', mode: 'circuit' },
+      { id: 'r1',   label: '電阻 R₁', type: 'range', min: 2, max: 12, step: 2, value: 6, unit: ' Ω', mode: 'circuit' },
+      { id: 'r2',   label: '電阻 R₂', type: 'range', min: 2, max: 12, step: 2, value: 6, unit: ' Ω', mode: 'circuit' },
+      { id: 'iStep', label: '感應起電步驟（1 靠近 → 2 接地 → 3 先移手 → 4 再移棒！）', type: 'range', min: 1, max: 4, step: 1, value: 3, mode: 'induct' }
+    ],
+    draw(c, W, H, st, p, HLP) {
+      HLP.clear(c); HLP.grid(c, 40);
+      if (p.mode === 'circuit') {
+        const isPar = p.conn === 'par';
+        const rTot = isPar ? (p.r1 * p.r2) / (p.r1 + p.r2) : (p.r1 + p.r2);
+        const iTot = p.volt / rTot;
+        // Battery on left
+        HLP.rrect(c, 75, 175, 70, 120, 10, '#1e293b', '#facc15', 2.5);
+        HLP.text(c, '＋', 110, 195, { size: 20, bold: true, align: 'center', color: '#fb7185' });
+        HLP.text(c, `${p.volt}V`, 110, 235, { size: 18, bold: true, align: 'center', color: '#fde047' });
+        HLP.text(c, '－', 110, 275, { size: 20, bold: true, align: 'center', color: '#38bdf8' });
+
+        // Circuit wires
+        c.strokeStyle = '#94a3b8'; c.lineWidth = 4;
+        if (!isPar) {
+          c.strokeRect(110, 110, 440, 250);
+          HLP.rrect(c, 220, 88, 100, 44, 10, '#312e81', '#818cf8', 2);
+          HLP.text(c, `R₁=${p.r1}Ω`, 270, 110, { size: 15, bold: true, align: 'center', color: '#fff' });
+          HLP.rrect(c, 380, 88, 100, 44, 10, '#0f766e', '#2dd4bf', 2);
+          HLP.text(c, `R₂=${p.r2}Ω`, 430, 110, { size: 15, bold: true, align: 'center', color: '#fff' });
+        } else {
+          c.strokeRect(110, 110, 440, 250);
+          c.beginPath(); c.moveTo(210, 235); c.lineTo(550, 235); c.stroke();
+          HLP.rrect(c, 315, 88, 110, 44, 10, '#312e81', '#818cf8', 2);
+          HLP.text(c, `R₁=${p.r1}Ω`, 370, 110, { size: 15, bold: true, align: 'center', color: '#fff' });
+          HLP.rrect(c, 315, 213, 110, 44, 10, '#0f766e', '#2dd4bf', 2);
+          HLP.text(c, `R₂=${p.r2}Ω`, 370, 235, { size: 15, bold: true, align: 'center', color: '#fff' });
+        }
+        // Moving blue electrons (from - bottom to + top!)
+        for (let i = 0; i < 8; i++) {
+          const ex = 140 + ((st.t * (30 + iTot * 35) + i * 52) % 390);
+          c.fillStyle = '#38bdf8'; c.beginPath(); c.arc(ex, 360, 5.5, 0, Math.PI * 2); c.fill();
+        }
+        HLP.arrow(c, 165, 386, 330, 386, '#38bdf8', 3);
+        HLP.text(c, '🔵 真實電子流（由電池負極流出）', 250, 408, { size: 12, bold: true, align: 'center', color: '#7dd3fc' });
+        HLP.arrow(c, 330, 62, 165, 62, '#fb7185', 3);
+        HLP.text(c, '🔴 傳統電流 I（正極流出，與電子流相反！）', 320, 42, { size: 12, bold: true, align: 'center', color: '#fda4af' });
+
+        // Live Ammeter & Meter Panel
+        HLP.rrect(c, 590, 75, 275, 315, 16, 'rgba(15,23,42,0.92)', '#4ade80', 1.8);
+        HLP.text(c, '📊 電路即時量測儀', 728, 110, { size: 16, bold: true, align: 'center', color: '#86efac' });
+        HLP.text(c, `總電阻 R總 = ${rTot.toFixed(2)} Ω`, 615, 155, { size: 15, bold: true, color: '#fde047' });
+        HLP.text(c, `安培計 I總 = ${iTot.toFixed(2)} A`, 615, 195, { size: 16, bold: true, color: '#4ade80' });
+        const i1 = isPar ? p.volt / p.r1 : iTot, i2 = isPar ? p.volt / p.r2 : iTot;
+        HLP.text(c, `支路 I₁ = ${i1.toFixed(2)} A｜I₂ = ${i2.toFixed(2)} A`, 615, 238, { size: 13, color: '#7dd3fc' });
+        HLP.text(c, isPar ? '✅ 並聯：電壓同、總電阻更小！' : '🔗 串聯：電流同、電阻越大分壓越大', 615, 290, { size: 13, bold: true, color: '#c084fc' });
+        HLP.text(c, '⚠️ 安培計必串聯、伏特計必並聯！', 615, 336, { size: 12, color: '#fda4af' });
+      } else {
+        const s = p.iStep;
+        // Charged negative rod (present in steps 1..3)
+        if (s <= 3) {
+          HLP.rrect(c, 85, 185, 175, 52, 12, '#2563eb', '#93c5fd', 2.5);
+          HLP.text(c, '－ － － 負電棒', 172, 211, { size: 15, bold: true, align: 'center', color: '#fff' });
+        }
+        // Metal sphere
+        c.fillStyle = 'rgba(148,163,184,0.28)'; c.strokeStyle = '#cbd5e1'; c.lineWidth = 3.5;
+        c.beginPath(); c.arc(445, 210, 95, 0, Math.PI * 2); c.fill(); c.stroke();
+        // Charges inside sphere
+        if (s === 1) {
+          HLP.text(c, '+  +  +', 392, 210, { size: 22, bold: true, align: 'center', color: '#fb7185' });
+          HLP.text(c, '-  -  -', 498, 210, { size: 24, bold: true, align: 'center', color: '#38bdf8' });
+        } else if (s === 2 || s === 3) {
+          HLP.text(c, '+  +  +', 392, 210, { size: 22, bold: true, align: 'center', color: '#fb7185' });
+        } else {
+          HLP.text(c, '+   +   +', 445, 170, { size: 22, bold: true, align: 'center', color: '#fb7185' });
+          HLP.text(c, '+       +', 445, 245, { size: 22, bold: true, align: 'center', color: '#fb7185' });
+        }
+        // Ground finger in step 2
+        if (s === 2) {
+          HLP.arrow(c, 545, 210, 685, 210, '#38bdf8', 4);
+          HLP.badge(c, '👆 手指接地：電子流向大地！', 575, 172, 'rgba(56,189,248,0.25)', '#7dd3fc');
+        }
+        const desc = ['', '1. 負電棒靠近（不接觸）➔ 電子被推到球右側', '2. 手指觸碰右側接地 ➔ 負電電子流向大地！', '3. 【先移開接地手指！】把缺電子狀態鎖死在球上', '4. 【最後移走負電棒！】正電均勻分布 ➔ 感應帶正電成功！'][s];
+        HLP.badge(c, desc, 95, 380, 'rgba(250,204,21,0.22)', '#fde047');
+      }
+    },
+    readouts(st, p) {
+      if (p.mode === 'circuit') {
+        const isPar = p.conn === 'par', rT = isPar ? (p.r1 * p.r2) / (p.r1 + p.r2) : (p.r1 + p.r2);
+        return [
+          { label: '總電阻 R總', value: rT.toFixed(2) + ' Ω', color: '#facc15' },
+          { label: '電池總電流 I總', value: (p.volt / rT).toFixed(2) + ' A', color: '#4ade80' },
+          { label: '總消耗功率 P=IV', value: (p.volt * p.volt / rT).toFixed(1) + ' W', color: '#fb7185' }
+        ];
+      }
+      return [
+        { label: '目前步驟', value: `第 ${p.iStep} / 4 步`, color: '#facc15' },
+        { label: '移動的微粒', value: '僅負電「電子」移動！', color: '#38bdf8' },
+        { label: '最終金屬球電性', value: p.iStep >= 3 ? '帶正電（異性電）' : '仍電中性', color: '#4ade80' }
+      ];
+    }
+  };
+
+  // #49 electric-chem: 鋅銅電池(電子走外線+鹽橋走離子) + 110V 延長線過載跳電斷路器
+  E['electric-chem'] = {
+    principle: '鋅銅電池：活性 Zn＞Cu ➔ 鋅負極變輕氧化、銅正極析銅變重、外線走電子・鹽橋只走離子！110V 並聯超 15A 跳電！',
+    formula: 'Zn → Zn²⁺ + 2e⁻ ｜ Cu²⁺ + 2e⁻ → Cu ｜ P = I × V ｜ 1 度 = 1 kWh = 3.6×10⁶ J',
+    missions: [
+      '在「🔋 鋅銅電池」取消勾選「🌉 鹽橋連接」，觀察電流表立刻歸零、電子停止流動！',
+      '切換到「🔌 延長線過載保護」，同時開啟吹風機(1200W)＋電鍋(800W)，觸發火線無熔絲開關自動跳電！'
+    ],
+    modes: [
+      { id: 'zncu',     label: '🔋 鋅銅電池與鹽橋動畫' },
+      { id: 'overload', label: '🔌 110V 延長線過載跳電' }
+    ],
+    controls: [
+      { id: 'bridge', label: '🌉 放入裝滿 KNO₃ 的 U 形鹽橋（維持兩杯電中性）', type: 'toggle', value: true, mode: 'zncu' },
+      { id: 'dryer',  label: '💨 開啟吹風機 (1200 W)', type: 'toggle', value: true, mode: 'overload' },
+      { id: 'cooker', label: '🍚 開啟電鍋 (800 W)', type: 'toggle', value: false, mode: 'overload' },
+      { id: 'kettle', label: '🫖 開啟快煮壺 (1000 W)', type: 'toggle', value: false, mode: 'overload' },
+      { id: 'fan',    label: '🌀 開啟電風扇 (110 W)', type: 'toggle', value: true, mode: 'overload' }
+    ],
+    draw(c, W, H, st, p, HLP) {
+      HLP.clear(c); HLP.grid(c, 40);
+      if (p.mode === 'zncu') {
+        const on = p.bridge;
+        HLP.beaker(c, 110, 175, 220, 215, 0.72, 'rgba(226,232,240,0.22)', '硫酸鋅 ZnSO₄（負極鋅杯）');
+        HLP.beaker(c, 570, 175, 220, 215, 0.72, 'rgba(56,189,248,0.42)', '硫酸銅 CuSO₄（正極銅杯・藍漸淡）');
+        // Zn & Cu electrodes
+        HLP.rrect(c, 165, 130, 34, 215, 4, '#94a3b8', '#f8fafc', 2);
+        HLP.text(c, 'Zn 負極\n(變輕)', 182, 238, { size: 12, bold: true, align: 'center', color: '#0f172a' });
+        HLP.rrect(c, 700, 130, 38, 215, 4, '#ea580c', '#fdba74', 2);
+        HLP.text(c, 'Cu 正極\n(變重)', 719, 238, { size: 12, bold: true, align: 'center', color: '#fff' });
+        // External wire + LED
+        c.strokeStyle = '#facc15'; c.lineWidth = 4;
+        c.beginPath(); c.moveTo(182, 130); c.lineTo(182, 65); c.lineTo(719, 65); c.lineTo(719, 130); c.stroke();
+        c.fillStyle = on ? '#4ade80' : '#334155'; c.beginPath(); c.arc(450, 65, 22, 0, Math.PI * 2); c.fill();
+        HLP.text(c, on ? '1.1V' : '0.0V', 450, 65, { size: 12, bold: true, align: 'center', color: on ? '#052e16' : '#94a3b8' });
+        // Salt bridge
+        if (on) {
+          c.strokeStyle = 'rgba(254,240,138,0.85)'; c.lineWidth = 24; c.lineCap = 'round';
+          c.beginPath(); c.moveTo(285, 275); c.lineTo(285, 150); c.lineTo(615, 150); c.lineTo(615, 275); c.stroke();
+          HLP.text(c, '🌉 鹽橋：NO₃⁻ ← 左 ｜ 右 → K⁺（只走離子不走電子！）', 450, 150, { size: 12, bold: true, align: 'center', color: '#0f172a' });
+          // Flowing electrons Zn -> Cu along top wire
+          for (let i = 0; i < 6; i++) {
+            const ex = 195 + ((st.t * 110 + i * 85) % 510);
+            c.fillStyle = '#38bdf8'; c.beginPath(); c.arc(ex, 65, 6, 0, Math.PI * 2); c.fill();
+          }
+          HLP.badge(c, '⚡ 電子流：外電路 Zn → Cu ｜ 傳統電流：Cu → Zn', 260, 26, 'rgba(34,197,94,0.22)', '#86efac');
+        } else {
+          HLP.badge(c, '❌ 未放入鹽橋：兩杯電荷累積無法中和 ➔ 斷路電流歸零！', 210, 145, 'rgba(251,113,133,0.25)', '#fda4af');
+        }
+      } else {
+        const totW = (p.dryer ? 1200 : 0) + (p.cooker ? 800 : 0) + (p.kettle ? 1000 : 0) + (p.fan ? 110 : 0);
+        const totI = totW / 110;
+        const tripped = totI > 15;
+        HLP.rrect(c, 70, 75, 760, 130, 16, tripped ? 'rgba(225,29,72,0.22)' : 'rgba(15,23,42,0.9)', tripped ? '#fb7185' : '#4ade80', 3);
+        HLP.text(c, tripped ? '🚨 總電流突破 15 A 上限 ➔ 火線「無熔絲開關」自動跳電保護！' : '✅ 110 V 家用並聯延長線安全供電中（額定上限 15 A / 1650 W）', 450, 118, { size: 17, bold: true, align: 'center', color: tripped ? '#fda4af' : '#86efac' });
+        HLP.text(c, `總功率 P = ${totW} W ｜ 總電流 I = ${totW} ÷ 110 = ${totI.toFixed(1)} A ｜ 開 2 小時耗電 ${(totW / 1000 * 2).toFixed(2)} 度`, 450, 164, { size: 15, bold: true, align: 'center', color: '#fde047' });
+        // Current Gauge Bar
+        HLP.rrect(c, 95, 250, 710, 44, 22, '#0f172a', '#64748b', 2);
+        HLP.rrect(c, 95, 250, Math.min(710, Math.max(10, (totI / 25) * 710)), 44, 22, tripped ? '#ef4444' : totI > 11 ? '#facc15' : '#22c55e');
+        const limX = 95 + (15 / 25) * 710;
+        c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.moveTo(limX, 238); c.lineTo(limX, 306); c.stroke();
+        HLP.text(c, '⚠️ 15 A 跳電紅線', limX, 326, { size: 13, bold: true, align: 'center', color: '#fda4af' });
+        HLP.text(c, '💡 安全守則：高功率發熱家電切勿並聯在同一條延長線！保險絲必串聯於火線！', 450, 392, { size: 14, bold: true, align: 'center', color: '#7dd3fc' });
+      }
+    },
+    readouts(st, p) {
+      if (p.mode === 'zncu') {
+        return [
+          { label: '外電路電子流向', value: p.bridge ? '鋅負極 → 銅正極' : '斷路（0 A）', color: '#38bdf8' },
+          { label: '鹽橋移動粒子', value: '僅陰陽離子（無電子）', color: '#facc15' },
+          { label: '電極質量變化', value: '鋅變輕・銅析出變重', color: '#4ade80' }
+        ];
+      }
+      const w = (p.dryer ? 1200 : 0) + (p.cooker ? 800 : 0) + (p.kettle ? 1000 : 0) + (p.fan ? 110 : 0), i = w / 110;
+      return [
+        { label: '並聯總電流 I=P/V', value: i.toFixed(1) + ' A', color: i > 15 ? '#fb7185' : '#4ade80' },
+        { label: '無熔絲開關狀態', value: i > 15 ? '🚨 已跳電斷路！' : '✅ 正常通電', color: i > 15 ? '#ef4444' : '#4ade80' },
+        { label: '開啟 2 小時電能', value: (w / 1000 * 2).toFixed(2) + ' 度 (kWh)', color: '#facc15' }
+      ];
+    }
+  };
+
+  // #50 electromagnetism: 法拉第電磁感應(拖曳磁鐵進出線圈看檢流計!) + 安培右手電磁鐵
+  E['electromagnetism'] = {
+    principle: '安培右手（電生磁）；右手開掌（載流受力→馬達）；法拉第電磁感應（通過線圈【磁場必須變化】才產生感應電流！）',
+    formula: '安培右手：大拇指=I/N極 ｜ 右手開掌：拇指I・四指B・掌心F ｜ 磁鐵靜止 ➔ 感應電流 = 0！',
+    missions: [
+      '在「⚡ 法拉第電磁感應」讓磁鐵保持靜止，觀察檢流計指針死鎖 0 mA；再點「➡️ 快速插入」與「⬅️ 快速拔出」對比指針反偏！',
+      '切換到「🧲 安培右手電磁鐵」，反轉電池方向與勾選「插入軟鐵棒」，觀察 N/S 極互換與磁力暴增！'
+    ],
+    modes: [
+      { id: 'faraday', label: '⚡ 法拉第電磁感應（磁生電）' },
+      { id: 'emag',    label: '🧲 安培右手螺線管電磁鐵' }
+    ],
+    controls: [
+      { id: 'magX', label: '🧲 手動拖曳強力磁鐵水平位置（快拖動生大電流！）', type: 'range', min: 0, max: 100, step: 1, value: 20, unit: ' %', mode: 'faraday' },
+      { id: 'fAct', label: '快速磁鐵實驗', type: 'buttons', mode: 'faraday', items: [
+        { id: 'pushIn',  label: '➡️ 快速插入線圈！', cls: 'btn-amber' },
+        { id: 'pullOut', label: '⬅️ 快速拔出線圈！', cls: 'btn-cyan' },
+        { id: 'stop',    label: '⏸️ 靜止於線圈內', cls: 'btn-outline' }
+      ]},
+      { id: 'turns', label: '線圈纏繞匝數', type: 'range', min: 20, max: 100, step: 20, value: 60, unit: ' 匝', mode: 'emag' },
+      { id: 'revI',  label: '🔄 反轉電池正負極（測試 N/S 極互換！）', type: 'toggle', value: false, mode: 'emag' },
+      { id: 'iron',  label: '🔩 插入「軟鐵棒」鐵芯（磁力暴增 10 倍！）', type: 'toggle', value: true, mode: 'emag' }
+    ],
+    init(st) { st.prevX = 20; st.vel = 0; st.animDir = 0; st.emf = 0; },
+    action(id, st, p) {
+      if (id === 'pushIn')  { p.magX = 10; st.animDir = 1; }
+      if (id === 'pullOut') { p.magX = 95; st.animDir = -1; }
+      if (id === 'stop')    { st.animDir = 0; st.vel = 0; }
+    },
+    update(dt, st, p) {
+      if (p.mode === 'faraday') {
+        if (st.animDir !== 0) {
+          p.magX = Math.max(5, Math.min(95, p.magX + st.animDir * dt * 135));
+          if (p.magX <= 6 || p.magX >= 94) st.animDir = 0;
+          const el = document.getElementById('cv_magX');
+          if (el) el.textContent = Math.round(p.magX) + ' %';
+        }
+        const v = (p.magX - st.prevX) / Math.max(0.01, dt);
+        st.prevX = p.magX;
+        const nearCoil = p.magX > 25 && p.magX < 92 ? 1 : 0.25;
+        const targetEmf = Math.max(-100, Math.min(100, v * 0.65 * nearCoil));
+        st.emf += (targetEmf - st.emf) * Math.min(1, dt * 12);
+      }
+    },
+    draw(c, W, H, st, p, HLP) {
+      HLP.clear(c); HLP.grid(c, 40);
+      if (p.mode === 'faraday') {
+        // Solenoid coil on right
+        HLP.rrect(c, 430, 175, 220, 110, 14, 'rgba(30,41,59,0.75)', '#94a3b8', 2);
+        c.strokeStyle = '#fb923c'; c.lineWidth = 5;
+        for (let i = 0; i < 8; i++) {
+          c.beginPath(); c.ellipse(455 + i * 24, 230, 11, 56, 0, 0, Math.PI * 2); c.stroke();
+        }
+        // Moving Bar Magnet (S left, N right)
+        const mx = 70 + (p.magX / 100) * 340;
+        HLP.rrect(c, mx, 205, 85, 50, 6, '#38bdf8', '#fff', 2);
+        HLP.rrect(c, mx + 85, 205, 85, 50, 6, '#ef4444', '#fff', 2);
+        HLP.text(c, 'S', mx + 42, 230, { size: 22, bold: true, align: 'center', color: '#0f172a' });
+        HLP.text(c, 'N', mx + 128, 230, { size: 22, bold: true, align: 'center', color: '#fff' });
+
+        // Galvanometer dial on right
+        const gx = 760, gy = 225;
+        c.fillStyle = '#0f172a'; c.strokeStyle = '#facc15'; c.lineWidth = 4;
+        c.beginPath(); c.arc(gx, gy, 84, 0, Math.PI * 2); c.fill(); c.stroke();
+        HLP.text(c, '檢流計 G', gx, gy + 45, { size: 14, bold: true, align: 'center', color: '#fde047' });
+        const ang = -Math.PI / 2 + (st.emf / 100) * 1.15;
+        HLP.arrow(c, gx, gy + 12, gx + Math.cos(ang) * 62, gy + 12 + Math.sin(ang) * 62, Math.abs(st.emf) > 5 ? '#4ade80' : '#94a3b8', 4);
+        HLP.badge(c, Math.abs(st.emf) < 3
+          ? '⏸️ 磁鐵靜止：磁場無變化 ➔ 感應電流 ＝ 0 mA！'
+          : (st.emf > 0 ? '⚡ N 極插入：磁場增強 ➔ 正向感應電流（線圈左端生 N 極排斥！）' : '⚡ N 極拔出：磁場減弱 ➔ 反向感應電流（線圈左端生 S 極吸引！）'),
+          95, 55, Math.abs(st.emf) < 3 ? 'rgba(148,163,184,0.2)' : 'rgba(74,222,128,0.22)', Math.abs(st.emf) < 3 ? '#cbd5e1' : '#86efac');
+      } else {
+        const str = Math.round((p.turns / 20) * (p.iron ? 4 : 1));
+        const nRight = !p.revI;
+        // Core
+        if (p.iron) {
+          HLP.rrect(c, 220, 195, 360, 70, 10, '#64748b', '#e2e8f0', 2.5);
+          HLP.text(c, '軟鐵棒鐵芯（斷電即消磁）', 400, 230, { size: 13, bold: true, align: 'center', color: '#fff' });
+        }
+        // Coils
+        const coils = Math.round(p.turns / 10);
+        c.strokeStyle = '#fb923c'; c.lineWidth = 4.5;
+        for (let i = 0; i < coils; i++) {
+          const cx = 250 + (i / (coils - 1)) * 300;
+          c.beginPath(); c.ellipse(cx, 230, 10, 56, 0, 0, Math.PI * 2); c.stroke();
+        }
+        // N and S pole badges
+        HLP.badge(c, nRight ? 'S 極' : 'N 極', 140, 230, nRight ? 'rgba(56,189,248,0.3)' : 'rgba(239,68,68,0.35)', nRight ? '#7dd3fc' : '#fca5a5');
+        HLP.badge(c, nRight ? 'N 極' : 'S 極', 605, 230, nRight ? 'rgba(239,68,68,0.35)' : 'rgba(56,189,248,0.3)', nRight ? '#fca5a5' : '#7dd3fc');
+        HLP.badge(c, `🧲 安培右手定則：四指順電流繞向 ➔ 大拇指指向【${nRight ? '右側' : '左側'} N 極】！可吸起約 ${str} 根迴紋針！`, 95, 62, 'rgba(129,140,248,0.25)', '#c7d2fe');
+      }
+    },
+    readouts(st, p) {
+      if (p.mode === 'faraday') {
+        return [
+          { label: '即時感應電流', value: (Math.abs(st.emf) < 2 ? '0.0' : st.emf.toFixed(1)) + ' mA', color: Math.abs(st.emf) > 5 ? '#4ade80' : '#94a3b8' },
+          { label: '發電唯一條件', value: '磁場必須「有變化」', color: '#facc15' },
+          { label: '發電機能量轉換', value: '動能 → 電能', color: '#38bdf8' }
+        ];
+      }
+      const str = Math.round((p.turns / 20) * (p.iron ? 4 : 1));
+      return [
+        { label: '電磁鐵 N 極位置', value: p.revI ? '左側（反向）' : '右側（正向）', color: '#fb7185' },
+        { label: '可吸起迴紋針數', value: str + ' 根', color: '#4ade80' },
+        { label: '增強磁力三招', value: '加電流・加匝數・插軟鐵', color: '#facc15' }
+      ];
+    }
+  };
+
 })(window.SIM_ENGINES);

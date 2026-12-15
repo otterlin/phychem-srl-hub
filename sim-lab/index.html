@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>🔬 互動科學原理模擬實驗室（全學年 45 單元）｜自主學習數位教學島嶼</title>
+  <title>🔬 互動科學原理模擬實驗室（全學年 50 單元六冊大滿貫）｜自主學習數位教學島嶼</title>
   <style>
     :root {
       --bg: #050a16;
@@ -219,10 +219,10 @@
   <nav class="top-nav">
     <div class="nav-tabs">
       <a class="nav-pill" href="https://otterlin.github.io/bio7-srl-hub/">🧬 國中生物總入口（34單元）</a>
-      <a class="nav-pill" href="https://otterlin.github.io/phychem-srl-hub/">⚛️ 國中理化總入口（第3～4冊 11單元）</a>
-      <a class="nav-pill active" href="./">🔬 互動科學原理模擬實驗室（45單元）</a>
-      <a class="nav-pill" href="https://otterlin.github.io/phychem-srl-hub/slides/">🖥️ 互動網頁簡報（45單元）</a>
-      <a class="nav-pill" href="https://otterlin.github.io/bio7-srl-hub/omr-scanner/">📷 45單元 10分測驗 & OMR診斷</a>
+      <a class="nav-pill" href="https://otterlin.github.io/phychem-srl-hub/">⚛️ 國中理化總入口（第3～6冊全滿貫 16單元）</a>
+      <a class="nav-pill active" href="./">🔬 互動科學原理模擬實驗室（50單元）</a>
+      <a class="nav-pill" href="https://otterlin.github.io/phychem-srl-hub/slides/">🖥️ 互動網頁簡報（50單元）</a>
+      <a class="nav-pill" href="https://otterlin.github.io/bio7-srl-hub/omr-scanner/">📷 50單元 10分測驗 & OMR診斷</a>
     </div>
     <button class="btn btn-outline" id="btnFs" type="button">🖥️ 投影全螢幕模式</button>
   </nav>
@@ -231,14 +231,16 @@
     <!-- Left Sidebar: 45-Unit Directory -->
     <aside class="sidebar">
       <div class="sb-head">
-        <span>📚 全站 45 單元模擬清單</span>
-        <span style="font-size:0.74rem; color:var(--green);" id="sbCount">45 / 45</span>
+        <span>📚 全站 50 單元模擬清單</span>
+        <span style="font-size:0.74rem; color:var(--green);" id="sbCount">50 / 50</span>
       </div>
-      <input class="sb-search" id="sbSearch" type="search" placeholder="🔍 搜尋單元、原理或關鍵字（如 浮力、光學、酵素）..." />
+      <input class="sb-search" id="sbSearch" type="search" placeholder="🔍 搜尋單元、原理或關鍵字（如 浮力、光學、電磁感應）..." />
       <div class="sb-filters" id="sbFilters">
-        <button class="sbf active" data-g="all" type="button">全部(45)</button>
+        <button class="sbf active" data-g="all" type="button">全部(50)</button>
         <button class="sbf" data-g="g8a" type="button">📘 八上理化(6)</button>
         <button class="sbf" data-g="g8b" type="button">🧪 八下理化(5)</button>
+        <button class="sbf" data-g="g9a" type="button">⚡ 九上理化(3)</button>
+        <button class="sbf" data-g="g9b" type="button">🧲 九下理化(2)</button>
         <button class="sbf" data-g="g7a" type="button">🌱 七上生物(15)</button>
         <button class="sbf" data-g="g7b" type="button">🌍 七下生物(19)</button>
       </div>
@@ -320,6 +322,20 @@ window.SIM_CATALOG = [
     lab: 'https://otterlin.github.io/phychem-srl-hub/organic-lab/', hub: 'https://otterlin.github.io/phychem-srl-hub/organic-lesson-hub/' },
   { id: 45, slug: 'force-pressure', g: 'g8b', chap: '翰林八下 Ch6',   title: '🏋️ 力與平衡、摩擦力、大氣壓力與浮力',
     lab: 'https://otterlin.github.io/phychem-srl-hub/force-pressure-lab/', hub: 'https://otterlin.github.io/phychem-srl-hub/force-pressure-lesson-hub/' },
+
+  // 九上理化 (Vol.5, 3 units)
+  { id: 46, slug: 'motion-newton',    g: 'g9a', chap: '翰林九上 Ch1～2', title: '🏎️ 直線運動、自由落體與牛頓三大定律',
+    lab: 'https://otterlin.github.io/phychem-srl-hub/motion-newton-lab/', hub: 'https://otterlin.github.io/phychem-srl-hub/motion-newton-lesson-hub/' },
+  { id: 47, slug: 'work-energy',      g: 'g9a', chap: '翰林九上 Ch3',   title: '🎢 功、功率、力學能守恆與簡單機械',
+    lab: 'https://otterlin.github.io/phychem-srl-hub/work-energy-lab/', hub: 'https://otterlin.github.io/phychem-srl-hub/work-energy-lesson-hub/' },
+  { id: 48, slug: 'electricity',      g: 'g9a', chap: '翰林九上 Ch4',   title: '⚡ 靜電現象、歐姆定律與串並聯電路',
+    lab: 'https://otterlin.github.io/phychem-srl-hub/electricity-lab/', hub: 'https://otterlin.github.io/phychem-srl-hub/electricity-lesson-hub/' },
+
+  // 九下理化 (Vol.6, 2 units)
+  { id: 49, slug: 'electric-chem',    g: 'g9b', chap: '翰林九下 Ch1',   title: '🔋 電功率、用電安全、鋅銅電池與電解電鍍',
+    lab: 'https://otterlin.github.io/phychem-srl-hub/electric-chem-lab/', hub: 'https://otterlin.github.io/phychem-srl-hub/electric-chem-lesson-hub/' },
+  { id: 50, slug: 'electromagnetism', g: 'g9b', chap: '翰林九下 Ch2',   title: '🧲 磁場、電流磁效應、電動機與電磁感應',
+    lab: 'https://otterlin.github.io/phychem-srl-hub/electromagnetism-lab/', hub: 'https://otterlin.github.io/phychem-srl-hub/electromagnetism-lesson-hub/' },
 
   // 七上生物 (Vol.1, 15 units)
   { id: 31, slug: 'sci-method',        g: 'g7a', chap: '翰林七上 Ch1', title: '🔬 生命現象、科學方法與顯微鏡操作',
@@ -554,7 +570,7 @@ window.SIM_CATALOG = [
       const eng = window.SIM_ENGINES[u.slug] || {};
       return (u.title + u.chap + u.slug + (eng.principle || '')).toLowerCase().includes(q);
     });
-    document.getElementById('sbCount').textContent = items.length + ' / 45';
+    document.getElementById('sbCount').textContent = items.length + ' / 50';
     list.innerHTML = items.map(u => `
       <button class="u-item ${u.slug === curSlug ? 'active' : ''}" data-slug="${u.slug}" type="button">
         <div class="u-meta"><span>${u.chap}</span><span>#${String(u.id).padStart(2, '0')}</span></div>
