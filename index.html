@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>國中理化（翰林版八上～九下）｜自主學習數位教學島嶼總入口網</title>
+  <title>國中理化（翰林版自然第三冊全滿貫｜八上～九下）｜自主學習數位教學島嶼</title>
   <style>
     :root {
       --bg: #060b18;
@@ -219,6 +219,22 @@
       box-shadow: 0 2px 12px rgba(56, 189, 248, 0.35);
     }
 
+    .filter-group-wrap {
+      display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px;
+      background: rgba(15, 23, 42, 0.72); border: 1px solid var(--border);
+      border-radius: 16px; padding: 12px 14px;
+    }
+    .filter-row { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+    .filter-group-label {
+      font-size: 0.75rem; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #7dd3fc; white-space: nowrap;
+    }
+    .btn.orange { background: linear-gradient(135deg, #fb923c, #ea580c); color: #ffffff; }
+    .btn.indigo { background: linear-gradient(135deg, #818cf8, #4f46e5); color: #ffffff; }
+    .btn.emerald { background: linear-gradient(135deg, #34d399, #059669); color: #022c22; }
+    .unit-card.indigo { border-top: 5px solid var(--indigo); }
+
     /* Section Headings */
     .sec-title {
       font-size: 1.12rem;
@@ -430,8 +446,8 @@
     <nav class="island-nav" aria-label="自然科教學島嶼切換">
       <div class="island-tabs">
         <a class="island-link" href="https://otterlin.github.io/bio7-srl-hub/">🧬 國中生物總入口（翰林 11 章 34 單元大滿貫）</a>
-        <a class="island-link active" href="https://otterlin.github.io/phychem-srl-hub/">⚛️ 國中理化總入口（翰林八上～九下）</a>
-        <a class="island-link" href="https://otterlin.github.io/bio7-srl-hub/omr-scanner/" style="border-color:#34d399; color:#86efac;">📷 36單元 10分測驗・線上答題 & OMR診斷</a>
+        <a class="island-link active" href="https://otterlin.github.io/phychem-srl-hub/">⚛️ 國中理化總入口（翰林第3冊 Ch1～Ch6 全滿貫）</a>
+        <a class="island-link" href="https://otterlin.github.io/bio7-srl-hub/omr-scanner/" style="border-color:#34d399; color:#86efac;">📷 40單元 10分測驗・線上答題 & OMR診斷</a>
       </div>
       <span style="font-size:0.78rem; color:var(--muted);">🏝️ 國中自然科自主學習四學模式數位教學島嶼</span>
     </nav>
@@ -439,9 +455,9 @@
     <!-- Hero Banner -->
     <header class="hero">
       <div>
-        <span class="hero-tag">📖 翰林版 108 課綱章節編排｜自然第 3～6 冊（八上至九下理化）• 自主學習四學模式總入口</span>
-        <h1>⚛️ 國中理化自主學習總入口網（光・力・熱・電・化學）</h1>
-        <p>完全對齊<strong>翰林版國中理化第三～六冊章節編排</strong>！目前已上線 <strong>第三冊・八上 Ch1 基本測量～Ch2 物質的世界《測量、密度與水溶液濃度》</strong> 與 <strong>第三冊・八上 Ch4 光、影像與顏色《光學：反射・折射・透鏡成像與色散》</strong>（皆含互動實驗室、路徑排序、8 格填圖、人物彩漫學習單、10 分鐘 OMR 畫卡與線上診斷），並規劃擴充八上～九下全冊章節！</p>
+        <span class="hero-tag">🏆 翰林版自然第三冊（八上理化 Ch1～Ch6）6 大章 100% 完封！• 自主學習四學模式總入口</span>
+        <h1>⚛️ 國中理化自主學習總入口網（翰林第三冊 Ch1～Ch6 全冊大滿貫）</h1>
+        <p>100% 完封<strong>翰林版自然第三冊（八上理化 Ch1～Ch6 共 6 大單元）</strong>：<strong>Ch1 基本測量・Ch2 物質變化與空氣（測量密度濃度 ＋ 物理化學變化分離製氣）</strong>、<strong>Ch3 波動與聲音</strong>、<strong>Ch4 光、影像與顏色</strong>、<strong>Ch5 溫度與熱</strong>、<strong>Ch6 物質的基本結構</strong>！全 6 單元皆配齊雙面人物彩漫學習單、互動實驗室、科學排序、8 格 SVG 填圖錯題看板、教師管理後台及 <strong>10 分鐘 6 位元 OMR 畫卡 × 掃碼線上診斷</strong>！</p>
       </div>
       <div class="hero-qr" id="openMasterQrBtn" title="點擊放大投影理化總入口 QR Code">
         <img id="masterQrImg" src="" alt="理化總入口 QR Code" />
@@ -477,14 +493,24 @@
       </div>
     </div>
 
-    <!-- Semester / Status Filter Bar (翰林版第三～六冊) -->
-    <div class="filter-bar" id="filterBar" aria-label="翰林版理化冊別頁籤">
-      <button class="filter-btn active" data-f="all" type="button">⚛️ 全部理化章節 (13)</button>
-      <button class="filter-btn" data-f="live" type="button">🟢 已上線可用 (2)</button>
-      <button class="filter-btn" data-f="g8a" type="button">📘 翰林八上・第3冊（Ch1測量～Ch6結構）</button>
-      <button class="filter-btn" data-f="g8b" type="button">🧪 翰林八下・第4冊（Ch1反應～Ch6力與壓力）</button>
-      <button class="filter-btn" data-f="g9a" type="button">⚡ 翰林九上・第5冊（Ch1運動～Ch4電路）</button>
-      <button class="filter-btn" data-f="g9b" type="button">🧲 翰林九下・第6冊（Ch1電與生活・Ch2電與磁）</button>
+    <!-- Semester / Chapter Filter Bar (翰林版第三冊全滿貫 + 第四～六冊) -->
+    <div class="filter-group-wrap" id="filterBar" aria-label="翰林版理化冊別與第三冊章節頁籤">
+      <div class="filter-row">
+        <button class="filter-btn active" data-f="all" type="button">⚛️ 全部理化單元 (14)</button>
+        <button class="filter-btn" data-f="live" type="button">🟢 已上線可用 (6)</button>
+        <button class="filter-btn" data-f="g8a" type="button">📘 翰林八上・第3冊全滿貫 (6)</button>
+        <button class="filter-btn" data-f="g8b" type="button">🧪 翰林八下・第4冊規劃 (5)</button>
+        <button class="filter-btn" data-f="g9a" type="button">⚡ 翰林九上・第5冊規劃 (2)</button>
+        <button class="filter-btn" data-f="g9b" type="button">🧲 翰林九下・第6冊規劃 (1)</button>
+      </div>
+      <div class="filter-row">
+        <span class="filter-group-label">📘 八上｜自然第 3 冊（Ch1～Ch6 零缺口）</span>
+        <button class="filter-btn" data-f="h8a-ch12" type="button">⚖️ Ch1～2 測量・物質與空氣 (2)</button>
+        <button class="filter-btn" data-f="h8a-ch3" type="button">🌊 Ch3 波動與聲音 (1)</button>
+        <button class="filter-btn" data-f="h8a-ch4" type="button">🔦 Ch4 光、影像與顏色 (1)</button>
+        <button class="filter-btn" data-f="h8a-ch5" type="button">🔥 Ch5 溫度與熱 (1)</button>
+        <button class="filter-btn" data-f="h8a-ch6" type="button">⚛️ Ch6 物質的基本結構 (1)</button>
+      </div>
     </div>
 
     <!-- Live Units Section -->
@@ -501,7 +527,7 @@
 
     <!-- Live Curriculum Matrix -->
     <section class="section-card">
-      <h2>📊 已上線理化單元｜四學自主學習與數位診斷對照表</h2>
+      <h2>📊 翰林自然第三冊（八上理化 Ch1～Ch6 全滿貫 6 單元）｜四學自主學習總覽對照表</h2>
       <div class="table-wrap">
         <table>
           <thead>
@@ -516,20 +542,52 @@
           </thead>
           <tbody>
             <tr>
-              <td><strong style="color:var(--teal);">翰林八上（第3冊）Ch1～Ch2｜基本測量・物質的世界</strong></td>
+              <td><strong style="color:var(--teal);">翰林八上 Ch1～Ch2｜測量、密度與水溶液濃度</strong></td>
               <td>《量測大偵探：密度天平與濃度調配戰》</td>
               <td>食鹽水五體積總質量 M-V 斜率實測（含空量筒 40g）</td>
               <td>排水法測密度、估計值紀錄、粗鹽精製分離、切半密度陷阱</td>
-              <td>估計值／凹液面／D=M/V／M-V圖斜率截距／浮沉／P%／飽和／過濾結晶</td>
+              <td>估計值／凹液面／D=M/V／M-V斜率截距／浮沉／P%／飽和／過濾結晶</td>
               <td>純物質切半密度不變、濃度分母＝溶質＋溶劑、M-V截距＝空量筒重</td>
             </tr>
             <tr>
-              <td><strong style="color:var(--cyan);">翰林八上（第3冊）Ch4｜光、影像與顏色</strong></td>
+              <td><strong style="color:var(--cyan);">翰林八上 Ch2｜物質變化、混合物分離與空氣組成</strong></td>
+              <td>《物質鍊金特務：變化、分離與氧氣二氧化碳》</td>
+              <td>五種二氧化錳劑量雙氧水製氧速率實測（2→96 mL/分）</td>
+              <td>雙氧水排水集氣製氧、濾紙色層分析、大理石製 CO₂ 與檢驗</td>
+              <td>物理vs化學變化／純物vs混合／四分離法／空氣前三／製O₂／製CO₂／鈍氣</td>
+              <td>乾冰白煙＝水滴(物理變化)、空氣第三多＝氬氣、催化劑不增氧氣總量</td>
+            </tr>
+            <tr>
+              <td><strong style="color:var(--purple);">翰林八上 Ch3｜波動與聲音（波速・三要素・回聲）</strong></td>
+              <td>《聲波超音速戰隊：橫縱波、v=fλ 與回聲聲納》</td>
+              <td>五種氣溫（0→40°C）空氣聲速實測（331→355 m/s）</td>
+              <td>橫波傳能介質原地振動、聲納回聲測海深、真空到固體聲速序</td>
+              <td>橫縱波／v=fλ／聲速331+0.6T／回聲÷2／響度振幅／音調頻率／音色波形／超聲波</td>
+              <td>同溫同介質聲速無關響度頻率、回聲必除以 2、水杯敲vs吹音調相反</td>
+            </tr>
+            <tr>
+              <td><strong style="color:var(--cyan);">翰林八上 Ch4｜光、影像與顏色（光學全章）</strong></td>
               <td>《光影神射手：面鏡透鏡與色散大解密》</td>
               <td>凸透鏡五組物距對應清晰像距實測（f=10 cm）</td>
               <td>反射平面鏡、空氣入水折射、凸透鏡推移、半遮透鏡陷阱</td>
               <td>反射法線／平面鏡虛像／折射偏法線／凸凹透鏡／近遠視矯正／三稜鏡 RGB</td>
               <td>角度量法線、遮半片凸透鏡像完整但變暗、近視戴凹透鏡遠視戴凸透鏡</td>
+            </tr>
+            <tr>
+              <td><strong style="color:var(--orange);">翰林八上 Ch5｜溫度與熱（比熱・相變・熱傳播）</strong></td>
+              <td>《熱力平衡特攻隊：H=msΔT 與保溫瓶防禦工事》</td>
+              <td>穩定熱源加熱 100g 水五時段水溫斜率實測（24→56°C）</td>
+              <td>冰塊加熱五階段相變曲線、白天海風對流、保溫瓶三防線</td>
+              <td>溫標°F=9/5°C+32／H=msΔT／比熱斜率／相變水平段／傳導／對流／輻射／保溫瓶</td>
+              <td>相變期間吸熱但溫度不變、同溫鐵木因導熱快顯冰、真空防傳導對流鍍銀防輻射</td>
+            </tr>
+            <tr>
+              <td><strong style="color:var(--indigo);">翰林八上 Ch6｜物質的基本結構（原子與化學式）</strong></td>
+              <td>《微觀原子特攻隊：週期表三大族與質中電》</td>
+              <td>五代表元素（He・C・O・Na・Cl）質量數解密實測（4→35）</td>
+              <td>道湯拉查原子模型史、原子到混合物族譜、3CO₂ 化學式讀寫</td>
+              <td>元素vs化合物／汞溴石墨三特例／週期表三大族／質中電公式／離子規則／化學式</td>
+              <td>汞液金・溴液非・石墨導電、變離子只增減電子質子絕不變、Co(鈷)≠CO</td>
             </tr>
           </tbody>
         </table>
@@ -539,7 +597,7 @@
     <!-- Reusable Skill Banner -->
     <section class="skill-banner">
       <div>
-        <h3 style="font-size:1.04rem; color:#e9d5ff; margin-bottom:4px;">🧩 快速擴充下一個理化單元（波動聲音・溫度與熱・力與壓力・電與磁）</h3>
+        <h3 style="font-size:1.04rem; color:#e9d5ff; margin-bottom:4px;">🧩 第三冊已 100% 完封！下一步可一鍵擴充八下第四冊（化學反應・酸鹼鹽・有機・力與壓力）</h3>
         <p style="font-size:0.84rem; color:#cbd5e1;">使用自製 Antigravity 技能 <code>science-srl-lesson-kit</code>，只要輸入任一理化單元名稱，即可自動產出 Word 教案、AI 彩漫學習單、互動實驗室、SVG 填圖與 GitHub Pages！</p>
       </div>
       <div class="btn-row" style="margin:0;">
@@ -572,8 +630,8 @@
 
     const LIVE_UNITS = [
       {
-        id: 'density', omrId: 19, sem: 'g8a', theme: 'teal',
-        chap: '翰林八上（第3冊）｜Ch1 基本測量・Ch2 物質的世界',
+        id: 'density', omrId: 19, sem: 'g8a', ch: 'h8a-ch12', theme: 'teal',
+        chap: '翰林八上（第3冊）｜Ch1 基本測量・Ch2 溶液濃度',
         title: '⚖️ 測量、密度與水溶液濃度',
         comic: '⚖️ 人物情境彩漫：《量測大偵探：密度天平與濃度調配戰》',
         desc: '五體積食鹽水總質量 M-V 斜率與截距實測、4 關排水法／估計值／粗鹽精製與切半密度陷阱排序、專屬 8 格測量密度濃度 SVG 填圖與錯題人數看板！',
@@ -587,7 +645,37 @@
         pptxUrl: 'https://otterlin.github.io/density-lesson-hub/downloads/' + encodeURIComponent('01_測量、密度與水溶液濃度_圖解教學簡報.pptx')
       },
       {
-        id: 'optics', omrId: 20, sem: 'g8a', theme: 'sky',
+        id: 'matter-air', omrId: 37, sem: 'g8a', ch: 'h8a-ch12', theme: 'sky',
+        chap: '翰林八上（第3冊）｜Ch2 物質變化・分離與空氣',
+        title: '🫧 物質變化、混合物分離與空氣組成',
+        comic: '🫧 人物彩漫：《物質鍊金特務：物理化學變化、精製分離與氧氣二氧化碳》',
+        desc: '五種二氧化錳劑量雙氧水製氧速率實測、3 關排水集氣製氧／濾紙色層分析／大理石製 CO₂ 排序、物理化學變化與空氣前三氣體 8 格 SVG 填圖！',
+        pills: ['🫧 催化製氧速率', '🧠 3關分離製氣', '🩻 物質8格SVG填圖', '📄 雙面人物彩漫單'],
+        hubUrl: 'https://otterlin.github.io/phychem-srl-hub/matter-air-lesson-hub/',
+        labUrl: 'https://otterlin.github.io/phychem-srl-hub/matter-air-lab/',
+        orderParam: 'order', labelParam: 'label',
+        wsPdf: 'https://otterlin.github.io/phychem-srl-hub/matter-air-lesson-hub/downloads/' + encodeURIComponent('01_物質變化、混合物分離與空氣組成_漫畫任務自主學習單.pdf'),
+        keyPdf: 'https://otterlin.github.io/phychem-srl-hub/matter-air-lesson-hub/downloads/' + encodeURIComponent('02_物質變化、混合物分離與空氣組成_漫畫任務自主學習單_教師參考答案版.pdf'),
+        signPdf: 'https://otterlin.github.io/phychem-srl-hub/matter-air-lesson-hub/downloads/' + encodeURIComponent('03_公開授課觀課簽到單.pdf'),
+        pptxUrl: 'https://otterlin.github.io/phychem-srl-hub/matter-air-lesson-hub/downloads/' + encodeURIComponent('01_物質變化、混合物分離與空氣組成_圖解教學簡報.pptx')
+      },
+      {
+        id: 'waves-sound', omrId: 38, sem: 'g8a', ch: 'h8a-ch3', theme: 'purple',
+        chap: '翰林八上（第3冊）｜Ch3 波動與聲音',
+        title: '🌊 波動與聲音（波速・三要素・回聲測距）',
+        comic: '🌊 人物彩漫：《聲波超音速戰隊：橫縱波、v=fλ 與回聲聲納大解密》',
+        desc: '五種氣溫（0→40°C）空氣聲速 v=331+0.6T 實測驗證、3 關橫波傳能／聲納回聲測海深／固液氣聲速排序、波形與聲音三要素 8 格 SVG 填圖！',
+        pills: ['🔊 氣溫聲速曲線', '🧠 3關聲學排序', '🩻 波形8格SVG填圖', '📄 雙面人物彩漫單'],
+        hubUrl: 'https://otterlin.github.io/phychem-srl-hub/waves-sound-lesson-hub/',
+        labUrl: 'https://otterlin.github.io/phychem-srl-hub/waves-sound-lab/',
+        orderParam: 'order', labelParam: 'label',
+        wsPdf: 'https://otterlin.github.io/phychem-srl-hub/waves-sound-lesson-hub/downloads/' + encodeURIComponent('01_波動與聲音（波速・三要素・回聲測距）_漫畫任務自主學習單.pdf'),
+        keyPdf: 'https://otterlin.github.io/phychem-srl-hub/waves-sound-lesson-hub/downloads/' + encodeURIComponent('02_波動與聲音（波速・三要素・回聲測距）_漫畫任務自主學習單_教師參考答案版.pdf'),
+        signPdf: 'https://otterlin.github.io/phychem-srl-hub/waves-sound-lesson-hub/downloads/' + encodeURIComponent('03_公開授課觀課簽到單.pdf'),
+        pptxUrl: 'https://otterlin.github.io/phychem-srl-hub/waves-sound-lesson-hub/downloads/' + encodeURIComponent('01_波動與聲音（波速・三要素・回聲測距）_圖解教學簡報.pptx')
+      },
+      {
+        id: 'optics', omrId: 20, sem: 'g8a', ch: 'h8a-ch4', theme: 'sky',
         chap: '翰林八上（第3冊）｜Ch4 光、影像與顏色',
         title: '🔦 光學（反射・折射・透鏡成像與色散）',
         comic: '🔦 原創 AI 彩漫：《光影神射手：面鏡透鏡與色散大解密》',
@@ -600,13 +688,40 @@
         keyPdf: 'https://otterlin.github.io/optics-lesson-hub/downloads/' + encodeURIComponent('02_光學（反射・折射・透鏡成像與色散）_漫畫任務自主學習單_教師參考答案版.pdf'),
         signPdf: 'https://otterlin.github.io/optics-lesson-hub/downloads/' + encodeURIComponent('03_公開授課觀課簽到單.pdf'),
         pptxUrl: 'https://otterlin.github.io/optics-lesson-hub/downloads/' + encodeURIComponent('01_光學（反射・折射・透鏡成像與色散）_圖解教學簡報.pptx')
+      },
+      {
+        id: 'heat-temp', omrId: 39, sem: 'g8a', ch: 'h8a-ch5', theme: 'orange',
+        chap: '翰林八上（第3冊）｜Ch5 溫度與熱',
+        title: '🔥 溫度與熱（溫標・比熱・相變與熱傳播）',
+        comic: '🔥 人物彩漫：《熱力平衡特攻隊：H=msΔT 比熱大戰與保溫瓶防禦工事》',
+        desc: '穩定熱源加熱 100g 水五時段溫度斜率實測、3 關冰塊五階段相變／白天海風對流／保溫瓶三防線排序、溫標比熱與熱傳播 8 格 SVG 填圖！',
+        pills: ['🌡️ 加熱斜率實測', '🧠 3關熱學排序', '🩻 熱學8格SVG填圖', '📄 雙面人物彩漫單'],
+        hubUrl: 'https://otterlin.github.io/phychem-srl-hub/heat-temp-lesson-hub/',
+        labUrl: 'https://otterlin.github.io/phychem-srl-hub/heat-temp-lab/',
+        orderParam: 'order', labelParam: 'label',
+        wsPdf: 'https://otterlin.github.io/phychem-srl-hub/heat-temp-lesson-hub/downloads/' + encodeURIComponent('01_溫度與熱（溫標・比熱・相變與熱傳播）_漫畫任務自主學習單.pdf'),
+        keyPdf: 'https://otterlin.github.io/phychem-srl-hub/heat-temp-lesson-hub/downloads/' + encodeURIComponent('02_溫度與熱（溫標・比熱・相變與熱傳播）_漫畫任務自主學習單_教師參考答案版.pdf'),
+        signPdf: 'https://otterlin.github.io/phychem-srl-hub/heat-temp-lesson-hub/downloads/' + encodeURIComponent('03_公開授課觀課簽到單.pdf'),
+        pptxUrl: 'https://otterlin.github.io/phychem-srl-hub/heat-temp-lesson-hub/downloads/' + encodeURIComponent('01_溫度與熱（溫標・比熱・相變與熱傳播）_圖解教學簡報.pptx')
+      },
+      {
+        id: 'atoms-elements', omrId: 40, sem: 'g8a', ch: 'h8a-ch6', theme: 'indigo',
+        chap: '翰林八上（第3冊）｜Ch6 物質的基本結構',
+        title: '⚛️ 物質的基本結構（元素・週期表・原子與化學式）',
+        comic: '⚛️ 人物彩漫：《微觀原子特攻隊：週期表三大族、質子中子電子與化學式》',
+        desc: '五代表元素（He・C・O・Na・Cl）質量數與中子數解密實測、3 關原子模型科學史／物質族譜／化學式讀寫排序、汞溴石墨特例與質中電 8 格 SVG 填圖！',
+        pills: ['⚛️ 質量數解密表', '🧠 3關原子排序', '🩻 原子8格SVG填圖', '📄 雙面人物彩漫單'],
+        hubUrl: 'https://otterlin.github.io/phychem-srl-hub/atoms-elements-lesson-hub/',
+        labUrl: 'https://otterlin.github.io/phychem-srl-hub/atoms-elements-lab/',
+        orderParam: 'order', labelParam: 'label',
+        wsPdf: 'https://otterlin.github.io/phychem-srl-hub/atoms-elements-lesson-hub/downloads/' + encodeURIComponent('01_物質的基本結構（元素・週期表・原子與化學式）_漫畫任務自主學習單.pdf'),
+        keyPdf: 'https://otterlin.github.io/phychem-srl-hub/atoms-elements-lesson-hub/downloads/' + encodeURIComponent('02_物質的基本結構（元素・週期表・原子與化學式）_漫畫任務自主學習單_教師參考答案版.pdf'),
+        signPdf: 'https://otterlin.github.io/phychem-srl-hub/atoms-elements-lesson-hub/downloads/' + encodeURIComponent('03_公開授課觀課簽到單.pdf'),
+        pptxUrl: 'https://otterlin.github.io/phychem-srl-hub/atoms-elements-lesson-hub/downloads/' + encodeURIComponent('01_物質的基本結構（元素・週期表・原子與化學式）_圖解教學簡報.pptx')
       }
     ];
 
     const PLANNED_UNITS = [
-      { sem: 'g8a', theme: 'purple', chap: '翰林八上（第3冊）｜Ch3 波動與聲音', title: '🌊 波動與聲音（波速・回聲・聲音三要素）', desc: '橫波縱波波形圖辨識、回聲測距計算、響度／音調／音色三要素與超聲波應用探究。', pills: ['波形 8 格填圖', '回聲測距實測'] },
-      { sem: 'g8a', theme: 'orange', chap: '翰林八上（第3冊）｜Ch5 溫度與熱', title: '🔥 溫度與熱（熱量・比熱・熱傳播）', desc: '加熱時間－溫度曲線（H=msΔT）、三態變化潛熱、傳導對流輻射與保溫瓶構造解析。', pills: ['比熱加熱曲線', '熱傳播填圖'] },
-      { sem: 'g8a', theme: 'amber',  chap: '翰林八上（第3冊）｜Ch6 物質的基本結構', title: '⚛️ 物質的基本結構（元素・原子・週期表・化學式）', desc: '元素與化合物分類、道耳頓與原子核模型、週期表族週期規律與分子化學式命名。', pills: ['原子模型填圖', '元素分類排序'] },
       { sem: 'g8b', theme: 'rose',   chap: '翰林八下（第4冊）｜Ch1 化學反應・Ch2 氧化還原反應', title: '🧪 化學反應、莫耳計量與氧化還原', desc: '質量守恆定律、化學反應式係數平衡與莫耳換算、元素活性大小序列與煉鐵氧化還原。', pills: ['活性順序排序', '莫耳計算實測'] },
       { sem: 'g8b', theme: 'teal',   chap: '翰林八下（第4冊）｜Ch3 電解質與酸鹼鹽', title: '🍋 電解質、酸鹼鹽與 pH 值中和滴定', desc: '電離說離子模型、強弱酸鹼性質、pH 值與酸鹼指示劑變色表、中和放熱曲線探究。', pills: ['pH 指示劑填圖', '滴定溫度曲線'] },
       { sem: 'g8b', theme: 'purple', chap: '翰林八下（第4冊）｜Ch4 反應速率與平衡', title: '⏱️ 反應速率、碰撞學說與化學平衡', desc: '濃度／溫度／接觸面積／催化劑對反應速率影響、可逆反應動態平衡與勒沙特列直覺判斷。', pills: ['硫代硫酸鈉計時', '平衡移動排序'] },
@@ -654,8 +769,8 @@
         pill.textContent = '⚪ 雲端試算表：未綁定（可單獨於各單元設定）';
       }
 
-      const shownLive = LIVE_UNITS.filter(u => activeFilter === 'all' || activeFilter === 'live' || u.sem === activeFilter);
-      const shownPlan = activeFilter === 'live' ? [] : PLANNED_UNITS.filter(u => activeFilter === 'all' || u.sem === activeFilter);
+      const shownLive = LIVE_UNITS.filter(u => activeFilter === 'all' || activeFilter === 'live' || u.sem === activeFilter || u.ch === activeFilter);
+      const shownPlan = (activeFilter === 'live' || activeFilter.startsWith('h8a-')) ? [] : PLANNED_UNITS.filter(u => activeFilter === 'all' || u.sem === activeFilter);
 
       document.getElementById('liveSection').style.display = shownLive.length ? 'block' : 'none';
       document.getElementById('planSection').style.display = shownPlan.length ? 'block' : 'none';
@@ -776,7 +891,7 @@
     document.getElementById('openMasterQrBtn').addEventListener('click', () => {
       openQrModal(
         '⚛️ 國中理化自主學習總入口網',
-        globalApi ? '✅ 已自動綁定 Google Sheet！掃碼即可進入理化各單元探究' : '掃碼進入八上《光學》與國中理化自主學習數位教學島嶼！',
+        globalApi ? '✅ 已自動綁定 Google Sheet！掃碼即可進入理化各單元探究' : '掃碼進入翰林八上理化 Ch1～Ch6 全冊 6 單元數位教學島嶼！',
         getMasterUrl()
       );
     });
