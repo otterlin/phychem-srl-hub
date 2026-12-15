@@ -218,11 +218,12 @@
 <div class="wrap">
   <nav class="top-nav">
     <div class="nav-tabs">
-      <a class="nav-pill" href="https://otterlin.github.io/bio7-srl-hub/">🧬 國中生物總入口（34單元）</a>
-      <a class="nav-pill" href="https://otterlin.github.io/phychem-srl-hub/">⚛️ 國中理化總入口（第3～6冊全滿貫 16單元）</a>
-      <a class="nav-pill active" href="./">🔬 互動科學原理模擬實驗室（50單元）</a>
-      <a class="nav-pill" href="https://otterlin.github.io/phychem-srl-hub/slides/">🖥️ 互動網頁簡報（50單元）</a>
-      <a class="nav-pill" href="https://otterlin.github.io/bio7-srl-hub/omr-scanner/">📷 50單元 10分測驗 & OMR診斷</a>
+      <a class="nav-pill" href="https://otterlin.github.io/bio7-srl-hub/">🧬 生物（34）</a>
+      <a class="nav-pill" href="https://otterlin.github.io/phychem-srl-hub/">⚛️ 理化（16）</a>
+      <a class="nav-pill" href="https://otterlin.github.io/earth-srl-hub/">🌍 地球科學（5）</a>
+      <a class="nav-pill active" href="./">🔬 原理模擬（55單元）</a>
+      <a class="nav-pill" href="https://otterlin.github.io/phychem-srl-hub/slides/">🖥️ 互動簡報（55單元）</a>
+      <a class="nav-pill" href="https://otterlin.github.io/bio7-srl-hub/omr-scanner/">📷 55單元 OMR診斷</a>
     </div>
     <button class="btn btn-outline" id="btnFs" type="button">🖥️ 投影全螢幕模式</button>
   </nav>
@@ -231,18 +232,19 @@
     <!-- Left Sidebar: 45-Unit Directory -->
     <aside class="sidebar">
       <div class="sb-head">
-        <span>📚 全站 50 單元模擬清單</span>
-        <span style="font-size:0.74rem; color:var(--green);" id="sbCount">50 / 50</span>
+        <span>📚 全站 55 單元模擬清單</span>
+        <span style="font-size:0.74rem; color:var(--green);" id="sbCount">55 / 55</span>
       </div>
-      <input class="sb-search" id="sbSearch" type="search" placeholder="🔍 搜尋單元、原理或關鍵字（如 浮力、光學、電磁感應）..." />
+      <input class="sb-search" id="sbSearch" type="search" placeholder="🔍 搜尋單元、原理或關鍵字（如 浮力、光學、板塊、聖嬰）..." />
       <div class="sb-filters" id="sbFilters">
-        <button class="sbf active" data-g="all" type="button">全部(50)</button>
+        <button class="sbf active" data-g="all" type="button">全部(55)</button>
         <button class="sbf" data-g="g8a" type="button">📘 八上理化(6)</button>
         <button class="sbf" data-g="g8b" type="button">🧪 八下理化(5)</button>
         <button class="sbf" data-g="g9a" type="button">⚡ 九上理化(3)</button>
         <button class="sbf" data-g="g9b" type="button">🧲 九下理化(2)</button>
+        <button class="sbf" data-g="earth9" type="button">🌍 地球科學(5)</button>
         <button class="sbf" data-g="g7a" type="button">🌱 七上生物(15)</button>
-        <button class="sbf" data-g="g7b" type="button">🌍 七下生物(19)</button>
+        <button class="sbf" data-g="g7b" type="button">🌿 七下生物(19)</button>
       </div>
       <div class="unit-list" id="unitList"></div>
     </aside>
@@ -337,6 +339,18 @@ window.SIM_CATALOG = [
   { id: 50, slug: 'electromagnetism', g: 'g9b', chap: '翰林九下 Ch2',   title: '🧲 磁場、電流磁效應、電動機與電磁感應',
     lab: 'https://otterlin.github.io/phychem-srl-hub/electromagnetism-lab/', hub: 'https://otterlin.github.io/phychem-srl-hub/electromagnetism-lesson-hub/' },
 
+  // 九上～九下地球科學 (Vol.5 Ch5~7 + Vol.6 Ch3~4, 5 units)
+  { id: 51, slug: 'earth-surface',    g: 'earth9', chap: '翰林九上 Ch5', title: '🏞️ 地表作用、岩石礦物與地質事件',
+    lab: 'https://otterlin.github.io/earth-srl-hub/earth-surface-lab/', hub: 'https://otterlin.github.io/earth-srl-hub/earth-surface-lesson-hub/' },
+  { id: 52, slug: 'plate-quake',      g: 'earth9', chap: '翰林九上 Ch6', title: '🌋 板塊運動、地震與臺灣地質構造',
+    lab: 'https://otterlin.github.io/earth-srl-hub/plate-quake-lab/', hub: 'https://otterlin.github.io/earth-srl-hub/plate-quake-lesson-hub/' },
+  { id: 53, slug: 'astronomy',        g: 'earth9', chap: '翰林九上 Ch7', title: '🌌 探索宇宙、太陽系與日月地相對運動',
+    lab: 'https://otterlin.github.io/earth-srl-hub/astronomy-lab/', hub: 'https://otterlin.github.io/earth-srl-hub/astronomy-lesson-hub/' },
+  { id: 54, slug: 'weather-atmo',     g: 'earth9', chap: '翰林九下 Ch3', title: '🌦️ 大氣分層、氣壓風系、鋒面與天氣圖',
+    lab: 'https://otterlin.github.io/earth-srl-hub/weather-atmo-lab/', hub: 'https://otterlin.github.io/earth-srl-hub/weather-atmo-lesson-hub/' },
+  { id: 55, slug: 'climate-sustain',  g: 'earth9', chap: '翰林九下 Ch4', title: '🌍 全球氣候變遷、聖嬰現象與永續發展',
+    lab: 'https://otterlin.github.io/earth-srl-hub/climate-sustain-lab/', hub: 'https://otterlin.github.io/earth-srl-hub/climate-sustain-lesson-hub/' },
+
   // 七上生物 (Vol.1, 15 units)
   { id: 31, slug: 'sci-method',        g: 'g7a', chap: '翰林七上 Ch1', title: '🔬 生命現象、科學方法與顯微鏡操作',
     lab: 'https://otterlin.github.io/bio7-srl-hub/sci-method-lab/', hub: 'https://otterlin.github.io/bio7-srl-hub/sci-method-lesson-hub/' },
@@ -411,8 +425,9 @@ window.SIM_CATALOG = [
 ];
 </script>
 
-<!-- Modular Scientific Simulation Engines (45 Dedicated Units) -->
+<!-- Modular Scientific Simulation Engines (55 Dedicated Units) -->
 <script src="./sims_phychem.js"></script>
+<script src="./sims_earth.js"></script>
 <script src="./sims_bio_v1.js"></script>
 <script src="./sims_bio_v2.js"></script>
 
