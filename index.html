@@ -453,6 +453,7 @@
       <div class="island-tabs">
         <a class="island-link" href="https://otterlin.github.io/bio7-srl-hub/">🧬 國中生物總入口（翰林 11 章 34 單元大滿貫）</a>
         <a class="island-link active" href="https://otterlin.github.io/phychem-srl-hub/">⚛️ 國中理化總入口（翰林第3～4冊全滿貫 11 單元）</a>
+        <a class="island-link" href="https://otterlin.github.io/phychem-srl-hub/sim-lab/" style="border-color:rgba(56,189,248,0.55); color:#bae6fd;">🔬 互動原理模擬 (45單元)</a>
         <a class="island-link" href="https://otterlin.github.io/bio7-srl-hub/omr-scanner/" style="border-color:#34d399; color:#86efac;">📷 45單元 10分測驗・線上答題 & OMR診斷</a>
       </div>
       <span style="font-size:0.78rem; color:var(--muted);">🏝️ 國中自然科自主學習四學模式數位教學島嶼</span>
@@ -524,15 +525,6 @@
         <button class="filter-btn" data-f="h8b-ch4" type="button">⏱️ Ch4 反應速率與平衡 (1)</button>
         <button class="filter-btn" data-f="h8b-ch5" type="button">🧴 Ch5 有機化合物 (1)</button>
         <button class="filter-btn" data-f="h8b-ch6" type="button">🏋️ Ch6 力與壓力 (1)</button>
-      </div>
-    </div>
-      <div class="filter-row">
-        <span class="filter-group-label">📘 八上｜自然第 3 冊（Ch1～Ch6 零缺口）</span>
-        <button class="filter-btn" data-f="h8a-ch12" type="button">⚖️ Ch1～2 測量・物質與空氣 (2)</button>
-        <button class="filter-btn" data-f="h8a-ch3" type="button">🌊 Ch3 波動與聲音 (1)</button>
-        <button class="filter-btn" data-f="h8a-ch4" type="button">🔦 Ch4 光、影像與顏色 (1)</button>
-        <button class="filter-btn" data-f="h8a-ch5" type="button">🔥 Ch5 溫度與熱 (1)</button>
-        <button class="filter-btn" data-f="h8a-ch6" type="button">⚛️ Ch6 物質的基本結構 (1)</button>
       </div>
     </div>
 
@@ -931,6 +923,7 @@
             <div class="feature-pills">${u.pills.map(p => `<span class="fpill">${p}</span>`).join('')}</div>
             <div class="btn-row">
               <a class="btn ${u.theme}" href="${withApi(u.labUrl)}" target="_blank">🧪 互動實驗室</a>
+              <a class="btn outline" href="https://otterlin.github.io/phychem-srl-hub/sim-lab/?unit=${u.id}" target="_blank" style="border-color:#38bdf8; color:#bae6fd; background:rgba(14,165,233,0.16);">🔬 原理模擬</a>
               <a class="btn outline" href="${withApi(u.labUrl, u.orderParam)}" target="_blank" style="border-color:#f472b6; color:#fbcfe8;">🧠 4關排序</a>
               <a class="btn outline" href="${withApi(u.labUrl, u.labelParam)}" target="_blank" style="border-color:#2dd4bf; color:#99f6e4;">🩻 8格填圖</a>
               <a class="btn outline" href="${u.wsPdf}" target="_blank">📄 AI彩漫學習單</a>

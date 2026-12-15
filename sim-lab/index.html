@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🔬 互動科學原理模擬實驗室（全學年 45 單元）｜自主學習數位教學島嶼</title>
+  <style>
+    :root {
+      --bg: #050a16;
+      --panel: rgba(15, 23, 42, 0.92);
+      --panel2: rgba(22, 34, 58, 0.94);
+      --border: rgba(148, 163, 184, 0.24);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --teal: #2dd4bf;
+      --green: #4ade80;
+      --amber: #facc15;
+      --orange: #fb923c;
+      --rose: #fb7185;
+      --purple: #c084fc;
+      --indigo: #818cf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(56, 189, 248, 0.16) 0%, transparent 42%),
+        radial-gradient(circle at 88% 10%, rgba(192, 132, 252, 0.14) 0%, transparent 45%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1440px; margin: 0 auto; padding: 14px 16px 36px; }
+
+    /* Top Nav */
+    .top-nav {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      flex-wrap: wrap; margin-bottom: 12px;
+    }
+    .nav-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .nav-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px;
+      border-radius: 999px; text-decoration: none; font-size: 0.82rem; font-weight: 800;
+      border: 1px solid rgba(148, 163, 184, 0.3); color: #cbd5e1;
+      background: rgba(15, 23, 42, 0.85); transition: all 0.16s;
+    }
+    .nav-pill:hover { border-color: var(--cyan); color: #fff; transform: translateY(-1px); }
+    .nav-pill.active {
+      background: linear-gradient(135deg, #06b6d4, #6366f1); border-color: transparent;
+      color: #fff; box-shadow: 0 4px 16px rgba(56, 189, 248, 0.35);
+    }
+
+    /* Main Layout */
+    .workspace {
+      display: grid; grid-template-columns: 300px 1fr; gap: 14px; align-items: start;
+    }
+    @media (max-width: 980px) {
+      .workspace { grid-template-columns: 1fr; }
+      .sidebar { max-height: 300px; }
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 18px;
+      padding: 12px; display: flex; flex-direction: column; gap: 8px;
+      max-height: calc(100vh - 86px); position: sticky; top: 12px;
+    }
+    .sb-head { font-size: 0.94rem; font-weight: 800; color: #fff; display: flex; justify-content: space-between; align-items: center; }
+    .sb-search {
+      width: 100%; background: #0b1120; border: 1px solid rgba(148, 163, 184, 0.3);
+      border-radius: 10px; color: #fff; padding: 7px 11px; font-size: 0.84rem;
+      font-family: inherit; outline: none;
+    }
+    .sb-search:focus { border-color: var(--cyan); }
+    .sb-filters { display: flex; gap: 5px; flex-wrap: wrap; }
+    .sbf {
+      border: 1px solid rgba(148, 163, 184, 0.25); background: rgba(255, 255, 255, 0.04);
+      color: #cbd5e1; border-radius: 999px; padding: 4px 9px; font-size: 0.74rem;
+      font-weight: 700; cursor: pointer; font-family: inherit;
+    }
+    .sbf.active { background: linear-gradient(135deg, #0ea5e9, #4f46e5); color: #fff; border-color: transparent; }
+    .unit-list {
+      overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 5px;
+      padding-right: 4px;
+    }
+    .unit-list::-webkit-scrollbar { width: 6px; }
+    .unit-list::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.3); border-radius: 999px; }
+    .u-item {
+      width: 100%; text-align: left; background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.16); border-radius: 11px;
+      padding: 8px 10px; cursor: pointer; font-family: inherit; transition: all 0.14s;
+      display: flex; flex-direction: column; gap: 2px;
+    }
+    .u-item:hover { border-color: var(--cyan); background: rgba(30, 41, 59, 0.85); }
+    .u-item.active {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.25), rgba(99, 102, 241, 0.25));
+      border-color: var(--cyan); box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+    }
+    .u-meta { font-size: 0.7rem; color: var(--muted); display: flex; justify-content: space-between; }
+    .u-name { font-size: 0.83rem; font-weight: 800; color: #f8fafc; }
+
+    /* Main Stage */
+    .stage-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+    .sim-header {
+      background: linear-gradient(135deg, rgba(12, 20, 42, 0.95), rgba(26, 36, 72, 0.92));
+      border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 18px;
+      padding: 14px 18px; display: flex; justify-content: space-between; align-items: center;
+      gap: 12px; flex-wrap: wrap;
+    }
+    .sim-chap {
+      display: inline-block; font-size: 0.74rem; font-weight: 800; padding: 2px 10px;
+      border-radius: 999px; background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.4); color: #7dd3fc; margin-bottom: 4px;
+    }
+    .sim-title { font-size: 1.32rem; font-weight: 900; color: #fff; }
+    .sim-sub { font-size: 0.84rem; color: #cbd5e1; margin-top: 2px; }
+    .unit-links { display: flex; gap: 7px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 5px; padding: 7px 12px;
+      border-radius: 10px; text-decoration: none; font-size: 0.8rem; font-weight: 800;
+      cursor: pointer; border: 1px solid transparent; font-family: inherit; transition: all 0.14s;
+    }
+    .btn:hover { transform: translateY(-1px); opacity: 0.95; }
+    .btn-cyan { background: linear-gradient(135deg, #38bdf8, #0284c7); color: #fff; }
+    .btn-green { background: linear-gradient(135deg, #4ade80, #16a34a); color: #052e16; }
+    .btn-amber { background: linear-gradient(135deg, #facc15, #ea580c); color: #1c1002; }
+    .btn-purple { background: linear-gradient(135deg, #c084fc, #7c3aed); color: #fff; }
+    .btn-rose { background: linear-gradient(135deg, #fb7185, #e11d48); color: #fff; }
+    .btn-outline { background: rgba(255, 255, 255, 0.06); color: #f8fafc; border-color: rgba(255, 255, 255, 0.2); }
+
+    /* Canvas Card */
+    .canvas-card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 18px;
+      padding: 12px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .canvas-toolbar {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .mode-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .mode-btn {
+      background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(148, 163, 184, 0.28);
+      color: #cbd5e1; border-radius: 999px; padding: 6px 13px; font-size: 0.8rem;
+      font-weight: 800; cursor: pointer; font-family: inherit; transition: all 0.14s;
+    }
+    .mode-btn.active {
+      background: linear-gradient(135deg, #0ea5e9, #6366f1); color: #fff; border-color: transparent;
+      box-shadow: 0 2px 12px rgba(56, 189, 248, 0.35);
+    }
+    .canvas-wrap {
+      position: relative; width: 100%; background: #070d1c; border-radius: 14px;
+      border: 1px solid rgba(56, 189, 248, 0.24); overflow: hidden;
+      aspect-ratio: 900 / 460;
+    }
+    #simCanvas {
+      width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair;
+    }
+
+    /* Telemetry Readouts */
+    .readout-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 9px;
+    }
+    .ro-card {
+      background: rgba(10, 16, 30, 0.85); border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 12px; padding: 9px 12px;
+    }
+    .ro-label { font-size: 0.72rem; color: var(--muted); font-weight: 700; }
+    .ro-val { font-size: 1.08rem; font-weight: 900; color: var(--cyan); margin-top: 2px; }
+
+    /* Controls & Principles Grid */
+    .bottom-grid {
+      display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 12px;
+    }
+    @media (max-width: 860px) { .bottom-grid { grid-template-columns: 1fr; } }
+    .box {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px;
+    }
+    .box h3 { font-size: 0.94rem; color: #fff; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+    .ctrl-list { display: flex; flex-direction: column; gap: 10px; }
+    .ctrl-row { display: flex; flex-direction: column; gap: 4px; }
+    .ctrl-top { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; color: #e2e8f0; }
+    .ctrl-val { color: var(--amber); font-weight: 900; }
+    input[type="range"] {
+      width: 100%; accent-color: #38bdf8; cursor: pointer; height: 6px;
+    }
+    .ctrl-btns { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 2px; }
+    .ctrl-select {
+      background: #0b1120; border: 1px solid rgba(148, 163, 184, 0.35); color: #fff;
+      border-radius: 9px; padding: 7px 10px; font-size: 0.83rem; font-family: inherit; font-weight: 700;
+    }
+    .ctrl-toggle {
+      display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+      font-size: 0.84rem; font-weight: 700; color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 10px; padding: 7px 12px;
+    }
+    .formula-box {
+      background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.32);
+      border-radius: 11px; padding: 9px 12px; font-size: 0.84rem; font-weight: 800;
+      color: #bae6fd; margin-bottom: 10px;
+    }
+    .mission-ul { list-style: none; display: flex; flex-direction: column; gap: 7px; }
+    .mission-ul li {
+      font-size: 0.82rem; color: #e2e8f0; background: rgba(15, 23, 42, 0.72);
+      border-left: 3px solid var(--amber); border-radius: 8px; padding: 7px 10px;
+    }
+    .mission-ul li label { display: flex; gap: 8px; align-items: flex-start; cursor: pointer; }
+    .mission-ul input[type="checkbox"] { margin-top: 3px; accent-color: #4ade80; }
+    .mission-ul li.done { opacity: 0.7; border-left-color: var(--green); text-decoration: line-through; }
+
+    /* Fullscreen state */
+    body.fs-stage .sidebar, body.fs-stage .top-nav, body.fs-stage .sim-header { display: none; }
+    body.fs-stage .workspace { grid-template-columns: 1fr; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="top-nav">
+    <div class="nav-tabs">
+      <a class="nav-pill" href="https://otterlin.github.io/bio7-srl-hub/">🧬 國中生物總入口（34單元）</a>
+      <a class="nav-pill" href="https://otterlin.github.io/phychem-srl-hub/">⚛️ 國中理化總入口（第3～4冊 11單元）</a>
+      <a class="nav-pill active" href="./">🔬 互動科學原理模擬實驗室（45單元）</a>
+      <a class="nav-pill" href="https://otterlin.github.io/bio7-srl-hub/omr-scanner/">📷 45單元 10分測驗 & OMR診斷</a>
+    </div>
+    <button class="btn btn-outline" id="btnFs" type="button">🖥️ 投影全螢幕模式</button>
+  </nav>
+
+  <div class="workspace">
+    <!-- Left Sidebar: 45-Unit Directory -->
+    <aside class="sidebar">
+      <div class="sb-head">
+        <span>📚 全站 45 單元模擬清單</span>
+        <span style="font-size:0.74rem; color:var(--green);" id="sbCount">45 / 45</span>
+      </div>
+      <input class="sb-search" id="sbSearch" type="search" placeholder="🔍 搜尋單元、原理或關鍵字（如 浮力、光學、酵素）..." />
+      <div class="sb-filters" id="sbFilters">
+        <button class="sbf active" data-g="all" type="button">全部(45)</button>
+        <button class="sbf" data-g="g8a" type="button">📘 八上理化(6)</button>
+        <button class="sbf" data-g="g8b" type="button">🧪 八下理化(5)</button>
+        <button class="sbf" data-g="g7a" type="button">🌱 七上生物(15)</button>
+        <button class="sbf" data-g="g7b" type="button">🌍 七下生物(19)</button>
+      </div>
+      <div class="unit-list" id="unitList"></div>
+    </aside>
+
+    <!-- Main Interactive Stage -->
+    <main class="stage-col">
+      <header class="sim-header">
+        <div>
+          <span class="sim-chap" id="hdrChap">翰林版國中自然</span>
+          <h1 class="sim-title" id="hdrTitle">🔬 互動科學原理模擬實驗室</h1>
+          <p class="sim-sub" id="hdrPrinciple">載入模擬引擎中...</p>
+        </div>
+        <div class="unit-links">
+          <a class="btn btn-cyan" id="lnkLab" href="#" target="_blank">🚀 單元互動實驗室</a>
+          <a class="btn btn-outline" id="lnkHub" href="#" target="_blank">📖 公開課入口</a>
+          <a class="btn btn-amber" id="lnkQuiz" href="#" target="_blank">📱 10分鐘線上測驗</a>
+        </div>
+      </header>
+
+      <section class="canvas-card">
+        <div class="canvas-toolbar">
+          <div class="mode-tabs" id="modeTabs"></div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-green" id="btnPlay" type="button">⏸️ 暫停模擬</button>
+            <button class="btn btn-outline" id="btnReset" type="button">🔄 重置實驗</button>
+          </div>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="simCanvas" width="900" height="460"></canvas>
+        </div>
+        <div class="readout-grid" id="readoutGrid"></div>
+      </section>
+
+      <section class="bottom-grid">
+        <div class="box">
+          <h3>🎛️ 實驗參數與即時操作面板</h3>
+          <div class="ctrl-list" id="ctrlPanel"></div>
+        </div>
+        <div class="box">
+          <h3>📐 核心科學原理與自主探究挑戰</h3>
+          <div class="formula-box" id="formulaBox"></div>
+          <ul class="mission-ul" id="missionList"></ul>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script>
+window.SIM_ENGINES = {};
+
+// Complete 45-Unit Hanlin Catalog (PhyChem Vol.3~4 + Bio Vol.1~2)
+window.SIM_CATALOG = [
+  // 八上理化 (Vol.3, 6 units)
+  { id: 19, slug: 'density',        g: 'g8a', chap: '翰林八上 Ch1～2', title: '⚖️ 測量、密度與水溶液濃度',
+    lab: 'https://otterlin.github.io/density-lab/', hub: 'https://otterlin.github.io/density-lesson-hub/' },
+  { id: 37, slug: 'matter-air',     g: 'g8a', chap: '翰林八上 Ch2',   title: '🫧 物質變化、混合物分離與空氣組成',
+    lab: 'https://otterlin.github.io/phychem-srl-hub/matter-air-lab/', hub: 'https://otterlin.github.io/phychem-srl-hub/matter-air-lesson-hub/' },
+  { id: 38, slug: 'waves-sound',    g: 'g8a', chap: '翰林八上 Ch3',   title: '🌊 波動與聲音（波速・三要素・回聲）',
+    lab: 'https://otterlin.github.io/phychem-srl-hub/waves-sound-lab/', hub: 'https://otterlin.github.io/phychem-srl-hub/waves-sound-lesson-hub/' },
+  { id: 20, slug: 'optics',         g: 'g8a', chap: '翰林八上 Ch4',   title: '🔦 光學（反射・折射・透鏡成像與色散）',
+    lab: 'https://otterlin.github.io/optics-lab/', hub: 'https://otterlin.github.io/optics-lesson-hub/' },
+  { id: 39, slug: 'heat-temp',      g: 'g8a', chap: '翰林八上 Ch5',   title: '🔥 溫度與熱（溫標・比熱・相變與熱傳播）',
+    lab: 'https://otterlin.github.io/phychem-srl-hub/heat-temp-lab/', hub: 'https://otterlin.github.io/phychem-srl-hub/heat-temp-lesson-hub/' },
+  { id: 40, slug: 'atoms-elements', g: 'g8a', chap: '翰林八上 Ch6',   title: '⚛️ 物質的基本結構（原子組裝與離子）',
+    lab: 'https://otterlin.github.io/phychem-srl-hub/atoms-elements-lab/', hub: 'https://otterlin.github.io/phychem-srl-hub/atoms-elements-lesson-hub/' },
+
+  // 八下理化 (Vol.4, 5 units)
+  { id: 41, slug: 'chem-rxn-redox', g: 'g8b', chap: '翰林八下 Ch1～2', title: '⚗️ 化學反應、莫耳計量與氧化還原',
+    lab: 'https://otterlin.github.io/phychem-srl-hub/chem-rxn-redox-lab/', hub: 'https://otterlin.github.io/phychem-srl-hub/chem-rxn-redox-lesson-hub/' },
+  { id: 42, slug: 'acid-base',      g: 'g8b', chap: '翰林八下 Ch3',   title: '🍋 電解質、酸鹼鹽與 pH 值中和滴定',
+    lab: 'https://otterlin.github.io/phychem-srl-hub/acid-base-lab/', hub: 'https://otterlin.github.io/phychem-srl-hub/acid-base-lesson-hub/' },
+  { id: 43, slug: 'rate-eq',        g: 'g8b', chap: '翰林八下 Ch4',   title: '⏱️ 反應速率、碰撞學說與化學平衡',
+    lab: 'https://otterlin.github.io/phychem-srl-hub/rate-eq-lab/', hub: 'https://otterlin.github.io/phychem-srl-hub/rate-eq-lesson-hub/' },
+  { id: 44, slug: 'organic',        g: 'g8b', chap: '翰林八下 Ch5',   title: '🧴 有機化合物（酯化・聚合物・肥皂去污）',
+    lab: 'https://otterlin.github.io/phychem-srl-hub/organic-lab/', hub: 'https://otterlin.github.io/phychem-srl-hub/organic-lesson-hub/' },
+  { id: 45, slug: 'force-pressure', g: 'g8b', chap: '翰林八下 Ch6',   title: '🏋️ 力與平衡、摩擦力、大氣壓力與浮力',
+    lab: 'https://otterlin.github.io/phychem-srl-hub/force-pressure-lab/', hub: 'https://otterlin.github.io/phychem-srl-hub/force-pressure-lesson-hub/' },
+
+  // 七上生物 (Vol.1, 15 units)
+  { id: 31, slug: 'sci-method',        g: 'g7a', chap: '翰林七上 Ch1', title: '🔬 生命現象、科學方法與顯微鏡操作',
+    lab: 'https://otterlin.github.io/bio7-srl-hub/sci-method-lab/', hub: 'https://otterlin.github.io/bio7-srl-hub/sci-method-lesson-hub/' },
+  { id: 1,  slug: 'cell',              g: 'g7a', chap: '翰林七上 Ch2', title: '🦠 細胞構造與細胞學說',
+    lab: 'https://otterlin.github.io/cell-lab/', hub: 'https://otterlin.github.io/cell-lesson-hub/' },
+  { id: 29, slug: 'diffusion',         g: 'g7a', chap: '翰林七上 Ch2', title: '💧 擴散作用與滲透作用',
+    lab: 'https://otterlin.github.io/bio7-srl-hub/diffusion-lab/', hub: 'https://otterlin.github.io/bio7-srl-hub/diffusion-lesson-hub/' },
+  { id: 32, slug: 'org-levels',        g: 'g7a', chap: '翰林七上 Ch2', title: '🧩 生物體的組成層次',
+    lab: 'https://otterlin.github.io/bio7-srl-hub/org-levels-lab/', hub: 'https://otterlin.github.io/bio7-srl-hub/org-levels-lesson-hub/' },
+  { id: 33, slug: 'nutrients-enzymes', g: 'g7a', chap: '翰林七上 Ch3', title: '🧪 食物養分測定與酵素作用',
+    lab: 'https://otterlin.github.io/bio7-srl-hub/nutrients-enzymes-lab/', hub: 'https://otterlin.github.io/bio7-srl-hub/nutrients-enzymes-lesson-hub/' },
+  { id: 2,  slug: 'photo',             g: 'g7a', chap: '翰林七上 Ch3', title: '☀️ 光合作用與葉片澱粉測定',
+    lab: 'https://otterlin.github.io/photo-lab/', hub: 'https://otterlin.github.io/photo-lesson-hub/' },
+  { id: 3,  slug: 'digest',            g: 'g7a', chap: '翰林七上 Ch3', title: '🍔 人體的消化系統與酵素作用',
+    lab: 'https://otterlin.github.io/digest-lab/', hub: 'https://otterlin.github.io/digest-lesson-hub/' },
+  { id: 4,  slug: 'plant',             g: 'g7a', chap: '翰林七上 Ch4', title: '🌿 植物的運輸作用與維管束',
+    lab: 'https://otterlin.github.io/plant-lab/', hub: 'https://otterlin.github.io/plant-lesson-hub/' },
+  { id: 30, slug: 'tree-rings',        g: 'g7a', chap: '翰林七上 Ch4', title: '🪵 年輪如何形成（春材與秋材）',
+    lab: 'https://otterlin.github.io/bio7-srl-hub/tree-rings-lab/', hub: 'https://otterlin.github.io/bio7-srl-hub/tree-rings-lesson-hub/' },
+  { id: 5,  slug: 'circulatory',       g: 'g7a', chap: '翰林七上 Ch4', title: '❤️ 人體的循環系統與雙重循環',
+    lab: 'https://otterlin.github.io/circulatory-lab/', hub: 'https://otterlin.github.io/circulatory-lesson-hub/' },
+  { id: 6,  slug: 'immune',            g: 'g7a', chap: '翰林七上 Ch4', title: '🛡️ 人體的三道防線與免疫反應',
+    lab: 'https://otterlin.github.io/immune-lab/', hub: 'https://otterlin.github.io/immune-lesson-hub/' },
+  { id: 7,  slug: 'reaction',          g: 'g7a', chap: '翰林七上 Ch5', title: '⚡ 神經系統與反應時間測定',
+    lab: 'https://otterlin.github.io/reaction-lab/', hub: 'https://otterlin.github.io/reaction-lesson-hub/' },
+  { id: 8,  slug: 'endocrine',         g: 'g7a', chap: '翰林七上 Ch5', title: '🧬 內分泌系統與血糖恆定調節',
+    lab: 'https://otterlin.github.io/endocrine-lab/', hub: 'https://otterlin.github.io/endocrine-lesson-hub/' },
+  { id: 34, slug: 'behavior-tropism',  g: 'g7a', chap: '翰林七上 Ch5', title: '🌻 動物行為與植物的感應',
+    lab: 'https://otterlin.github.io/bio7-srl-hub/behavior-tropism-lab/', hub: 'https://otterlin.github.io/bio7-srl-hub/behavior-tropism-lesson-hub/' },
+  { id: 9,  slug: 'homeo',             g: 'g7a', chap: '翰林七上 Ch6', title: '🌡️ 生物的恆定性（呼吸・體溫・排泄）',
+    lab: 'https://otterlin.github.io/homeo-lab/', hub: 'https://otterlin.github.io/homeo-lesson-hub/' },
+
+  // 七下生物 (Vol.2, 19 units)
+  { id: 10, slug: 'division',          g: 'g7b', chap: '翰林七下 Ch1', title: '🧬 細胞分裂與減數分裂',
+    lab: 'https://otterlin.github.io/division-lab/', hub: 'https://otterlin.github.io/division-lesson-hub/' },
+  { id: 11, slug: 'repro',             g: 'g7b', chap: '翰林七下 Ch1', title: '🌸 有性生殖與無性生殖',
+    lab: 'https://otterlin.github.io/repro-lab/', hub: 'https://otterlin.github.io/repro-lesson-hub/' },
+  { id: 12, slug: 'genetics',          g: 'g7b', chap: '翰林七下 Ch2', title: '🧬 孟德爾遺傳法則與人類遺傳',
+    lab: 'https://otterlin.github.io/genetics-lab/', hub: 'https://otterlin.github.io/genetics-lesson-hub/' },
+  { id: 13, slug: 'biotech',           g: 'g7b', chap: '翰林七下 Ch2', title: '🔬 突變、遺傳諮詢與生物科技',
+    lab: 'https://otterlin.github.io/biotech-lab/', hub: 'https://otterlin.github.io/biotech-lesson-hub/' },
+  { id: 23, slug: 'evolution',         g: 'g7b', chap: '翰林七下 Ch3', title: '🦕 演化與化石（天擇說與地層）',
+    lab: 'https://otterlin.github.io/bio7-srl-hub/evolution-lab/', hub: 'https://otterlin.github.io/bio7-srl-hub/evolution-lesson-hub/' },
+  { id: 14, slug: 'taxonomy',          g: 'g7b', chap: '翰林七下 Ch3', title: '🏷️ 生物的命名與分類階層',
+    lab: 'https://otterlin.github.io/taxonomy-lab/', hub: 'https://otterlin.github.io/taxonomy-lesson-hub/' },
+  { id: 24, slug: 'monera-protist',    g: 'g7b', chap: '翰林七下 Ch3', title: '🦠 原核生物界與原生生物界',
+    lab: 'https://otterlin.github.io/bio7-srl-hub/monera-protist-lab/', hub: 'https://otterlin.github.io/bio7-srl-hub/monera-protist-lesson-hub/' },
+  { id: 25, slug: 'fungi',             g: 'g7b', chap: '翰林七下 Ch3', title: '🍄 真菌界（酵母・黴菌・蕈類）',
+    lab: 'https://otterlin.github.io/bio7-srl-hub/fungi-lab/', hub: 'https://otterlin.github.io/bio7-srl-hub/fungi-lesson-hub/' },
+  { id: 26, slug: 'plantae',           g: 'g7b', chap: '翰林七下 Ch3', title: '🌲 植物界（蘚苔・蕨・裸子・被子）',
+    lab: 'https://otterlin.github.io/bio7-srl-hub/plantae-lab/', hub: 'https://otterlin.github.io/bio7-srl-hub/plantae-lesson-hub/' },
+  { id: 27, slug: 'invertebrates',     g: 'g7b', chap: '翰林七下 Ch3', title: '🦋 動物界－無脊椎動物（六大門）',
+    lab: 'https://otterlin.github.io/bio7-srl-hub/invertebrates-lab/', hub: 'https://otterlin.github.io/bio7-srl-hub/invertebrates-lesson-hub/' },
+  { id: 28, slug: 'chordates',         g: 'g7b', chap: '翰林七下 Ch3', title: '🐬 動物界－脊索動物門（五大脊椎）',
+    lab: 'https://otterlin.github.io/bio7-srl-hub/chordates-lab/', hub: 'https://otterlin.github.io/bio7-srl-hub/chordates-lesson-hub/' },
+  { id: 15, slug: 'pop-est',           g: 'g7b', chap: '翰林七下 Ch4', title: '🐟 族群的估算：抓放法與樣區法',
+    lab: 'https://otterlin.github.io/pop-est-lab/', hub: 'https://otterlin.github.io/pop-est-lesson-hub/' },
+  { id: 16, slug: 'eco-levels',        g: 'g7b', chap: '翰林七下 Ch4', title: '🏞️ 族群、群集、生態系與生物圈',
+    lab: 'https://otterlin.github.io/bio7-srl-hub/eco-levels-lab/', hub: 'https://otterlin.github.io/bio7-srl-hub/eco-levels-lesson-hub/' },
+  { id: 21, slug: 'eco-inter',         g: 'g7b', chap: '翰林七下 Ch4', title: '🦁 生物之間的交互關係',
+    lab: 'https://otterlin.github.io/bio7-srl-hub/eco-inter-lab/', hub: 'https://otterlin.github.io/bio7-srl-hub/eco-inter-lesson-hub/' },
+  { id: 17, slug: 'foodweb',           g: 'g7b', chap: '翰林七下 Ch4', title: '🕸️ 食物鏈與食物網',
+    lab: 'https://otterlin.github.io/bio7-srl-hub/foodweb-lab/', hub: 'https://otterlin.github.io/bio7-srl-hub/foodweb-lesson-hub/' },
+  { id: 18, slug: 'energy-cycle',      g: 'g7b', chap: '翰林七下 Ch4', title: '🔺 能量塔：能量流動與物質循環',
+    lab: 'https://otterlin.github.io/bio7-srl-hub/energy-cycle-lab/', hub: 'https://otterlin.github.io/bio7-srl-hub/energy-cycle-lesson-hub/' },
+  { id: 35, slug: 'eco-types',         g: 'g7b', chap: '翰林七下 Ch4', title: '🏔️ 生態系的類型（陸域與水域）',
+    lab: 'https://otterlin.github.io/bio7-srl-hub/eco-types-lab/', hub: 'https://otterlin.github.io/bio7-srl-hub/eco-types-lesson-hub/' },
+  { id: 36, slug: 'biodiversity',      g: 'g7b', chap: '翰林七下 Ch5', title: '🐼 生物多樣性與生態保育',
+    lab: 'https://otterlin.github.io/bio7-srl-hub/biodiversity-lab/', hub: 'https://otterlin.github.io/bio7-srl-hub/biodiversity-lesson-hub/' },
+  { id: 22, slug: 'biomagnify',        g: 'g7b', chap: '翰林七下 Ch5', title: '☠️ 生物放大作用（重金屬與農藥）',
+    lab: 'https://otterlin.github.io/bio7-srl-hub/biomagnify-lab/', hub: 'https://otterlin.github.io/bio7-srl-hub/biomagnify-lesson-hub/' }
+];
+</script>
+
+<!-- Modular Scientific Simulation Engines (45 Dedicated Units) -->
+<script src="./sims_phychem.js"></script>
+<script src="./sims_bio_v1.js"></script>
+<script src="./sims_bio_v2.js"></script>
+
+<script>
+(function() {
+  const canvas = document.getElementById('simCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = 900, H = 460;
+
+  // Shared High-Craft Canvas Drawing Helpers
+  const HLP = {
+    clear(c, bg1, bg2) {
+      const g = c.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, bg1 || '#081022');
+      g.addColorStop(1, bg2 || '#0c1830');
+      c.fillStyle = g;
+      c.fillRect(0, 0, W, H);
+    },
+    grid(c, step, color) {
+      c.save();
+      c.strokeStyle = color || 'rgba(148,163,184,0.08)';
+      c.lineWidth = 1;
+      for (let x = step; x < W; x += step) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke(); }
+      for (let y = step; y < H; y += step) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
+      c.restore();
+    },
+    rrect(c, x, y, w, h, r, fill, stroke, lw) {
+      c.beginPath();
+      const rr = Math.min(r || 8, w / 2, h / 2);
+      c.moveTo(x + rr, y);
+      c.arcTo(x + w, y, x + w, y + h, rr);
+      c.arcTo(x + w, y + h, x, y + h, rr);
+      c.arcTo(x, y + h, x, y, rr);
+      c.arcTo(x, y, x + w, y, rr);
+      c.closePath();
+      if (fill) { c.fillStyle = fill; c.fill(); }
+      if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw || 1.5; c.stroke(); }
+    },
+    text(c, txt, x, y, opt) {
+      const o = opt || {};
+      c.save();
+      c.font = (o.bold ? '800 ' : '600 ') + (o.size || 14) + 'px "Microsoft JhengHei", "PingFang TC", sans-serif';
+      c.fillStyle = o.color || '#f8fafc';
+      c.textAlign = o.align || 'left';
+      c.textBaseline = o.base || 'middle';
+      c.fillText(String(txt), x, y);
+      c.restore();
+    },
+    badge(c, txt, x, y, bg, color) {
+      c.save();
+      c.font = '800 13px "Microsoft JhengHei", sans-serif';
+      const tw = c.measureText(txt).width + 20;
+      HLP.rrect(c, x, y - 13, tw, 26, 13, bg || 'rgba(56,189,248,0.2)', color || '#7dd3fc', 1.2);
+      c.fillStyle = color || '#e0f2fe';
+      c.textAlign = 'left'; c.textBaseline = 'middle';
+      c.fillText(txt, x + 10, y);
+      c.restore();
+    },
+    arrow(c, x1, y1, x2, y2, color, lw) {
+      const ang = Math.atan2(y2 - y1, x2 - x1);
+      const hl = 9;
+      c.save();
+      c.strokeStyle = color || '#38bdf8'; c.fillStyle = color || '#38bdf8';
+      c.lineWidth = lw || 2.5;
+      c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+      c.beginPath();
+      c.moveTo(x2, y2);
+      c.lineTo(x2 - hl * Math.cos(ang - 0.45), y2 - hl * Math.sin(ang - 0.45));
+      c.lineTo(x2 - hl * Math.cos(ang + 0.45), y2 - hl * Math.sin(ang + 0.45));
+      c.closePath(); c.fill();
+      c.restore();
+    },
+    beaker(c, x, y, w, h, fillRatio, liqColor, label) {
+      c.save();
+      const lh = Math.max(0, Math.min(1, fillRatio)) * (h - 14);
+      if (lh > 1) {
+        c.fillStyle = liqColor || 'rgba(56,189,248,0.35)';
+        c.fillRect(x + 4, y + h - 4 - lh, w - 8, lh);
+        c.strokeStyle = 'rgba(255,255,255,0.45)';
+        c.lineWidth = 1.5;
+        c.beginPath(); c.moveTo(x + 4, y + h - 4 - lh); c.lineTo(x + w - 4, y + h - 4 - lh); c.stroke();
+      }
+      c.strokeStyle = 'rgba(226,232,240,0.8)'; c.lineWidth = 3;
+      c.beginPath();
+      c.moveTo(x - 5, y); c.lineTo(x, y + 6); c.lineTo(x, y + h - 8);
+      c.quadraticCurveTo(x, y + h, x + 8, y + h);
+      c.lineTo(x + w - 8, y + h);
+      c.quadraticCurveTo(x + w, y + h, x + w, y + h - 8);
+      c.lineTo(x + w, y + 6); c.lineTo(x + w + 5, y);
+      c.stroke();
+      for (let i = 1; i <= 4; i++) {
+        const ty = y + h - (h * 0.18 * i);
+        c.strokeStyle = 'rgba(148,163,184,0.45)'; c.lineWidth = 1.2;
+        c.beginPath(); c.moveTo(x + 4, ty); c.lineTo(x + 14, ty); c.stroke();
+      }
+      if (label) HLP.text(c, label, x + w / 2, y + h + 18, { size: 13, bold: true, align: 'center', color: '#cbd5e1' });
+      c.restore();
+    },
+    plotBox(c, x, y, w, h, title, xLbl, yLbl) {
+      HLP.rrect(c, x, y, w, h, 12, 'rgba(10,18,34,0.88)', 'rgba(148,163,184,0.28)', 1.2);
+      HLP.text(c, title, x + 12, y + 18, { size: 13, bold: true, color: '#7dd3fc' });
+      const gx = x + 42, gy = y + 34, gw = w - 58, gh = h - 62;
+      c.strokeStyle = 'rgba(148,163,184,0.45)'; c.lineWidth = 1.5;
+      c.beginPath(); c.moveTo(gx, gy); c.lineTo(gx, gy + gh); c.lineTo(gx + gw, gy + gh); c.stroke();
+      HLP.text(c, xLbl, gx + gw / 2, y + h - 11, { size: 11, align: 'center', color: '#94a3b8' });
+      c.save(); c.translate(x + 14, gy + gh / 2); c.rotate(-Math.PI / 2);
+      HLP.text(c, yLbl, 0, 0, { size: 11, align: 'center', color: '#94a3b8' });
+      c.restore();
+      return { gx, gy, gw, gh };
+    },
+    audioCtx: null,
+    beep(freq, vol, dur) {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!HLP.audioCtx) HLP.audioCtx = new AC();
+        const o = HLP.audioCtx.createOscillator();
+        const g = HLP.audioCtx.createGain();
+        o.type = 'sine'; o.frequency.value = Math.max(80, Math.min(2000, freq || 440));
+        g.gain.setValueAtTime(Math.max(0.01, Math.min(0.35, vol || 0.12)), HLP.audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, HLP.audioCtx.currentTime + (dur || 0.35));
+        o.connect(g); g.connect(HLP.audioCtx.destination);
+        o.start(); o.stop(HLP.audioCtx.currentTime + (dur || 0.35));
+      } catch (e) {}
+    }
+  };
+  window.SIM_HELPERS = HLP;
+
+  // App State
+  let curGroup = 'all';
+  let curSlug = 'optics';
+  let curEng = null;
+  let curMode = '';
+  let params = {};
+  let simState = {};
+  let playing = true;
+  let lastTs = 0;
+
+  function resizeCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+
+  // Sidebar render
+  function renderSidebar() {
+    const q = (document.getElementById('sbSearch').value || '').trim().toLowerCase();
+    const list = document.getElementById('unitList');
+    const items = window.SIM_CATALOG.filter(u => {
+      if (curGroup !== 'all' && u.g !== curGroup) return false;
+      if (!q) return true;
+      const eng = window.SIM_ENGINES[u.slug] || {};
+      return (u.title + u.chap + u.slug + (eng.principle || '')).toLowerCase().includes(q);
+    });
+    document.getElementById('sbCount').textContent = items.length + ' / 45';
+    list.innerHTML = items.map(u => `
+      <button class="u-item ${u.slug === curSlug ? 'active' : ''}" data-slug="${u.slug}" type="button">
+        <div class="u-meta"><span>${u.chap}</span><span>#${String(u.id).padStart(2, '0')}</span></div>
+        <div class="u-name">${u.title}</div>
+      </button>
+    `).join('');
+  }
+
+  function buildControls() {
+    const panel = document.getElementById('ctrlPanel');
+    const ctrls = (curEng.controls || []).filter(c => !c.mode || c.mode === curMode);
+    panel.innerHTML = '';
+    ctrls.forEach(c => {
+      const row = document.createElement('div');
+      row.className = 'ctrl-row';
+      if (c.type === 'range') {
+        const val = params[c.id];
+        row.innerHTML = `<div class="ctrl-top"><span>${c.label}</span><span class="ctrl-val" id="cv_${c.id}">${val}${c.unit || ''}</span></div>`;
+        const inp = document.createElement('input');
+        inp.type = 'range'; inp.min = c.min; inp.max = c.max; inp.step = c.step || 1; inp.value = val;
+        inp.addEventListener('input', () => {
+          params[c.id] = parseFloat(inp.value);
+          document.getElementById('cv_' + c.id).textContent = params[c.id] + (c.unit || '');
+          if (curEng.onChange) curEng.onChange(c.id, simState, params);
+        });
+        row.appendChild(inp);
+      } else if (c.type === 'toggle') {
+        const lbl = document.createElement('label');
+        lbl.className = 'ctrl-toggle';
+        const inp = document.createElement('input');
+        inp.type = 'checkbox'; inp.checked = !!params[c.id];
+        inp.addEventListener('change', () => {
+          params[c.id] = inp.checked;
+          if (curEng.onChange) curEng.onChange(c.id, simState, params);
+        });
+        lbl.appendChild(inp);
+        lbl.appendChild(document.createTextNode(c.label));
+        row.appendChild(lbl);
+      } else if (c.type === 'select') {
+        row.innerHTML = `<div class="ctrl-top"><span>${c.label}</span></div>`;
+        const sel = document.createElement('select');
+        sel.className = 'ctrl-select';
+        (c.options || []).forEach(op => {
+          const o = document.createElement('option');
+          o.value = op.v; o.textContent = op.t;
+          if (String(params[c.id]) === String(op.v)) o.selected = true;
+          sel.appendChild(o);
+        });
+        sel.addEventListener('change', () => {
+          params[c.id] = sel.value;
+          if (curEng.onChange) curEng.onChange(c.id, simState, params);
+        });
+        row.appendChild(sel);
+      } else if (c.type === 'buttons') {
+        if (c.label) row.innerHTML = `<div class="ctrl-top"><span>${c.label}</span></div>`;
+        const box = document.createElement('div');
+        box.className = 'ctrl-btns';
+        (c.items || []).forEach(bi => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'btn ' + (bi.cls || 'btn-cyan');
+          b.textContent = bi.label;
+          b.addEventListener('click', () => {
+            if (curEng.action) curEng.action(bi.id, simState, params, HLP);
+            syncControlUI();
+          });
+          box.appendChild(b);
+        });
+        row.appendChild(box);
+      }
+      panel.appendChild(row);
+    });
+  }
+
+  function syncControlUI() {
+    (curEng.controls || []).forEach(c => {
+      if (c.type === 'range') {
+        const el = document.getElementById('cv_' + c.id);
+        if (el) el.textContent = params[c.id] + (c.unit || '');
+      }
+    });
+  }
+
+  function loadUnit(slug, pushUrl) {
+    const meta = window.SIM_CATALOG.find(u => u.slug === slug) || window.SIM_CATALOG[3]; // default optics
+    curSlug = meta.slug;
+    curEng = window.SIM_ENGINES[curSlug];
+    if (!curEng) return;
+
+    // Header & Links
+    document.getElementById('hdrChap').textContent = `${meta.chap} ｜ 卡碼 #${String(meta.id).padStart(2, '0')}`;
+    document.getElementById('hdrTitle').textContent = meta.title;
+    document.getElementById('hdrPrinciple').textContent = curEng.principle || '';
+    document.getElementById('lnkLab').href = meta.lab;
+    document.getElementById('lnkHub').href = meta.hub;
+    document.getElementById('lnkQuiz').href = 'https://otterlin.github.io/bio7-srl-hub/omr-scanner/quiz.html?unit=' + meta.slug;
+    document.getElementById('formulaBox').textContent = '📐 ' + (curEng.formula || '');
+
+    // Missions
+    const ml = document.getElementById('missionList');
+    ml.innerHTML = (curEng.missions || []).map((m, i) => `
+      <li><label><input type="checkbox" data-mi="${i}" /><span><strong>任務 ${i + 1}：</strong>${m}</span></label></li>
+    `).join('');
+    ml.querySelectorAll('input').forEach(ch => {
+      ch.addEventListener('change', () => ch.closest('li').classList.toggle('done', ch.checked));
+    });
+
+    // Modes
+    const modes = curEng.modes || [{ id: 'main', label: '🔬 互動原理模擬' }];
+    curMode = modes[0].id;
+    const mt = document.getElementById('modeTabs');
+    mt.innerHTML = modes.map(m => `<button class="mode-btn ${m.id === curMode ? 'active' : ''}" data-m="${m.id}" type="button">${m.label}</button>`).join('');
+
+    // Init params & state
+    params = { mode: curMode };
+    (curEng.controls || []).forEach(c => {
+      if (c.type !== 'buttons') params[c.id] = c.value;
+    });
+    simState = { t: 0 };
+    if (curEng.init) curEng.init(simState, params);
+
+    buildControls();
+    renderSidebar();
+    playing = true;
+    document.getElementById('btnPlay').textContent = '⏸️ 暫停模擬';
+
+    if (pushUrl && window.history && window.history.replaceState) {
+      const u = new URL(window.location.href);
+      u.searchParams.set('unit', curSlug);
+      window.history.replaceState({}, '', u.toString());
+    }
+  }
+
+  function renderReadouts() {
+    if (!curEng || !curEng.readouts) return;
+    const ros = curEng.readouts(simState, params) || [];
+    const rg = document.getElementById('readoutGrid');
+    if (rg.children.length !== ros.length) {
+      rg.innerHTML = ros.map(r => `<div class="ro-card"><div class="ro-label">${r.label}</div><div class="ro-val" style="color:${r.color || '#38bdf8'}">${r.value}</div></div>`).join('');
+    } else {
+      ros.forEach((r, i) => {
+        const card = rg.children[i];
+        card.children[0].textContent = r.label;
+        card.children[1].textContent = r.value;
+        card.children[1].style.color = r.color || '#38bdf8';
+      });
+    }
+  }
+
+  let roTick = 0;
+  function loop(ts) {
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+    lastTs = ts;
+    if (curEng) {
+      if (playing) {
+        simState.t = (simState.t || 0) + dt;
+        if (curEng.update) curEng.update(dt, simState, params);
+      }
+      ctx.save();
+      curEng.draw(ctx, W, H, simState, params, HLP);
+      ctx.restore();
+      roTick++;
+      if (roTick % 6 === 0) renderReadouts();
+    }
+    requestAnimationFrame(loop);
+  }
+
+  // Pointer Events (for interactive drag on canvas)
+  let dragging = false;
+  function getCanvasPos(ev) {
+    const r = canvas.getBoundingClientRect();
+    return { x: (ev.clientX - r.left) * (W / r.width), y: (ev.clientY - r.top) * (H / r.height) };
+  }
+  canvas.addEventListener('pointerdown', ev => {
+    dragging = true;
+    const pos = getCanvasPos(ev);
+    if (curEng && curEng.onPointer) curEng.onPointer('down', pos, simState, params, HLP);
+  });
+  canvas.addEventListener('pointermove', ev => {
+    if (!dragging) return;
+    const pos = getCanvasPos(ev);
+    if (curEng && curEng.onPointer) curEng.onPointer('move', pos, simState, params, HLP);
+  });
+  window.addEventListener('pointerup', () => { dragging = false; });
+
+  // UI Events
+  document.getElementById('sbSearch').addEventListener('input', renderSidebar);
+  document.getElementById('sbFilters').addEventListener('click', e => {
+    const b = e.target.closest('.sbf');
+    if (!b) return;
+    curGroup = b.dataset.g;
+    document.querySelectorAll('.sbf').forEach(x => x.classList.toggle('active', x === b));
+    renderSidebar();
+  });
+  document.getElementById('unitList').addEventListener('click', e => {
+    const it = e.target.closest('.u-item');
+    if (it) loadUnit(it.dataset.slug, true);
+  });
+  document.getElementById('modeTabs').addEventListener('click', e => {
+    const b = e.target.closest('.mode-btn');
+    if (!b) return;
+    curMode = b.dataset.m;
+    params.mode = curMode;
+    document.querySelectorAll('.mode-btn').forEach(x => x.classList.toggle('active', x === b));
+    if (curEng && curEng.init) curEng.init(simState, params);
+    buildControls();
+    renderReadouts();
+  });
+  document.getElementById('btnPlay').addEventListener('click', () => {
+    playing = !playing;
+    document.getElementById('btnPlay').textContent = playing ? '⏸️ 暫停模擬' : '▶️ 繼續模擬';
+  });
+  document.getElementById('btnReset').addEventListener('click', () => loadUnit(curSlug, false));
+  document.getElementById('btnFs').addEventListener('click', () => {
+    document.body.classList.toggle('fs-stage');
+    document.getElementById('btnFs').textContent = document.body.classList.contains('fs-stage') ? '↩️ 退出全螢幕' : '🖥️ 投影全螢幕模式';
+  });
+
+  // Boot from URL ?unit=
+  const initSlug = new URLSearchParams(window.location.search).get('unit') || 'optics';
+  loadUnit(initSlug, false);
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
