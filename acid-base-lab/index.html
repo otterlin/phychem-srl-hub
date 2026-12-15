@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>電解質、酸鹼鹽與 pH 值中和滴定｜學生互動實驗室 × 排序遊戲 × 填圖錯題診斷</title>
+  <style>
+    :root {
+      --bg:#0b1120; --card:rgba(18,26,42,0.95); --text:#f8fafc; --muted:#94a3b8;
+      --blue:#38bdf8; --green:#4ade80; --pink:#f472b6; --teal:#2dd4bf; --amber:#facc15; --red:#ff3b5c;
+    }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:"Segoe UI","PingFang TC","Microsoft JhengHei",sans-serif; background:radial-gradient(circle at 50% 0%,#172554 0%,#0b1120 68%); color:var(--text); min-height:100vh; padding-bottom:40px; }
+    header { background:rgba(10,15,28,0.96); border-bottom:1px solid rgba(255,255,255,0.12); padding:12px 20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+    header h1 { font-size:1.15rem; color:#fff; }
+    header p { font-size:0.76rem; color:var(--muted); }
+    .bar { background:rgba(15,23,42,0.94); border-bottom:1px solid rgba(255,255,255,0.1); padding:9px 18px; display:flex; justify-content:center; align-items:center; gap:10px; flex-wrap:wrap; }
+    .mode-switch { display:inline-flex; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.16); border-radius:999px; padding:4px; gap:4px; flex-wrap:wrap; }
+    .mode-btn { border:none; background:transparent; color:var(--muted); padding:7px 15px; border-radius:999px; font-size:0.86rem; font-weight:700; cursor:pointer; font-family:inherit; }
+    .mode-btn.act-exp { background:linear-gradient(135deg,#22c55e,#16a34a); color:#052e16; }
+    .mode-btn.act-ord { background:linear-gradient(135deg,#f472b6,#ec4899); color:#2b0518; }
+    .mode-btn.act-lbl { background:linear-gradient(135deg,#2dd4bf,#0d9488); color:#042f2e; }
+    .student-bar { display:inline-flex; gap:6px; align-items:center; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.16); border-radius:999px; padding:4px 10px; }
+    .student-bar input { background:transparent; border:none; color:#fff; outline:none; font-size:0.84rem; font-weight:700; }
+    .wrap { max-width:980px; margin:18px auto; padding:0 16px; }
+    .panel { display:none; background:var(--card); border:1px solid rgba(255,255,255,0.14); border-radius:18px; padding:20px 22px; box-shadow:0 18px 50px rgba(0,0,0,0.6); }
+    .panel.active { display:block; }
+    .btn { display:inline-flex; align-items:center; gap:5px; padding:8px 14px; border-radius:9px; border:none; font-size:0.84rem; font-weight:700; cursor:pointer; font-family:inherit; }
+    .btn.primary { background:linear-gradient(135deg,#38bdf8,#2563eb); color:#fff; }
+    .btn.green { background:linear-gradient(135deg,#22c55e,#16a34a); color:#052e16; }
+    .btn.pink { background:linear-gradient(135deg,#f472b6,#ec4899); color:#2b0518; }
+    .btn.teal { background:linear-gradient(135deg,#2dd4bf,#0d9488); color:#042f2e; }
+    .btn.outline { background:rgba(255,255,255,0.08); color:#f8fafc; border:1px solid rgba(255,255,255,0.18); }
+    .btn-row { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; justify-content:center; }
+    .grid-5 { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin:14px 0; }
+    .grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:12px 0; }
+    .grid-4 { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:12px 0; }
+    .grid-2 { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin:12px 0; }
+    .trial-box { background:rgba(255,255,255,0.04); border:1px solid rgba(74,222,128,0.35); border-radius:12px; padding:10px; text-align:center; }
+    .trial-box input { width:100%; background:#0b1120; border:1px solid rgba(255,255,255,0.22); border-radius:8px; color:#fff; font-size:1.1rem; font-weight:800; text-align:center; padding:6px; margin-top:6px; }
+    .kpi { background:rgba(15,23,42,0.85); border:1px solid rgba(255,255,255,0.12); border-radius:12px; padding:10px; text-align:center; }
+    .kpi .k-v { font-size:1.35rem; font-weight:800; margin-top:3px; color:var(--blue); }
+    .slots-wrap { display:flex; flex-wrap:wrap; align-items:center; gap:6px; background:rgba(10,15,28,0.75); border:1px dashed rgba(244,114,182,0.45); border-radius:12px; padding:12px; margin:10px 0; min-height:78px; }
+    .slot { flex:1 1 115px; min-height:62px; background:rgba(255,255,255,0.04); border:1.5px dashed rgba(148,163,184,0.4); border-radius:10px; padding:6px; text-align:center; cursor:pointer; }
+    .slot.filled { border-style:solid; border-color:var(--pink); background:rgba(236,72,153,0.15); }
+    .slot.ok { border-color:var(--green)!important; background:rgba(34,197,94,0.2)!important; }
+    .slot.err { border-color:var(--red)!important; background:rgba(239,68,68,0.22)!important; }
+    .bank { display:flex; flex-wrap:wrap; gap:8px; padding:10px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.1); border-radius:12px; margin:10px 0; }
+    .chip { background:#1e293b; border:1.5px solid rgba(56,189,248,0.5); color:#fff; border-radius:9px; padding:7px 12px; font-size:0.84rem; font-weight:700; cursor:pointer; }
+    .chip:hover { border-color:var(--amber); }
+    .feedback { padding:11px 14px; border-radius:11px; margin:10px 0; font-size:0.86rem; line-height:1.5; display:none; }
+    .feedback.show { display:block; }
+    .feedback.ok { background:rgba(34,197,94,0.16); border:1px solid var(--green); color:#dcfce7; }
+    .feedback.err { background:rgba(239,68,68,0.16); border:1px solid var(--red); color:#fee2e2; }
+    .lbl-card { background:rgba(15,23,42,0.85); border:1px solid rgba(45,212,191,0.3); border-radius:14px; padding:12px; }
+    .lbl-slot { background:rgba(15,23,42,0.92); border:1.8px dashed rgba(45,212,191,0.6); border-radius:10px; padding:8px 10px; margin-bottom:8px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .lbl-slot.sel { border-style:solid; border-color:var(--amber); box-shadow:0 0 10px rgba(250,204,21,0.4); }
+    .lbl-slot.filled { border-style:solid; border-color:var(--teal); background:rgba(13,148,136,0.22); }
+    .lbl-slot.ok { border-color:var(--green)!important; background:rgba(34,197,94,0.22)!important; }
+    .lbl-slot.err { border-color:var(--red)!important; background:rgba(239,68,68,0.24)!important; }
+    .modal-bg { position:fixed; inset:0; background:rgba(5,10,22,0.9); display:none; align-items:center; justify-content:center; z-index:70; padding:16px; }
+    .modal-bg.open { display:flex; }
+    .dash { background:#0f172a; border:1px solid rgba(56,189,248,0.45); border-radius:18px; width:min(98vw,1080px); max-height:92vh; overflow-y:auto; padding:18px 20px; }
+    table { width:100%; border-collapse:collapse; font-size:0.8rem; margin-top:10px; }
+    th, td { padding:7px; text-align:center; border-bottom:1px solid rgba(255,255,255,0.08); white-space:nowrap; }
+    th { background:rgba(30,41,59,0.9); color:#7dd3fc; }
+    @media (max-width:760px) { .grid-5,.grid-4,.grid-2 { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div><h1 id="labTitle"></h1><p id="labSub"></p></div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn primary" id="openDashBtn" type="button">📊 全班統計與錯題人數看板</button>
+    </div>
+  </header>
+
+  <div class="bar">
+    <div class="mode-switch">
+      <button class="mode-btn act-exp" data-mode="exp">📏 實驗五次登錄</button>
+      <button class="mode-btn" data-mode="order">🧠 科學路徑排序遊戲</button>
+      <button class="mode-btn" data-mode="label">🩻 8 格圖解填圖測驗</button>
+    </div>
+    <div class="student-bar">
+      <span>👤</span>
+      <input id="seatInput" style="width:66px;" placeholder="座號" maxlength="10" />
+      <input id="nameInput" style="width:108px;" placeholder="請輸入姓名" maxlength="16" />
+    </div>
+  </div>
+
+  <div class="wrap">
+    <!-- MODE 1: 5-Trial Experiment Logger -->
+    <section class="panel active" id="panel-exp">
+      <h2 id="expTitle" style="color:var(--green);"></h2>
+      <p id="expDesc" style="font-size:0.86rem; color:var(--muted); margin-top:4px;"></p>
+      <div class="grid-5" id="expInputs"></div>
+      <div class="grid-4">
+        <div class="kpi"><div style="font-size:0.75rem;color:var(--muted);">五次平均</div><div class="k-v" id="expAvg" style="color:var(--green);">--</div></div>
+        <div class="kpi"><div style="font-size:0.75rem;color:var(--muted);">標準差 SD</div><div class="k-v" id="expSd">--</div></div>
+        <div class="kpi"><div style="font-size:0.75rem;color:var(--muted);">第 5 － 第 1 次</div><div class="k-v" id="expDiff">--</div></div>
+        <div class="kpi"><div style="font-size:0.75rem;color:var(--muted);">趨勢判讀</div><div class="k-v" id="expHint" style="font-size:0.86rem;color:var(--amber);">輸入 5 次計算</div></div>
+      </div>
+      <div class="feedback" id="expMsg"></div>
+      <div class="btn-row">
+        <button class="btn green" id="uploadExpBtn" type="button">☁️ 上傳五次數據至全班看板</button>
+        <button class="btn outline" id="fillSampleBtn" type="button">🧪 填入範例數值</button>
+        <button class="btn outline" id="clearExpBtn" type="button">🧹 清空</button>
+      </div>
+    </section>
+
+    <!-- MODE 2: 4-Stage Ordering Game -->
+    <section class="panel" id="panel-order">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h2 style="color:var(--pink);">🧠 科學流程／路徑排序大挑戰（3 關）</h2>
+        <button class="btn outline" id="ordOpenDashBtn" type="button" style="border-color:var(--pink); color:#fbcfe8;">📊 查看全班正確率</button>
+      </div>
+      <div class="grid-3" id="ordTabs"></div>
+      <div style="background:rgba(15,23,42,0.85); border:1px solid rgba(244,114,182,0.3); border-radius:12px; padding:12px;">
+        <strong id="ordTitle" style="font-size:1rem; color:#fff;"></strong>
+        <p id="ordDesc" style="font-size:0.85rem; color:#cbd5e1; margin-top:4px;"></p>
+        <div id="ordTrap" style="font-size:0.78rem; color:var(--amber); margin-top:4px;"></div>
+      </div>
+      <div class="slots-wrap" id="ordSlots"></div>
+      <div class="bank" id="ordBank"></div>
+      <div class="feedback" id="ordFb"></div>
+      <div class="btn-row">
+        <button class="btn pink" id="ordCheckBtn" type="button">✅ 送出本關排序檢查</button>
+        <button class="btn outline" id="ordClearBtn" type="button">🧹 清空重排</button>
+        <button class="btn green" id="ordNextBtn" type="button" style="display:none;">➡️ 下一關</button>
+        <button class="btn primary" id="ordUploadBtn" type="button" style="display:none;">☁️ 送出 3 關成績至全班看板</button>
+      </div>
+    </section>
+
+    <!-- MODE 3: 8-Blank Labeling Quiz -->
+    <section class="panel" id="panel-label">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h2 id="lblMainTitle" style="color:var(--teal);"></h2>
+        <button class="btn outline" id="lblOpenDashBtn" type="button" style="border-color:var(--teal); color:#99f6e4;">🚨 查看各題錯題人數統計</button>
+      </div>
+            <div class="lbl-card" style="margin:12px 0; padding:12px; background:linear-gradient(135deg,#071e24,#1d1433); border:1px solid rgba(45,212,191,0.45);">
+        <div style="font-size:0.86rem; font-weight:800; color:#5eead4; margin-bottom:8px; text-align:center;">🍋 電離說電中性 × pH 十倍刻度與三大指示劑 × 酸鹼中和放熱與四大鹽 8 格對照圖</div>
+        <svg viewBox="0 0 900 320" style="width:100%; height:auto; max-height:320px; display:block; margin:0 auto;" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="900" height="320" rx="14" fill="#0a1622"/>
+          <rect x="18" y="16" width="424" height="288" rx="12" fill="#0e262e" stroke="#2dd4bf" stroke-width="2"/>
+          <text x="230" y="42" fill="#5eead4" font-size="14" font-weight="bold" text-anchor="middle">電解質、強酸強鹼與 pH 刻度（①～④）</text>
+          <rect x="34" y="56" width="392" height="52" rx="10" fill="#134e4a" stroke="#14b8a6" stroke-width="1.6"/>
+          <circle cx="58" cy="82" r="13" fill="#0d9488"/><text x="58" y="87" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">①</text>
+          <text x="80" y="78" fill="#ccfbf1" font-size="12.2" font-weight="bold">電解質(酸鹼鹽化合物) vs 非電解質(蔗糖・酒精)</text>
+          <text x="80" y="98" fill="#99f6e4" font-size="11">銅為元素非電解質！食鹽固態不導電，溶水才解離導電</text>
+
+          <rect x="34" y="116" width="392" height="52" rx="10" fill="#172554" stroke="#60a5fa" stroke-width="1.6"/>
+          <circle cx="58" cy="142" r="13" fill="#2563eb"/><text x="58" y="147" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">②</text>
+          <text x="80" y="138" fill="#fef08a" font-size="12.2" font-weight="bold">電中性：【總正電量 ＝ 總負電量】（非個數相等！）</text>
+          <text x="80" y="157" fill="#93c5fd" font-size="11">例：CaCl₂ → Ca²⁺ ＋ 2Cl⁻（個數 1:2，但 +2 與 2×(-1) 平衡）</text>
+
+          <rect x="34" y="176" width="392" height="54" rx="10" fill="#4c0519" stroke="#fb7185" stroke-width="1.6"/>
+          <circle cx="58" cy="203" r="13" fill="#e11d48"/><text x="58" y="208" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">③</text>
+          <text x="80" y="199" fill="#ffe4e6" font-size="12" font-weight="bold">濃硫酸(脫水・必【酸入水】)・硝酸(棕瓶)・NaOH(潮解)</text>
+          <text x="80" y="219" fill="#fda4af" font-size="11">濃硫酸使蔗糖碳化變黑；NaOH 易吸空氣水氣與 CO₂</text>
+
+          <rect x="34" y="238" width="392" height="56" rx="10" fill="#1e1b4b" stroke="#facc15" stroke-width="1.8"/>
+          <circle cx="58" cy="266" r="13" fill="#ca8a04"/><text x="58" y="271" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">④</text>
+          <text x="80" y="261" fill="#fef08a" font-size="12.2" font-weight="bold">pH＜7 酸・＝7 中・＞7 鹼｜每差 1 差【10 倍】[H⁺]！</text>
+          <text x="80" y="282" fill="#c7d2fe" font-size="11">★ 酸液再怎麼加水稀釋，pH 只逼近 7（絕不會變鹼性！）</text>
+
+          <rect x="456" y="16" width="426" height="288" rx="12" fill="#18132e" stroke="#c084fc" stroke-width="2"/>
+          <text x="669" y="42" fill="#e9d5ff" font-size="14" font-weight="bold" text-anchor="middle">三大指示劑・中和放熱與四大常見鹽類（⑤～⑧）</text>
+          <rect x="472" y="56" width="394" height="54" rx="10" fill="#2e1065" stroke="#a855f7" stroke-width="1.6"/>
+          <circle cx="496" cy="83" r="13" fill="#7c3aed"/><text x="496" y="88" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">⑤</text>
+          <text x="518" y="79" fill="#f3e8ff" font-size="12.2" font-weight="bold">石蕊(酸紅鹼藍)・酚酞(酸無鹼紅)・廣用(紅橙黃綠藍靛紫)</text>
+          <text x="518" y="99" fill="#d8b4fe" font-size="11">任何水溶液皆同時含 H⁺ 與 OH⁻，比誰濃度較高！</text>
+
+          <rect x="472" y="118" width="394" height="54" rx="10" fill="#431407" stroke="#fb923c" stroke-width="1.8"/>
+          <circle cx="496" cy="145" r="13" fill="#ea580c"/><text x="496" y="150" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">⑥</text>
+          <text x="518" y="141" fill="#fef08a" font-size="12.5" font-weight="bold">酸鹼中和：H⁺ ＋ OH⁻ → H₂O（必為【放熱反應】！）</text>
+          <text x="518" y="161" fill="#fdba74" font-size="11">酸＋鹼→鹽＋水＋熱；滴定至當量點時溫度達最高峰！</text>
+
+          <rect x="472" y="180" width="394" height="52" rx="10" fill="#064e3b" stroke="#4ade80" stroke-width="1.6"/>
+          <circle cx="496" cy="206" r="13" fill="#16a34a"/><text x="496" y="211" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">⑦</text>
+          <text x="518" y="202" fill="#dcfce7" font-size="12" font-weight="bold">食鹽 NaCl・大理石 CaCO₃・小蘇打 NaHCO₃・蘇打 Na₂CO₃</text>
+          <text x="518" y="221" fill="#86efac" font-size="11">小蘇打受熱產 CO₂ ➔ 烘焙發粉、乾粉滅火器、制酸胃藥</text>
+
+          <rect x="472" y="240" width="394" height="54" rx="10" fill="#0f2942" stroke="#38bdf8" stroke-width="1.6"/>
+          <circle cx="496" cy="267" r="13" fill="#0284c7"/><text x="496" y="272" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">⑧</text>
+          <text x="518" y="263" fill="#e0f2fe" font-size="12.2" font-weight="bold">生活應用：胃藥(弱鹼中和)・草木灰/熟石灰改良酸土</text>
+          <text x="518" y="283" fill="#93c5fd" font-size="11">酸雨定義 pH＜5.0（正常雨水溶 CO₂ 約 pH 5.6）</text>
+        </svg>
+      </div>
+      <div class="grid-2">
+        <div class="lbl-card">
+          <strong id="lblLeftTitle" style="color:#99f6e4; display:block; margin-bottom:10px;"></strong>
+          <div id="lblLeftSlots"></div>
+        </div>
+        <div class="lbl-card">
+          <strong id="lblRightTitle" style="color:#7dd3fc; display:block; margin-bottom:10px;"></strong>
+          <div id="lblRightSlots"></div>
+        </div>
+      </div>
+      <div style="font-size:0.8rem; color:#fde047; margin-top:6px;">🏷️ 名詞牌庫（點選標籤即可依序填入選中空格；點已填空格可收回）：</div>
+      <div class="bank" id="lblBank"></div>
+      <div class="feedback" id="lblFb"></div>
+      <div class="btn-row">
+        <button class="btn teal" id="lblCheckBtn" type="button">✅ 送出 8 格填圖批改</button>
+        <button class="btn primary" id="lblUploadBtn" type="button" style="display:none;">☁️ 送出至全班錯題人數統計</button>
+        <button class="btn outline" id="lblClearBtn" type="button">🧹 清空重填</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Unified Class Dashboard Modal -->
+  <div class="modal-bg" id="dashModal">
+    <div class="dash">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+        <h2 style="font-size:1.15rem;">📊 全班即時統計看板（實驗趨勢 × 路徑正確率 × 填圖錯題人數）</h2>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn outline" id="dashRefreshBtn" type="button">⟳ 同步雲端</button>
+          <button class="btn outline" id="dashDemoBtn" type="button">🧪 預覽 20 人示範數據</button>
+          <button class="btn outline" id="dashCsvBtn" type="button">📥 匯出錯題 CSV</button>
+          <button class="btn outline" id="closeDashBtn" type="button" style="border-color:var(--red); color:#ff7b93;">✕ 關閉</button>
+        </div>
+      </div>
+      <div class="btn-row" style="justify-content:flex-start; margin-bottom:12px;" id="dashTabs">
+        <button class="btn primary" data-dt="label" type="button">🩻 填圖各題錯題人數</button>
+        <button class="btn outline" data-dt="order" type="button">🧠 排序測驗正確率</button>
+        <button class="btn outline" data-dt="exp" type="button">📏 實驗五次趨勢</button>
+      </div>
+      <div id="dashContent"></div>
+    </div>
+  </div>
+
+  <script>
+    const UNIT_CONFIG = {"unit_id": "phy8b-ch3-acid-base", "grade": "國中自然科學第四冊（八下理化・翰林版）", "chapter": "翰林八下第 3 章 電解質與酸鹼鹽｜電離說・pH 值・酸鹼中和與鹽類", "title": "電解質、酸鹼鹽與 pH 值中和滴定", "subtitle": "科技輔助自主學習四學模式公開授課完整套件", "comic_theme": "離子電廠特務：電離說、pH 刻度與酸鹼中和放熱大作戰", "teacher_placeholder": "____________", "class_placeholder": "八年 ____ 班", "online_urls": {"portal": "https://otterlin.github.io/phychem-srl-hub/acid-base-lesson-hub/", "lab": "https://otterlin.github.io/phychem-srl-hub/acid-base-lab/"}, "learning_objectives": ["能說明阿瑞尼斯【電離說】：凡溶於水可解離出自由移動正、負離子而導電的【化合物】稱為【電解質】（酸、鹼、鹽）；金屬銅為元素非電解質、蔗糖與酒精溶水不解離為【非電解質】；水溶液必呈【電中性（正電荷總量＝負電荷總量，非正負離子個數相等！）】。", "能比較常見酸（H₂SO₄ 脫水性與稀釋必「酸入水」、HCl 強酸揮發白霧、HNO₃ 照光變黃存棕色瓶、CH₃COOH 弱酸）與鹼（NaOH 潮解吸收水與 CO₂、NH₃ 氨水弱鹼、Ca(OH)₂ 石灰水），並熟記【pH 值】（25°C pH＜7 酸、＝7 中、＞7 鹼；每差 1 單位 [H⁺] 相差 10 倍！）與三大指示劑變色。", "能寫出【酸鹼中和】離子反應式【H⁺ ＋ OH⁻ → H₂O（必為放熱反應！）】，判讀滴定溫度曲線與 pH 曲線，並區辨常見鹽類（食鹽 NaCl、大理石/貝殼 CaCO₃、小蘇打 NaHCO₃、蘇打/洗滌鹼 Na₂CO₃）。"], "misconceptions": [{"myth": "氯化鈣（CaCl₂）溶於水保持電中性，所以水溶液中「Ca²⁺ 離子個數」和「Cl⁻ 離子個數」一定 1：1 相等？", "truth": "會考年年殺翻一大片！電中性是指【正電荷總量 ＝ 負電荷總量】，而非個數相等！1 個 Ca²⁺ 帶 +2 電，需要【2 個 Cl⁻】才能平衡，故個數比 Ca²⁺：Cl⁻ ＝ 1：2！"}, {"myth": "純食鹽固體（NaCl）不能導電，銅線很會導電，所以銅是電解質、食鹽是非電解質？", "truth": "雙重陷阱！①銅是【元素】（靠自由電子導電），電解質必須是「化合物」；②食鹽是標準電解質，固態時離子被鎖死不能移動，溶於水（或熔融）解離出自由移動的 Na⁺ 與 Cl⁻ 立刻強導電！"}, {"myth": "把 pH＝2 的強酸加水稀釋 100 萬倍，最後它的 pH 值會跨過 7 變成鹼性（pH＝8）？", "truth": "經典陷阱！酸液無論怎麼加水稀釋，永遠只會【無限趨近於中性 pH＝7】，絕對不可能稀釋到變成鹼性（＞7）！"}], "four_learning_flow": [{"phase": "學生自學", "minutes": 5, "color": "#0284C7", "title": "電廠定標・誰能點亮燈泡與指示劑變色", "student_action": "閱讀《離子電廠特務》彩漫，預測「食鹽水、糖水、酒精、銅棒、醋」誰屬電解質，並背誦石蕊／酚酞／酚紅三大指示劑變色口訣。", "teacher_action": "現場示範「食鹽固體燈泡不亮 → 加純水攪拌後燈泡爆亮！」對比「糖水始終不亮」，直觀切入電離說！"}, {"phase": "組內共學", "minutes": 18, "color": "#16A34A", "title": "酸鹼中和滴定五階段溫度變化實測（先升至當量點最高再降）", "student_action": "將 1M NaOH 溶液分次滴入 20 mL 1M HCl 中（加入 0、10、20、30、40 mL），記錄燒杯溶液溫度（24.0 → 27.6 → 31.2 → 29.4 → 27.8°C），登錄互動實驗室驗證酸鹼中和必為【放熱反應】且恰好完全中和（20 mL）時溫度達最高峰！", "teacher_action": "巡視引導學生解釋為何過量滴入室溫 NaOH（30→40 mL）後不再中和放熱、反而因混合降溫！"}, {"phase": "組間互學", "minutes": 12, "color": "#7C3AED", "title": "3 關酸鹼中和排序 × 8 格電解質與鹽類填圖", "student_action": "挑戰 3 關「濃硫酸稀釋安全守則／酸鹼中和滴定至中性結晶／胃酸過多吃胃藥(碳酸氫鈉)」排序與「8 格電解質與酸鹼鹽填圖測驗」，依錯題人數跨組互教。", "teacher_action": "投影全班「各題錯題人數」看板，重點突破「電中性＝電量相等非個數相等」、「pH 每差 1 差 10 倍」、「小蘇打 vs 蘇打」。"}, {"phase": "教師導學", "minutes": 10, "color": "#D97706", "title": "高錯題收斂・小蘇打滅火烘焙 vs. 農田撒草木灰中和酸土", "student_action": "比較小蘇打（NaHCO₃，烘焙膨鬆劑／乾粉滅火器／制酸胃藥）與碳酸鈉（Na₂CO₃，蘇打洗滌鹼）性質，完成自評。", "teacher_action": "針對紅字高錯題收斂講解，連結天然紫甘藍汁酸鹼變色與環境酸雨（pH＜5.0）防治素養！"}], "observation_dimensions": [{"title": "維度一：自主定標自學", "desc": "學生能以「化合物＋溶水可解離導電」判別電解質，破除銅是電解質與糖水導電之迷思。"}, {"title": "維度二：中和滴定溫度共學", "desc": "小組完成 5 組滴定溫度實測上傳，能由峰頂（20mL, 31.2°C）判讀酸鹼中和放熱與當量點。"}, {"title": "維度三：排序與 8 格填圖互學", "desc": "能透過 3 關排序與 8 格填圖看板，熟練濃硫酸稀釋酸入水、pH 倍數換算與三大指示劑變色。"}, {"title": "維度四：日常酸鹼鹽素養遷移", "desc": "能正確區分小蘇打（NaHCO₃）、蘇打（Na₂CO₃）與碳酸鈣（CaCO₃）之生活應用與中和原理。"}], "discussion_prompts": ["學生在判別「CaCl₂ 水溶液電中性（離子數 1:2 但總電量相等）」時，透過圖示正負電符號是否能瞬間理解？", "透過「8 格填圖錯題看板」，學生對「酚酞（酸無色、鹼紅色）」、「廣用試紙（紅橙黃綠藍靛紫）」的記憶正確率如何？", "滴定溫度曲線在超過當量點後反而下降，這項實測現象如何幫助學生更深刻理解限量試劑與放熱總量？", "面對「pH＝3 與 pH＝5 的兩杯酸液，[H⁺] 相差幾倍（100 倍！）」的對數倍數題，哪種口訣最能防錯？"], "experiment": {"name": "酸鹼中和滴定五組 NaOH 加入體積（0→40mL）溶液溫度實測（°C）", "unit_label": "°C", "instruction": "於 20 mL 1M 鹽酸（初溫 24.0°C）中分次加入 0、10、20、30、40 mL 同濃度 1M 氫氧化鈉，記錄溶液最高溫度（24.0 → 27.6 → 31.2 → 29.4 → 27.8 °C），上傳看板驗證酸鹼中和必【放熱】且 20 mL 恰好完全中和達溫度巔峰！", "sample_values": [24.0, 27.6, 31.2, 29.4, 27.8], "trend_hint": "0→20 mL 持續中和放熱升至 31.2°C 巔峰；20 mL 後 H⁺ 耗盡不再放熱，續加室溫鹼液反而降溫！"}, "ordering_stages": [{"id": "Q1", "shortName": "Q1 稀釋濃硫酸安全", "title": "關卡 1 / 3｜⚠️ 實驗室最高警戒：如何安全稀釋「濃硫酸（H₂SO₄）」？（4 步）", "desc": "濃硫酸密度大於水且溶於水劇烈放熱，順序一錯就會沸騰噴濺毀容！排出絕對安全的 4 步 SOP！", "trapNote": "⚠️ 救命口訣：【酸入水（濃硫酸沿玻棒緩慢倒入大量冷水中）】！絕對禁止把水倒進濃硫酸！", "answer": ["prep_water", "pour_acid", "stir_cool", "dilute_ok"], "cards": [{"id": "prep_water", "label": "💧 大燒杯內先裝好足量【冷水】（水比熱大可吸收大量熱能）", "sub": "絕對不可先倒濃硫酸再加水！"}, {"id": "pour_acid", "label": "🧪 將【濃硫酸】沿著玻璃棒【極緩慢】倒入水中（酸入水！）", "sub": "濃硫酸密度大(1.84)沉入水底，熱量散於整杯水中不飛濺"}, {"id": "stir_cool", "label": "🔄 邊倒邊以玻璃棒輕輕攪拌，將劇烈放出的溶解熱均勻散開", "sub": "摸燒杯外壁會明顯感覺發燙（放熱反應）"}, {"id": "dilute_ok", "label": "✅ 待冷卻至室溫後即完成安全稀硫酸配製（稀釋後 pH 上升逼近 7）", "sub": "酸無論怎麼加水稀釋，pH 永遠＜7 不會變鹼性！"}], "explain": "先備大量冷水 → 濃硫酸沿玻棒緩緩入水（酸入水）→ 持續攪拌散熱 → 完成安全稀釋！"}, {"id": "Q2", "shortName": "Q2 酸鹼中和滴定", "title": "關卡 2 / 3｜💧 酸鹼中和滴定實戰：用 NaOH 滴定加了酚酞的 HCl 至變色結晶（4 步）", "desc": "在裝有稀鹽酸（HCl）與幾滴酚酞指示劑的錐形瓶中，逐滴滴入氫氧化鈉（NaOH），觀察 4 步精彩變化！", "trapNote": "💡 必考本質：H⁺ ＋ OH⁻ → H₂O（必放熱！），而 Na⁺ 與 Cl⁻ 並未參與結合，蒸乾水分後析出食鹽（NaCl）結晶！", "answer": ["hcl_clear", "drop_naoh", "pink_warm", "evap_salt"], "cards": [{"id": "hcl_clear", "label": "🔍 錐形瓶內 HCl 呈酸性（pH＜7），加入【酚酞指示劑呈無色】", "sub": "瓶中充滿自由移動的 H⁺ 與 Cl⁻ 離子"}, {"id": "drop_naoh", "label": "💧 滴定管逐滴滴入 NaOH，H⁺ 與 OH⁻ 結合生成水（【放熱】升溫！）", "sub": "溶液 pH 值逐漸由小往上升高"}, {"id": "pink_warm", "label": "🌸 滴入恰好達當量點（微鹼瞬間），整瓶溶液轉為【淡粉紅色】停止滴定！", "sub": "此時瓶壁溫熱，證實酸鹼中和為放熱反應"}, {"id": "evap_salt", "label": "🧂 取中和液加熱蒸乾水分，留下白色固體結晶【氯化鈉（食鹽 NaCl）】！", "sub": "通式：酸 ＋ 鹼 → 鹽 ＋ 水 ＋ 熱量"}], "explain": "酸性酚酞無色 → 滴 NaOH 中和放熱 pH 升 → 達終點變淡粉紅 → 蒸乾析出食鹽結晶！"}, {"id": "Q3", "shortName": "Q3 pH 酸鹼值排列", "title": "關卡 3 / 3｜🌈 25°C 常見生活溶液 pH 值光譜：由「最強酸 → 最強鹼」排列（5 步）", "desc": "從胃液強酸到通樂強鹼，請依 25°C 水溶液【pH 值由最小（最酸）→ 最大（最鹼）】排出 5 種常見液體！", "trapNote": "⚠️ 必考倍數：pH 每相差 1，氫離子濃度 [H⁺] 相差【10 倍】；pH＝2 比 pH＝5 的 [H⁺] 濃了 1000 倍！", "answer": ["ph_stomach", "ph_vinegar", "ph_water", "ph_soda", "ph_naoh"], "cards": [{"id": "ph_stomach", "label": "🔴 胃液（含鹽酸 HCl）：pH ≈ 1～2（強酸，[H⁺] 最高！）", "sub": "石蕊試紙呈紅色、廣用試紙呈深紅色"}, {"id": "ph_vinegar", "label": "🟠 食醋／檸檬汁（含醋酸）：pH ≈ 3（弱酸，石蕊呈紅）", "sub": "比純水（pH 7）的 [H⁺] 濃了 10,000 倍！"}, {"id": "ph_water", "label": "🟢 純水／食鹽水（NaCl）：pH ＝ 7（中性，[H⁺]＝[OH⁻]）", "sub": "廣用試紙呈綠色、酚酞無色"}, {"id": "ph_soda", "label": "🔵 小蘇打水（NaHCO₃）／肥皂水：pH ≈ 8～9（弱鹼，石蕊變藍）", "sub": "觸摸具滑膩感，可中和蟻酸與胃酸"}, {"id": "ph_naoh", "label": "🟣 氫氧化鈉（NaOH，燒鹼）：pH ≈ 13～14（強鹼，[OH⁻] 最高！）", "sub": "酚酞呈深桃紅色，易潮解吸收空氣中水氣與 CO₂！"}], "explain": "pH 由小到大：胃液(1~2) → 食醋(3) → 純水(7) → 小蘇打水(8~9) → 氫氧化鈉(13~14)！"}], "labeling_quiz": {"title": "電離說電中性・強酸強鹼性質・pH 與指示劑・中和鹽類 8 格填圖測驗", "left_panel_title": "電解質、酸鹼特性與 pH（①～④）", "right_panel_title": "指示劑、酸鹼中和與鹽類（⑤～⑧）", "items": [{"id": "electrolyte", "num": "①", "label": "電解質（酸・鹼・鹽化合物）vs. 非電解質（蔗糖・酒精）", "hint": "銅為元素非電解質！食鹽固態不導電，溶水才解離導電"}, {"id": "elec_neut", "num": "②", "label": "電離說電中性：【總正電量 ＝ 總負電量】（非離子個數相等！）", "hint": "例：CaCl₂ → Ca²⁺ ＋ 2Cl⁻，離子個數比 1:2 但總電量相等"}, {"id": "strong_ab", "num": "③", "label": "濃硫酸(脫水・酸入水)・硝酸(存棕瓶)・NaOH(潮解吸CO₂)", "hint": "濃硫酸使蔗糖脫水變黑碳；稀釋務必「酸入水」防噴濺！"}, {"id": "ph_scale", "num": "④", "label": "pH＜7酸・＝7中・＞7鹼｜每差 1 單位 [H⁺] 差【10 倍】", "hint": "酸無論怎麼加水稀釋，pH 只會無限逼近 7（絕不變鹼！）"}, {"id": "indicators", "num": "⑤", "label": "指示劑：石蕊(酸紅鹼藍)・酚酞(酸無鹼紅)・廣用(紅橙黃綠藍靛紫)", "hint": "酸性時 [H⁺]＞[OH⁻]；鹼性時 [OH⁻]＞[H⁺]（水中兩者皆存在！）"}, {"id": "neutralize", "num": "⑥", "label": "酸鹼中和：H⁺ ＋ OH⁻ → H₂O（必為【放熱反應】！）", "hint": "通式「酸＋鹼→鹽＋水＋熱」，當量點處溶液溫度達最高峰"}, {"id": "salts_4", "num": "⑦", "label": "四大鹽：食鹽(NaCl)・大理石(CaCO₃)・小蘇打(NaHCO₃)・蘇打(Na₂CO₃)", "hint": "小蘇打受熱分解產 CO₂ ➔ 用於烘焙發粉、乾粉滅火器與胃藥！"}, {"id": "daily_ab", "num": "⑧", "label": "生活應用：胃藥(弱鹼中和胃酸)・草木灰/熟石灰(改良酸性土壤)", "hint": "酸雨定義為雨水 pH ＜ 5.0（因正常雨水溶 CO₂ 呈弱酸 pH≈5.6）"}]}, "slides": [{"title": "電解質、酸鹼鹽與 pH 值中和滴定", "subtitle": "翰林八下 Ch3｜科技輔助自主學習四學模式公開授課", "bullets": ["《離子電廠特務》：食鹽不導電為何加了水就爆亮？酸稀釋一萬倍會變鹼嗎？中和一定放熱嗎？", "自主學習四學：自學電廠定標 → 共學中和滴定溫度實測 → 互學 3 關排序與 8 格填圖 → 導學鹽類應用"], "callout": "🍋 掃描 QR Code 進入互動實驗室，一次攻克電離說與酸鹼中和！"}, {"title": "3-1 電解質與阿瑞尼斯電離說", "subtitle": "溶於水可解離出自由移動正負離子而導電的【化合物】", "bullets": ["【電解質】：酸、鹼、鹽三大類化合物（HCl、NaOH、NaCl、CH₃COOH）", "【非電解質】：溶水不解離（蔗糖 C₁₂H₂₂O₁₁、酒精 C₂H₅OH、純水幾乎不導電）", "⚠️ 【兩大必考陷阱】：①金屬銅是元素（靠電子導電），非電解質；②水溶液【電中性 ＝ 正負總電量相等】，非個數相等（CaCl₂ 中 Ca²⁺：Cl⁻ ＝ 1：2！）"], "callout": "⚡ 導電主力：金屬靠「自由電子」導電；電解質水溶液靠「正負離子」移動導電！"}, {"title": "3-2 常見酸與鹼的超級特色", "subtitle": "酸溶水多 H⁺（與活潑金屬產 H₂、與碳酸鹽產 CO₂）；鹼溶水多 OH⁻（滑膩感）", "bullets": ["【濃硫酸 H₂SO₄】：強脫水性（使蔗糖／紙張碳化變黑）、稀釋劇烈放熱必【酸入水】", "【鹽酸 HCl】：胃酸主成分，濃鹽酸具揮發性冒酸霧｜【硝酸 HNO₃】：見光易分解產紅棕 NO₂，必存棕色瓶", "【氫氧化鈉 NaOH（燒鹼）】：易【潮解】（吸空氣中水氣與 CO₂ 變質）｜【氨水 NH₃(aq)】：弱鹼具刺鼻味"], "callout": "🧪 必背反應：酸＋鎂/鋅 → 產生【氫氣 H₂】；酸＋大理石/貝殼(CaCO₃) → 產生【二氧化碳 CO₂】！"}, {"title": "3-3 酸鹼度指標 pH 值與三大指示劑", "subtitle": "25°C 時：pH＜7 酸、pH＝7 中、pH＞7 鹼", "bullets": ["【十倍對數鐵律】：pH 每差 1 單位，[H⁺] 相差 【10 倍】！pH＝2 比 pH＝4 濃 100 倍！", "【稀釋陷阱】：酸無論再怎麼加水稀釋，pH 永遠只會趨近 7，【絕不可能跨過 7 變鹼性】！", "【指示劑變色表】：石蕊（酸紅、鹼藍）｜酚酞（酸無、鹼紅）｜廣用試紙（酸紅橙黃 → 中綠 → 鹼藍靛紫）"], "callout": "🌈 記住：任何水溶液中都【同時存在 H⁺ 與 OH⁻】，酸性只是 [H⁺] ＞ [OH⁻]！"}, {"title": "3-4 酸鹼中和反應與四大常見鹽類", "subtitle": "本質：H⁺ ＋ OH⁻ → H₂O（必為【放熱反應】！）", "bullets": ["【溫度與 pH 曲線】：滴定達當量點（完全中和）時溫度最高、pH 劇烈跳躍", "【四大必考鹽類】：①食鹽 NaCl（中性）；②大理石/貝殼 CaCO₃（不溶水、遇酸產 CO₂）；③小蘇打 NaHCO₃（弱鹼、受熱產 CO₂ ➔ 烘焙/乾粉滅火/胃藥）；④蘇打 Na₂CO₃（洗滌鹼、去油汙）"], "callout": "🏥 生活實例：胃酸過多吃含弱鹼（小蘇打/氫氧化鎂）胃藥；農民撒熟石灰或草木灰改良酸性農田！"}, {"title": "組內共學與組間互學：滴定實測 × 3 關排序 × 8 格填圖", "subtitle": "實測中和放熱峰頂，跨組秒殺電離與指示劑迷思", "bullets": ["登錄 0→40mL 滴定溶液溫度（24.0→31.2→27.8°C）上傳看板定位當量點", "挑戰 3 關排序（稀釋濃硫酸／中和滴定結晶／pH 光譜）與 8 格填圖錯題統計", "課末完成十分鐘線上掃碼測驗，立即獲得個人診斷報告！"], "callout": "🏆 翰林八下 Ch3 電解質與酸鹼鹽全章四節一次通關！"}]};
+    const STORAGE_API = 'srl_gas_api_url_' + (UNIT_CONFIG.unit_id || 'default');
+    const LKEY_EXP = 'srl_loc_exp_' + (UNIT_CONFIG.unit_id || 'default');
+    const LKEY_ORD = 'srl_loc_ord_' + (UNIT_CONFIG.unit_id || 'default');
+    const LKEY_LBL = 'srl_loc_lbl_' + (UNIT_CONFIG.unit_id || 'default');
+
+    let gasApiUrl = '';
+    let cloudData = { experiment:{records:[]}, pathway:{records:[]}, labeling:{records:[]} };
+    let dashTab = 'label';
+
+    const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    const shuffle = a => { const x = a.slice(); for (let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]];} return x; };
+    const getLoc = k => { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch(_) { return []; } };
+    const saveLoc = (k, rec) => { const l = getLoc(k); l.unshift(rec); localStorage.setItem(k, JSON.stringify(l.slice(0, 100))); };
+
+    // Init Header & Mode Switch
+    document.getElementById('labTitle').textContent = `⚡ ${UNIT_CONFIG.title}｜互動實驗室`;
+    document.getElementById('labSub').textContent = `${UNIT_CONFIG.grade} • ${UNIT_CONFIG.chapter}`;
+    function setMode(m) {
+      document.querySelectorAll('.mode-btn').forEach(b => {
+        b.className = 'mode-btn' + (b.dataset.mode === m ? (m==='exp'?' act-exp':(m==='order'?' act-ord':' act-lbl')) : '');
+      });
+      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === `panel-${m}`));
+    }
+    document.querySelectorAll('.mode-btn').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+
+    // --- MODE 1: Experiment ---
+    const expCfg = UNIT_CONFIG.experiment || { name:'實驗登錄', unit_label:'', instruction:'', sample_values:[10,9,8,7,6], trend_hint:'' };
+    document.getElementById('expTitle').textContent = `📏 ${expCfg.name}`;
+    document.getElementById('expDesc').textContent = expCfg.instruction;
+    document.getElementById('expInputs').innerHTML = [0,1,2,3,4].map(i => `<div class="trial-box"><label style="font-size:0.8rem;color:#bbf7d0;">第 ${i+1} 次 (${esc(expCfg.unit_label)})</label><input type="number" step="any" id="ev-${i}" placeholder="數值" /></div>`).join('');
+    const evInputs = [0,1,2,3,4].map(i => document.getElementById(`ev-${i}`));
+    function recalcExp() {
+      const vs = evInputs.map(el => parseFloat(el.value));
+      if (vs.every(v => !isNaN(v))) {
+        const avg = vs.reduce((a,b)=>a+b,0)/5;
+        const sd = Math.sqrt(vs.reduce((a,v)=>a+Math.pow(v-avg,2),0)/5);
+        const diff = vs[4] - vs[0];
+        document.getElementById('expAvg').textContent = `${avg.toFixed(1)} ${expCfg.unit_label}`;
+        document.getElementById('expSd').textContent = `±${sd.toFixed(1)}`;
+        document.getElementById('expDiff').textContent = `${diff>0?'+':''}${diff.toFixed(1)}`;
+        document.getElementById('expHint').textContent = expCfg.trend_hint || '已計算完成';
+      }
+    }
+    evInputs.forEach(el => el.addEventListener('input', recalcExp));
+    document.getElementById('fillSampleBtn').addEventListener('click', () => { (expCfg.sample_values||[240,225,212,200,190]).forEach((v,i)=>{ evInputs[i].value = v; }); recalcExp(); });
+    document.getElementById('clearExpBtn').addEventListener('click', () => { evInputs.forEach(e=>e.value=''); document.getElementById('expAvg').textContent='--'; });
+    document.getElementById('uploadExpBtn').addEventListener('click', async () => {
+      const name = document.getElementById('nameInput').value.trim(), seat = document.getElementById('seatInput').value.trim();
+      const times = evInputs.map(el => parseFloat(el.value));
+      const msg = document.getElementById('expMsg');
+      if (!name || times.some(isNaN)) { msg.className='feedback err show'; msg.textContent='⚠️ 請填妥姓名與全部 5 次數值！'; return; }
+      const avg = Number((times.reduce((a,b)=>a+b,0)/5).toFixed(1)), diff51 = Number((times[4]-times[0]).toFixed(1));
+      const rec = { seat, name, modeLabel: expCfg.name, times, avg, diff51 };
+      saveLoc(LKEY_EXP, rec);
+      if (gasApiUrl) {
+        try { await fetch(gasApiUrl, { method:'POST', redirect:'follow', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ ...rec, mode:'experiment' }) }); } catch(_) {}
+      }
+      msg.className='feedback ok show'; msg.textContent=`✅ ${name} 的五次實驗數據（平均 ${avg} ${expCfg.unit_label}）已送出！`;
+    });
+
+    // --- MODE 2: Ordering Game (4 Stages) ---
+    const STAGES = UNIT_CONFIG.ordering_stages || [];
+    let ordIdx = 0, ordBanks = STAGES.map(s => shuffle(s.cards)), ordPlaced = STAGES.map(s => new Array(s.answer.length).fill(null));
+    let ordChecked = STAGES.map(() => false), ordFirst = STAGES.map(() => null), ordStart = Date.now();
+    function renderOrder() {
+      const st = STAGES[ordIdx]; if (!st) return;
+      const cmap = Object.fromEntries(st.cards.map(c => [c.id, c]));
+      document.getElementById('ordTabs').innerHTML = STAGES.map((s,i) => {
+        const icon = ordFirst[i]===true?'✅':(ordFirst[i]===false?'❌':(i===ordIdx?'🔵':'⚪'));
+        return `<button class="btn ${i===ordIdx?'pink':'outline'}" data-os="${i}" type="button" style="justify-content:space-between;"><span>${esc(s.shortName)}</span><span>${icon}</span></button>`;
+      }).join('');
+      document.querySelectorAll('[data-os]').forEach(b => b.addEventListener('click', () => { ordIdx = Number(b.dataset.os); renderOrder(); }));
+      document.getElementById('ordTitle').textContent = st.title;
+      document.getElementById('ordDesc').textContent = st.desc;
+      document.getElementById('ordTrap').textContent = st.trapNote || '';
+      const pl = ordPlaced[ordIdx], chk = ordChecked[ordIdx];
+      document.getElementById('ordSlots').innerHTML = pl.map((cid, i) => {
+        const c = cid ? cmap[cid] : null;
+        const cls = 'slot' + (c?' filled':'') + (chk?(cid===st.answer[i]?' ok':' err'):'');
+        return `${i>0?'<span style="color:var(--pink);font-weight:900;">➔</span>':''}<div class="${cls}" data-rm="${i}"><div style="font-size:0.7rem;color:var(--muted);">步驟 ${i+1}</div><div style="font-weight:800;font-size:0.84rem;">${c?esc(c.label):'點下方卡片'}</div></div>`;
+      }).join('');
+      document.querySelectorAll('[data-rm]').forEach(el => el.addEventListener('click', () => { pl[Number(el.dataset.rm)] = null; ordChecked[ordIdx] = false; renderOrder(); }));
+      const used = new Set(pl.filter(Boolean));
+      document.getElementById('ordBank').innerHTML = ordBanks[ordIdx].filter(c => !used.has(c.id)).map(c =>
+        `<button class="chip" data-add="${c.id}" type="button">${esc(c.label)}<div style="font-size:0.7rem;color:var(--muted);">${esc(c.sub||'')}</div></button>`
+      ).join('') || '<span style="color:var(--muted);font-size:0.82rem;">卡片已全部填入空格！</span>';
+      document.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', () => {
+        const ei = pl.indexOf(null); if (ei >= 0) { pl[ei] = b.dataset.add; ordChecked[ordIdx] = false; renderOrder(); }
+      }));
+      const fb = document.getElementById('ordFb');
+      if (chk) {
+        const ok = pl.every((id, i) => id === st.answer[i]);
+        fb.className = 'feedback show ' + (ok ? 'ok' : 'err');
+        fb.innerHTML = (ok ? '<strong>🎉 本關排序完全正確！</strong> ' : '<strong>❌ 部分順序有誤！</strong> ') + `<br/>💡 解析：${esc(st.explain)}`;
+      } else fb.className = 'feedback';
+      document.getElementById('ordNextBtn').style.display = (chk && ordIdx < STAGES.length - 1) ? 'inline-flex' : 'none';
+      document.getElementById('ordUploadBtn').style.display = ordFirst.every(v => v !== null) ? 'inline-flex' : 'none';
+    }
+    document.getElementById('ordCheckBtn').addEventListener('click', () => {
+      const st = STAGES[ordIdx], pl = ordPlaced[ordIdx];
+      if (pl.some(v => v === null)) { const fb=document.getElementById('ordFb'); fb.className='feedback show err'; fb.textContent='⚠️ 請將全部空格排滿再送出檢查！'; return; }
+      const ok = pl.every((id, i) => id === st.answer[i]);
+      ordChecked[ordIdx] = true;
+      if (ordFirst[ordIdx] === null) ordFirst[ordIdx] = ok;
+      renderOrder();
+    });
+    document.getElementById('ordClearBtn').addEventListener('click', () => { ordPlaced[ordIdx] = new Array(STAGES[ordIdx].answer.length).fill(null); ordChecked[ordIdx] = false; renderOrder(); });
+    document.getElementById('ordNextBtn').addEventListener('click', () => { if (ordIdx < STAGES.length - 1) { ordIdx++; renderOrder(); } });
+    document.getElementById('ordUploadBtn').addEventListener('click', async () => {
+      const name = document.getElementById('nameInput').value.trim(), seat = document.getElementById('seatInput').value.trim();
+      const fb = document.getElementById('ordFb');
+      if (!name) { fb.className='feedback show err'; fb.textContent='⚠️ 請先於上方輸入姓名！'; return; }
+      const results = ordFirst.map(Boolean), cc = results.filter(Boolean).length, acc = Math.round((cc / STAGES.length) * 100);
+      const mis = STAGES.filter((_,i)=>!results[i]).map(s=>s.shortName).join('、') || '✨ 全對';
+      const rec = { seat, name, results, correctCount: cc, accuracy: acc, durationSec: Math.floor((Date.now()-ordStart)/1000), misconception: mis };
+      saveLoc(LKEY_ORD, rec);
+      if (gasApiUrl) { try { await fetch(gasApiUrl, { method:'POST', redirect:'follow', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ type:'pathway', ...rec }) }); } catch(_) {} }
+      fb.className='feedback show ok'; fb.textContent=`🎉 ${name} 的排序測驗（${cc}/${STAGES.length} 題正確，${acc}%）已送出至全班看板！`;
+    });
+
+    // --- MODE 3: 8-Blank Labeling Quiz (With Wrong-Count Analytics) ---
+    const LCFG = UNIT_CONFIG.labeling_quiz || { title:'8 格填圖測驗', items:[] };
+    const LITEMS = LCFG.items || [];
+    const LMAP = Object.fromEntries(LITEMS.map(it => [it.id, it]));
+    let lblBank = shuffle(LITEMS), lblPlaced = new Array(LITEMS.length).fill(null), lblSel = 0, lblChecked = false, lblFirst = null, lblStart = Date.now();
+    document.getElementById('lblMainTitle').textContent = `🩻 ${LCFG.title}`;
+    document.getElementById('lblLeftTitle').textContent = LCFG.left_panel_title || '區塊一（①～③ ＋ ⑦）';
+    document.getElementById('lblRightTitle').textContent = LCFG.right_panel_title || '區塊二（④～⑥ ＋ ⑧）';
+
+    function renderLabelQuiz() {
+      const makeSlotHtml = idx => {
+        const it = LITEMS[idx]; if (!it) return '';
+        const pid = lblPlaced[idx], pObj = pid ? LMAP[pid] : null;
+        const ok = lblChecked && pid === it.id, err = lblChecked && pid !== it.id;
+        const cls = 'lbl-slot' + (pObj?' filled':'') + (idx===lblSel&&!lblChecked?' sel':'') + (ok?' ok':'') + (err?' err':'');
+        return `<div class="${cls}" data-ls="${idx}"><div><strong style="color:#5eead4;">${esc(it.num)}</strong> <span style="font-size:0.76rem;color:var(--muted);">(${esc(it.hint)})</span></div><div style="text-align:right;"><strong style="color:#fff;">${pObj?esc(pObj.label):'點擊填入'}</strong>${err?`<div style="font-size:0.7rem;color:#fde047;">正解：${esc(it.label)}</div>`:''}</div></div>`;
+      };
+      document.getElementById('lblLeftSlots').innerHTML = [0,1,2,6].map(makeSlotHtml).join('');
+      document.getElementById('lblRightSlots').innerHTML = [3,4,5,7].map(makeSlotHtml).join('');
+      document.querySelectorAll('[data-ls]').forEach(el => el.addEventListener('click', () => {
+        const i = Number(el.dataset.ls);
+        if (lblPlaced[i]) { lblPlaced[i] = null; lblSel = i; lblChecked = false; } else { lblSel = i; }
+        renderLabelQuiz();
+      }));
+      const used = new Set(lblPlaced.filter(Boolean));
+      document.getElementById('lblBank').innerHTML = lblBank.filter(it => !used.has(it.id)).map(it =>
+        `<button class="chip" data-lc="${it.id}" type="button">${esc(it.label)}</button>`
+      ).join('') || '<span style="color:var(--muted);font-size:0.82rem;">全部 8 張標籤已填入，請點「✅ 送出 8 格填圖批改」！</span>';
+      document.querySelectorAll('[data-lc]').forEach(b => b.addEventListener('click', () => {
+        const target = (lblSel >= 0 && !lblPlaced[lblSel]) ? lblSel : lblPlaced.indexOf(null);
+        if (target >= 0) { lblPlaced[target] = b.dataset.lc; lblChecked = false; const nx = lblPlaced.indexOf(null); lblSel = nx >= 0 ? nx : -1; renderLabelQuiz(); }
+      }));
+    }
+    document.getElementById('lblCheckBtn').addEventListener('click', () => {
+      const fb = document.getElementById('lblFb');
+      if (lblPlaced.some(v => v === null)) { fb.className='feedback show err'; fb.textContent='⚠️ 請將全部 8 格填完再批改！'; return; }
+      lblChecked = true;
+      const res = LITEMS.map((it, i) => lblPlaced[i] === it.id);
+      if (!lblFirst) lblFirst = res;
+      const cc = res.filter(Boolean).length, wc = res.length - cc;
+      const missed = LITEMS.filter((_,i)=>!res[i]).map(it=>it.short).join('、');
+      fb.className = 'feedback show ' + (wc === 0 ? 'ok' : 'err');
+      fb.innerHTML = wc === 0 ? '<strong>🎉 全部 8 格完全正確（100 分）！</strong> 請點擊送出匯入全班看板！' : `<strong>📋 批改完成：答對 ${cc}/8 格，錯 ${wc} 題（${esc(missed)}）</strong>，紅框處已顯示正確答案！`;
+      document.getElementById('lblUploadBtn').style.display = 'inline-flex';
+      renderLabelQuiz();
+    });
+    document.getElementById('lblClearBtn').addEventListener('click', () => { lblPlaced.fill(null); lblSel=0; lblChecked=false; lblFirst=null; document.getElementById('lblFb').className='feedback'; document.getElementById('lblUploadBtn').style.display='none'; renderLabelQuiz(); });
+    document.getElementById('lblUploadBtn').addEventListener('click', async () => {
+      const name = document.getElementById('nameInput').value.trim(), seat = document.getElementById('seatInput').value.trim();
+      const fb = document.getElementById('lblFb');
+      if (!name) { fb.className='feedback show err'; fb.textContent='⚠️ 請先於上方輸入姓名！'; return; }
+      const results = lblFirst.slice(0, 8), cc = results.filter(Boolean).length, wc = 8 - cc, score = Number(((cc/8)*100).toFixed(1));
+      const wrongSummary = wc ? '錯：' + LITEMS.filter((_,i)=>!results[i]).map(it=>it.short).join('、') : '✨ 8格全對';
+      const rec = { seat, name, results, correctCount: cc, wrongCount: wc, score, durationSec: Math.floor((Date.now()-lblStart)/1000), wrongSummary };
+      saveLoc(LKEY_LBL, rec);
+      if (gasApiUrl) { try { await fetch(gasApiUrl, { method:'POST', redirect:'follow', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ type:'labeling', ...rec }) }); } catch(_) {} }
+      fb.className='feedback show ok'; fb.textContent=`🎉 ${name} 的填圖成績（答對 ${cc}/8、錯 ${wc} 題）已計入全班錯題人數統計！`;
+    });
+
+    // --- Unified Class Dashboard Modal ---
+    async function syncCloud() {
+      if (!gasApiUrl) { renderDash(); return; }
+      try {
+        const sep = gasApiUrl.includes('?') ? '&' : '?';
+        const d = await (await fetch(`${gasApiUrl}${sep}type=admin_summary&_t=${Date.now()}`, { redirect:'follow' })).json();
+        if (d.ok) cloudData = d;
+      } catch(_) {}
+      renderDash();
+    }
+    const getList = (key, locKey) => (cloudData[key] && cloudData[key].records && cloudData[key].records.length) ? cloudData[key].records : getLoc(locKey);
+    function renderDash() {
+      document.querySelectorAll('#dashTabs button').forEach(b => b.className = 'btn ' + (b.dataset.dt===dashTab?'primary':'outline'));
+      const box = document.getElementById('dashContent');
+      if (dashTab === 'label') {
+        const list = getList('labeling', LKEY_LBL), n = list.length;
+        const wc = [0,0,0,0,0,0,0,0], wNames = [[],[],[],[],[],[],[],[]];
+        list.forEach(r => (r.results||[]).slice(0,8).forEach((ok,i)=>{ if(!ok){ wc[i]++; wNames[i].push(r.name); } }));
+        const ranked = LITEMS.map((it,i)=>({ it, w:wc[i], pct:n?Math.round((wc[i]/n)*100):0, names:wNames[i] })).sort((a,b)=>b.w-a.w);
+        box.innerHTML = `<div class="grid-4"><div class="kpi"><div>作答人數</div><div class="k-v" style="color:var(--teal);">${n} 人</div></div><div class="kpi"><div>平均得分</div><div class="k-v" style="color:var(--green);">${n?(list.reduce((a,r)=>a+Number(r.score||0),0)/n).toFixed(1):'--'} 分</div></div><div class="kpi"><div>🚨 錯題最多</div><div class="k-v" style="color:#ff7b93;font-size:1rem;">${ranked[0]&&ranked[0].w>0?`${ranked[0].it.short}(錯${ranked[0].w}人)`:'無錯題'}</div></div><div class="kpi"><div>8 格全對</div><div class="k-v">${list.filter(r=>r.wrongCount===0).length} 人</div></div></div>` +
+          `<div class="grid-2">${ranked.map(x=>`<div style="background:rgba(30,41,59,0.85);border-left:4px solid ${x.pct>=30?'#ff3b5c':(x.pct>=15?'#facc15':'#4ade80')};border-radius:9px;padding:8px 10px;font-size:0.82rem;"><div style="display:flex;justify-content:space-between;"><strong>${esc(x.it.short)}</strong><strong>錯 ${x.w} 人 (${x.pct}%)</strong></div><div style="font-size:0.74rem;color:var(--muted);margin-top:3px;">答錯名單：${x.names.length?esc(x.names.join('、')):'全員答對！'}</div></div>`).join('')}</div>` +
+          (n ? `<table><thead><tr><th>座號</th><th>姓名</th>${LITEMS.map(it=>`<th>${it.num}</th>`).join('')}<th>錯題數</th><th>得分</th></tr></thead><tbody>${list.map(r=>`<tr><td>${esc(r.seat)}</td><td>${esc(r.name)}</td>${(r.results||[]).slice(0,8).map(ok=>`<td>${ok?'✅':'❌'}</td>`).join('')}<td style="color:#ff7b93;font-weight:800;">錯${r.wrongCount}題</td><td>${r.score}</td></tr>`).join('')}</tbody></table>` : '');
+      } else if (dashTab === 'order') {
+        const list = getList('pathway', LKEY_ORD), n = list.length;
+        box.innerHTML = n ? `<table><thead><tr><th>座號</th><th>姓名</th>${STAGES.map(s=>`<th>${esc(s.shortName)}</th>`).join('')}<th>正確率</th><th>診斷</th></tr></thead><tbody>${list.map(r=>`<tr><td>${esc(r.seat)}</td><td>${esc(r.name)}</td>${(r.results||[]).map(ok=>`<td>${ok?'✅':'❌'}</td>`).join('')}<td style="color:var(--pink);font-weight:800;">${r.accuracy}%</td><td>${esc(r.misconception)}</td></tr>`).join('')}</tbody></table>` : '<p style="text-align:center;color:var(--muted);padding:20px;">尚無排序測驗紀錄，可點上方「🧪 預覽 20 人示範數據」。</p>';
+      } else {
+        const list = getList('experiment', LKEY_EXP), n = list.length;
+        box.innerHTML = n ? `<table><thead><tr><th>座號</th><th>姓名</th><th>第1次</th><th>第2次</th><th>第3次</th><th>第4次</th><th>第5次</th><th>平均</th><th>第5-第1</th></tr></thead><tbody>${list.map(r=>`<tr><td>${esc(r.seat)}</td><td>${esc(r.name)}</td>${(r.times||[]).map(t=>`<td>${t}</td>`).join('')}<td style="color:var(--green);font-weight:800;">${r.avg}</td><td>${r.diff51}</td></tr>`).join('')}</tbody></table>` : '<p style="text-align:center;color:var(--muted);padding:20px;">尚無實驗數據。</p>';
+      }
+    }
+
+    function openDash(t) { dashTab = t || dashTab; document.getElementById('dashModal').classList.add('open'); syncCloud(); }
+    document.getElementById('openDashBtn').addEventListener('click', () => openDash());
+    document.getElementById('ordOpenDashBtn').addEventListener('click', () => openDash('order'));
+    document.getElementById('lblOpenDashBtn').addEventListener('click', () => openDash('label'));
+    document.getElementById('closeDashBtn').addEventListener('click', () => document.getElementById('dashModal').classList.remove('open'));
+    document.querySelectorAll('#dashTabs button').forEach(b => b.addEventListener('click', () => { dashTab = b.dataset.dt; renderDash(); }));
+    document.getElementById('dashRefreshBtn').addEventListener('click', syncCloud);
+    document.getElementById('dashDemoBtn').addEventListener('click', () => {
+      const names = ['陳品睿','林宥廷','黃語彤','張子軒','李品妍','王冠宇','吳思妤','劉承翰','蔡宜臻','楊柏翰','許芷晴','鄭宇辰','謝心語','郭秉宸','曾詠晴','洪楷翔','邱沛珊','周彥廷','徐子晴','孫浩宇'];
+      cloudData.labeling.records = names.map((nm,i)=>{ const r=[i%10!==0,i%7!==1,i%5!==2,i%4!==0,i%3!==1,i%3!==2,i%4!==1,i%4!==1]; const cc=r.filter(Boolean).length; return { seat:`${i+1}號`, name:nm, results:r, correctCount:cc, wrongCount:8-cc, score:Number(((cc/8)*100).toFixed(1)) }; });
+      cloudData.pathway.records = names.map((nm,i)=>{ const r=[i%6!==0,i%8!==1,i%4!==2,i%3!==0]; const r3=r.slice(0,3); const cc=r3.filter(Boolean).length; return { seat:`${i+1}號`, name:nm, results:r3, correctCount:cc, accuracy:Math.round((cc/3)*100), misconception:cc===4?'✨全對':'部分順序有誤' }; });
+      cloudData.experiment.records = names.map((nm,i)=>{ const sv=expCfg.sample_values||[240,225,212,200,190]; const ts=sv.map(v=>Math.round(v+(i%5)*6)); const avg=Number((ts.reduce((a,b)=>a+b,0)/5).toFixed(1)); return { seat:`${i+1}號`, name:nm, times:ts, avg, diff51:ts[4]-ts[0] }; });
+      renderDash();
+    });
+    document.getElementById('dashCsvBtn').addEventListener('click', () => {
+      const list = getList('labeling', LKEY_LBL); if (!list.length) return;
+      const wc = [0,0,0,0,0,0,0,0]; list.forEach(r => (r.results||[]).slice(0,8).forEach((ok,i)=>{ if(!ok) wc[i]++; }));
+      const rows = ['題號部位,錯題人數,錯誤率(%)', ...LITEMS.map((it,i)=>`${it.short},${wc[i]},${((wc[i]/list.length)*100).toFixed(1)}%`), '', '座號,姓名,錯題數,得分', ...list.map(r=>`${r.seat},${r.name},${r.wrongCount},${r.score}`)];
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\uFEFF'+rows.join('\r\n')],{type:'text/csv;charset=utf-8;'})); a.download = `${UNIT_CONFIG.title}_錯題人數統計.csv`; a.click();
+    });
+
+    // Boot
+    const ps = new URLSearchParams(window.location.search);
+    if (ps.get('api') && ps.get('api').startsWith('https://script.google.com/')) { gasApiUrl = ps.get('api').trim(); localStorage.setItem(STORAGE_API, gasApiUrl); }
+    else gasApiUrl = (localStorage.getItem(STORAGE_API) || '').trim();
+    renderOrder(); renderLabelQuiz();
+    if (['exp','order','label'].includes(ps.get('mode'))) setMode(ps.get('mode'));
+  </script>
+</body>
+</html>

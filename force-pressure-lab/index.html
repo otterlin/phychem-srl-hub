@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>力與平衡、摩擦力、大氣壓力與浮力｜學生互動實驗室 × 排序遊戲 × 填圖錯題診斷</title>
+  <style>
+    :root {
+      --bg:#0b1120; --card:rgba(18,26,42,0.95); --text:#f8fafc; --muted:#94a3b8;
+      --blue:#38bdf8; --green:#4ade80; --pink:#f472b6; --teal:#2dd4bf; --amber:#facc15; --red:#ff3b5c;
+    }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:"Segoe UI","PingFang TC","Microsoft JhengHei",sans-serif; background:radial-gradient(circle at 50% 0%,#172554 0%,#0b1120 68%); color:var(--text); min-height:100vh; padding-bottom:40px; }
+    header { background:rgba(10,15,28,0.96); border-bottom:1px solid rgba(255,255,255,0.12); padding:12px 20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+    header h1 { font-size:1.15rem; color:#fff; }
+    header p { font-size:0.76rem; color:var(--muted); }
+    .bar { background:rgba(15,23,42,0.94); border-bottom:1px solid rgba(255,255,255,0.1); padding:9px 18px; display:flex; justify-content:center; align-items:center; gap:10px; flex-wrap:wrap; }
+    .mode-switch { display:inline-flex; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.16); border-radius:999px; padding:4px; gap:4px; flex-wrap:wrap; }
+    .mode-btn { border:none; background:transparent; color:var(--muted); padding:7px 15px; border-radius:999px; font-size:0.86rem; font-weight:700; cursor:pointer; font-family:inherit; }
+    .mode-btn.act-exp { background:linear-gradient(135deg,#22c55e,#16a34a); color:#052e16; }
+    .mode-btn.act-ord { background:linear-gradient(135deg,#f472b6,#ec4899); color:#2b0518; }
+    .mode-btn.act-lbl { background:linear-gradient(135deg,#2dd4bf,#0d9488); color:#042f2e; }
+    .student-bar { display:inline-flex; gap:6px; align-items:center; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.16); border-radius:999px; padding:4px 10px; }
+    .student-bar input { background:transparent; border:none; color:#fff; outline:none; font-size:0.84rem; font-weight:700; }
+    .wrap { max-width:980px; margin:18px auto; padding:0 16px; }
+    .panel { display:none; background:var(--card); border:1px solid rgba(255,255,255,0.14); border-radius:18px; padding:20px 22px; box-shadow:0 18px 50px rgba(0,0,0,0.6); }
+    .panel.active { display:block; }
+    .btn { display:inline-flex; align-items:center; gap:5px; padding:8px 14px; border-radius:9px; border:none; font-size:0.84rem; font-weight:700; cursor:pointer; font-family:inherit; }
+    .btn.primary { background:linear-gradient(135deg,#38bdf8,#2563eb); color:#fff; }
+    .btn.green { background:linear-gradient(135deg,#22c55e,#16a34a); color:#052e16; }
+    .btn.pink { background:linear-gradient(135deg,#f472b6,#ec4899); color:#2b0518; }
+    .btn.teal { background:linear-gradient(135deg,#2dd4bf,#0d9488); color:#042f2e; }
+    .btn.outline { background:rgba(255,255,255,0.08); color:#f8fafc; border:1px solid rgba(255,255,255,0.18); }
+    .btn-row { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; justify-content:center; }
+    .grid-5 { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin:14px 0; }
+    .grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:12px 0; }
+    .grid-4 { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:12px 0; }
+    .grid-2 { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin:12px 0; }
+    .trial-box { background:rgba(255,255,255,0.04); border:1px solid rgba(74,222,128,0.35); border-radius:12px; padding:10px; text-align:center; }
+    .trial-box input { width:100%; background:#0b1120; border:1px solid rgba(255,255,255,0.22); border-radius:8px; color:#fff; font-size:1.1rem; font-weight:800; text-align:center; padding:6px; margin-top:6px; }
+    .kpi { background:rgba(15,23,42,0.85); border:1px solid rgba(255,255,255,0.12); border-radius:12px; padding:10px; text-align:center; }
+    .kpi .k-v { font-size:1.35rem; font-weight:800; margin-top:3px; color:var(--blue); }
+    .slots-wrap { display:flex; flex-wrap:wrap; align-items:center; gap:6px; background:rgba(10,15,28,0.75); border:1px dashed rgba(244,114,182,0.45); border-radius:12px; padding:12px; margin:10px 0; min-height:78px; }
+    .slot { flex:1 1 115px; min-height:62px; background:rgba(255,255,255,0.04); border:1.5px dashed rgba(148,163,184,0.4); border-radius:10px; padding:6px; text-align:center; cursor:pointer; }
+    .slot.filled { border-style:solid; border-color:var(--pink); background:rgba(236,72,153,0.15); }
+    .slot.ok { border-color:var(--green)!important; background:rgba(34,197,94,0.2)!important; }
+    .slot.err { border-color:var(--red)!important; background:rgba(239,68,68,0.22)!important; }
+    .bank { display:flex; flex-wrap:wrap; gap:8px; padding:10px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.1); border-radius:12px; margin:10px 0; }
+    .chip { background:#1e293b; border:1.5px solid rgba(56,189,248,0.5); color:#fff; border-radius:9px; padding:7px 12px; font-size:0.84rem; font-weight:700; cursor:pointer; }
+    .chip:hover { border-color:var(--amber); }
+    .feedback { padding:11px 14px; border-radius:11px; margin:10px 0; font-size:0.86rem; line-height:1.5; display:none; }
+    .feedback.show { display:block; }
+    .feedback.ok { background:rgba(34,197,94,0.16); border:1px solid var(--green); color:#dcfce7; }
+    .feedback.err { background:rgba(239,68,68,0.16); border:1px solid var(--red); color:#fee2e2; }
+    .lbl-card { background:rgba(15,23,42,0.85); border:1px solid rgba(45,212,191,0.3); border-radius:14px; padding:12px; }
+    .lbl-slot { background:rgba(15,23,42,0.92); border:1.8px dashed rgba(45,212,191,0.6); border-radius:10px; padding:8px 10px; margin-bottom:8px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .lbl-slot.sel { border-style:solid; border-color:var(--amber); box-shadow:0 0 10px rgba(250,204,21,0.4); }
+    .lbl-slot.filled { border-style:solid; border-color:var(--teal); background:rgba(13,148,136,0.22); }
+    .lbl-slot.ok { border-color:var(--green)!important; background:rgba(34,197,94,0.22)!important; }
+    .lbl-slot.err { border-color:var(--red)!important; background:rgba(239,68,68,0.24)!important; }
+    .modal-bg { position:fixed; inset:0; background:rgba(5,10,22,0.9); display:none; align-items:center; justify-content:center; z-index:70; padding:16px; }
+    .modal-bg.open { display:flex; }
+    .dash { background:#0f172a; border:1px solid rgba(56,189,248,0.45); border-radius:18px; width:min(98vw,1080px); max-height:92vh; overflow-y:auto; padding:18px 20px; }
+    table { width:100%; border-collapse:collapse; font-size:0.8rem; margin-top:10px; }
+    th, td { padding:7px; text-align:center; border-bottom:1px solid rgba(255,255,255,0.08); white-space:nowrap; }
+    th { background:rgba(30,41,59,0.9); color:#7dd3fc; }
+    @media (max-width:760px) { .grid-5,.grid-4,.grid-2 { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div><h1 id="labTitle"></h1><p id="labSub"></p></div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn primary" id="openDashBtn" type="button">📊 全班統計與錯題人數看板</button>
+    </div>
+  </header>
+
+  <div class="bar">
+    <div class="mode-switch">
+      <button class="mode-btn act-exp" data-mode="exp">📏 實驗五次登錄</button>
+      <button class="mode-btn" data-mode="order">🧠 科學路徑排序遊戲</button>
+      <button class="mode-btn" data-mode="label">🩻 8 格圖解填圖測驗</button>
+    </div>
+    <div class="student-bar">
+      <span>👤</span>
+      <input id="seatInput" style="width:66px;" placeholder="座號" maxlength="10" />
+      <input id="nameInput" style="width:108px;" placeholder="請輸入姓名" maxlength="16" />
+    </div>
+  </div>
+
+  <div class="wrap">
+    <!-- MODE 1: 5-Trial Experiment Logger -->
+    <section class="panel active" id="panel-exp">
+      <h2 id="expTitle" style="color:var(--green);"></h2>
+      <p id="expDesc" style="font-size:0.86rem; color:var(--muted); margin-top:4px;"></p>
+      <div class="grid-5" id="expInputs"></div>
+      <div class="grid-4">
+        <div class="kpi"><div style="font-size:0.75rem;color:var(--muted);">五次平均</div><div class="k-v" id="expAvg" style="color:var(--green);">--</div></div>
+        <div class="kpi"><div style="font-size:0.75rem;color:var(--muted);">標準差 SD</div><div class="k-v" id="expSd">--</div></div>
+        <div class="kpi"><div style="font-size:0.75rem;color:var(--muted);">第 5 － 第 1 次</div><div class="k-v" id="expDiff">--</div></div>
+        <div class="kpi"><div style="font-size:0.75rem;color:var(--muted);">趨勢判讀</div><div class="k-v" id="expHint" style="font-size:0.86rem;color:var(--amber);">輸入 5 次計算</div></div>
+      </div>
+      <div class="feedback" id="expMsg"></div>
+      <div class="btn-row">
+        <button class="btn green" id="uploadExpBtn" type="button">☁️ 上傳五次數據至全班看板</button>
+        <button class="btn outline" id="fillSampleBtn" type="button">🧪 填入範例數值</button>
+        <button class="btn outline" id="clearExpBtn" type="button">🧹 清空</button>
+      </div>
+    </section>
+
+    <!-- MODE 2: 4-Stage Ordering Game -->
+    <section class="panel" id="panel-order">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h2 style="color:var(--pink);">🧠 科學流程／路徑排序大挑戰（3 關）</h2>
+        <button class="btn outline" id="ordOpenDashBtn" type="button" style="border-color:var(--pink); color:#fbcfe8;">📊 查看全班正確率</button>
+      </div>
+      <div class="grid-3" id="ordTabs"></div>
+      <div style="background:rgba(15,23,42,0.85); border:1px solid rgba(244,114,182,0.3); border-radius:12px; padding:12px;">
+        <strong id="ordTitle" style="font-size:1rem; color:#fff;"></strong>
+        <p id="ordDesc" style="font-size:0.85rem; color:#cbd5e1; margin-top:4px;"></p>
+        <div id="ordTrap" style="font-size:0.78rem; color:var(--amber); margin-top:4px;"></div>
+      </div>
+      <div class="slots-wrap" id="ordSlots"></div>
+      <div class="bank" id="ordBank"></div>
+      <div class="feedback" id="ordFb"></div>
+      <div class="btn-row">
+        <button class="btn pink" id="ordCheckBtn" type="button">✅ 送出本關排序檢查</button>
+        <button class="btn outline" id="ordClearBtn" type="button">🧹 清空重排</button>
+        <button class="btn green" id="ordNextBtn" type="button" style="display:none;">➡️ 下一關</button>
+        <button class="btn primary" id="ordUploadBtn" type="button" style="display:none;">☁️ 送出 3 關成績至全班看板</button>
+      </div>
+    </section>
+
+    <!-- MODE 3: 8-Blank Labeling Quiz -->
+    <section class="panel" id="panel-label">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h2 id="lblMainTitle" style="color:var(--teal);"></h2>
+        <button class="btn outline" id="lblOpenDashBtn" type="button" style="border-color:var(--teal); color:#99f6e4;">🚨 查看各題錯題人數統計</button>
+      </div>
+            <div class="lbl-card" style="margin:12px 0; padding:12px; background:linear-gradient(135deg,#08192e,#141a33); border:1px solid rgba(56,189,248,0.45);">
+        <div style="font-size:0.86rem; font-weight:800; color:#7dd3fc; margin-bottom:8px; text-align:center;">🏋️ 虎克定律與摩擦力三階段 × 液壓・大氣壓與阿基米德浮力 8 格對照圖</div>
+        <svg viewBox="0 0 900 320" style="width:100%; height:auto; max-height:320px; display:block; margin:0 auto;" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="900" height="320" rx="14" fill="#091526"/>
+          <rect x="18" y="16" width="424" height="288" rx="12" fill="#10223d" stroke="#38bdf8" stroke-width="2"/>
+          <text x="230" y="42" fill="#7dd3fc" font-size="14" font-weight="bold" text-anchor="middle">力的測量、虎克定律、摩擦力與固壓（①～④）</text>
+          <rect x="34" y="56" width="392" height="50" rx="10" fill="#172554" stroke="#60a5fa" stroke-width="1.6"/>
+          <circle cx="58" cy="81" r="13" fill="#2563eb"/><text x="58" y="86" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">①</text>
+          <text x="80" y="77" fill="#e0f2fe" font-size="12.2" font-weight="bold">接觸力 vs 超距力(重力・磁力・靜電力)｜二力平衡</text>
+          <text x="80" y="96" fill="#93c5fd" font-size="11">平衡三條件：大小相等、方向相反、同一直線同一物</text>
+
+          <rect x="34" y="114" width="392" height="54" rx="10" fill="#064e3b" stroke="#4ade80" stroke-width="1.6"/>
+          <circle cx="58" cy="141" r="13" fill="#16a34a"/><text x="58" y="146" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">②</text>
+          <text x="80" y="137" fill="#dcfce7" font-size="12.2" font-weight="bold">虎克定律：彈性限度內【伸長量 Δx ∝ 外力 F】</text>
+          <text x="80" y="157" fill="#86efac" font-size="11">總長度 ＝ 彈簧原長 ＋ 伸長量（讀圖必先扣掉原長！）</text>
+
+          <rect x="34" y="176" width="392" height="56" rx="10" fill="#431407" stroke="#fb923c" stroke-width="1.8"/>
+          <circle cx="58" cy="204" r="13" fill="#ea580c"/><text x="58" y="209" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">③</text>
+          <text x="80" y="199" fill="#fef08a" font-size="12" font-weight="bold">靜摩擦(＝外力)→最大靜摩擦(∝正向力)→動摩擦(定值)</text>
+          <text x="80" y="219" fill="#fdba74" font-size="11">★ 靜止沒動時靜摩擦＝外力！最大靜摩擦無關接觸面積</text>
+
+          <rect x="34" y="240" width="392" height="54" rx="10" fill="#312e81" stroke="#818cf8" stroke-width="1.6"/>
+          <circle cx="58" cy="267" r="13" fill="#4f46e5"/><text x="58" y="272" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">④</text>
+          <text x="80" y="263" fill="#e0e7ff" font-size="12.2" font-weight="bold">固體壓力：P ＝ F ÷ A（受力面積越小 ➔ 壓力越大！）</text>
+          <text x="80" y="283" fill="#c7d2fe" font-size="11">菜刀磨薄(增壓)；雪鞋／坦克履帶加寬(減壓防下陷)</text>
+
+          <rect x="456" y="16" width="426" height="288" rx="12" fill="#0d2329" stroke="#facc15" stroke-width="2"/>
+          <text x="669" y="42" fill="#fde047" font-size="14" font-weight="bold" text-anchor="middle">液壓・托里切利大氣壓與阿基米德浮力（⑤～⑧）</text>
+          <rect x="472" y="56" width="394" height="54" rx="10" fill="#0f3d4c" stroke="#22d3ee" stroke-width="1.6"/>
+          <circle cx="496" cy="83" r="13" fill="#0891b2"/><text x="496" y="88" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">⑤</text>
+          <text x="518" y="79" fill="#cffafe" font-size="12.2" font-weight="bold">液體壓力：P ＝ h × d（只看垂直深度・無關容器形狀！）</text>
+          <text x="518" y="99" fill="#a5f3fc" font-size="11">帕斯卡油壓千斤頂（F₁/A₁＝F₂/A₂）＆連通管液面等高</text>
+
+          <rect x="472" y="118" width="394" height="54" rx="10" fill="#422006" stroke="#facc15" stroke-width="1.6"/>
+          <circle cx="496" cy="145" r="13" fill="#ca8a04"/><text x="496" y="150" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">⑥</text>
+          <text x="518" y="141" fill="#fef08a" font-size="12.2" font-weight="bold">大氣壓：1 atm ＝ 76 cmHg ＝ 1033.6 gw/cm²</text>
+          <text x="518" y="161" fill="#fde68a" font-size="11">傾斜或換粗細管垂直高仍 76cm；高山氣壓低水沸點降</text>
+
+          <rect x="472" y="180" width="394" height="52" rx="10" fill="#134e4a" stroke="#2dd4bf" stroke-width="1.8"/>
+          <circle cx="496" cy="206" r="13" fill="#0d9488"/><text x="496" y="211" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">⑦</text>
+          <text x="518" y="202" fill="#ccfbf1" font-size="12.2" font-weight="bold">阿基米德浮力：B ＝ 減輕重 ＝ 排開液重 ＝ V排 × d液</text>
+          <text x="518" y="221" fill="#99f6e4" font-size="11">★ 沉體完全沒入後越往深處水壓↑，但【浮力維持不變】！</text>
+
+          <rect x="472" y="240" width="394" height="54" rx="10" fill="#4c0519" stroke="#fb7185" stroke-width="1.8"/>
+          <circle cx="496" cy="267" r="13" fill="#e11d48"/><text x="496" y="272" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">⑧</text>
+          <text x="518" y="263" fill="#ffe4e6" font-size="12" font-weight="bold">浮體(D物＜D液)：B＝W物 ｜ 沉體(D物＞D液)：B＝V物×d液</text>
+          <text x="518" y="283" fill="#fda4af" font-size="11">貨輪江入海：船重不變➔浮力不變、d液↑➔V排↓船身上浮！</text>
+        </svg>
+      </div>
+      <div class="grid-2">
+        <div class="lbl-card">
+          <strong id="lblLeftTitle" style="color:#99f6e4; display:block; margin-bottom:10px;"></strong>
+          <div id="lblLeftSlots"></div>
+        </div>
+        <div class="lbl-card">
+          <strong id="lblRightTitle" style="color:#7dd3fc; display:block; margin-bottom:10px;"></strong>
+          <div id="lblRightSlots"></div>
+        </div>
+      </div>
+      <div style="font-size:0.8rem; color:#fde047; margin-top:6px;">🏷️ 名詞牌庫（點選標籤即可依序填入選中空格；點已填空格可收回）：</div>
+      <div class="bank" id="lblBank"></div>
+      <div class="feedback" id="lblFb"></div>
+      <div class="btn-row">
+        <button class="btn teal" id="lblCheckBtn" type="button">✅ 送出 8 格填圖批改</button>
+        <button class="btn primary" id="lblUploadBtn" type="button" style="display:none;">☁️ 送出至全班錯題人數統計</button>
+        <button class="btn outline" id="lblClearBtn" type="button">🧹 清空重填</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Unified Class Dashboard Modal -->
+  <div class="modal-bg" id="dashModal">
+    <div class="dash">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+        <h2 style="font-size:1.15rem;">📊 全班即時統計看板（實驗趨勢 × 路徑正確率 × 填圖錯題人數）</h2>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn outline" id="dashRefreshBtn" type="button">⟳ 同步雲端</button>
+          <button class="btn outline" id="dashDemoBtn" type="button">🧪 預覽 20 人示範數據</button>
+          <button class="btn outline" id="dashCsvBtn" type="button">📥 匯出錯題 CSV</button>
+          <button class="btn outline" id="closeDashBtn" type="button" style="border-color:var(--red); color:#ff7b93;">✕ 關閉</button>
+        </div>
+      </div>
+      <div class="btn-row" style="justify-content:flex-start; margin-bottom:12px;" id="dashTabs">
+        <button class="btn primary" data-dt="label" type="button">🩻 填圖各題錯題人數</button>
+        <button class="btn outline" data-dt="order" type="button">🧠 排序測驗正確率</button>
+        <button class="btn outline" data-dt="exp" type="button">📏 實驗五次趨勢</button>
+      </div>
+      <div id="dashContent"></div>
+    </div>
+  </div>
+
+  <script>
+    const UNIT_CONFIG = {"unit_id": "phy8b-ch6-force-pressure", "grade": "國中自然科學第四冊（八下理化・翰林版）", "chapter": "翰林八下第 6 章 力與壓力｜虎克定律・摩擦力・液壓大氣壓與浮力", "title": "力與平衡、摩擦力、大氣壓力與浮力", "subtitle": "科技輔助自主學習四學模式公開授課完整套件", "comic_theme": "大力士物理學院：虎克彈簧、摩擦力、托里切利與阿基米德浮力", "teacher_placeholder": "____________", "class_placeholder": "八年 ____ 班", "online_urls": {"portal": "https://otterlin.github.io/phychem-srl-hub/force-pressure-lesson-hub/", "lab": "https://otterlin.github.io/phychem-srl-hub/force-pressure-lab/"}, "learning_objectives": ["能區分【接觸力】vs.【超距力（萬有引力、靜電力、磁力）】，掌握【虎克定律】（彈性限度內，彈簧伸長量 Δx 與外力 F 成正比；總長＝原長＋伸長量）與【二力平衡條件（大小相等、方向相反、作用於同一直線且同一物體）】。", "能判讀摩擦力三階段：【靜摩擦力（物體靜止時必等於外力！）】→【最大靜摩擦力（剛要動瞬間最大，正比於正向力且與接觸面積無關！）】→【動摩擦力（滑動後為定值且小於最大靜摩擦）】。", "能熟練【固體壓力（P＝F/A）】、【液體壓力（P＝h×d，只看垂直深度與液體密度；帕斯卡原理與連通管）】、【大氣壓力（1 atm ＝ 76 cmHg ＝ 1033.6 gw/cm²）】與【阿基米德浮力原理（B＝排開液重＝V排×d液；浮體 B＝W、沉體 B＝V物×d液）】。"], "misconceptions": [{"myth": "水平桌上一塊 500gw 的磚塊，我用 20gw 水平推不動、用 50gw 也推不動，兩次的靜摩擦力一定都等於「最大靜摩擦力」？", "truth": "會考超級地雷！只要物體還【靜止不動（合力為 0）】，【靜摩擦力就嚴格等於你施加的外力】！推 20gw 時靜摩擦＝20gw；推 50gw 時靜摩擦＝50gw！"}, {"myth": "三個底面積一樣、形狀不同（直筒、寬口、窄口）的杯子裝了「等深」純水，寬口杯裝的水最重，所以杯底承受的水壓最大？", "truth": "錯！靜止液體壓力公式【P ＝ h × d】，【只取決於液面垂直深度 h 與液體密度 d】，與容器形狀或總水量完全無關！三杯等深純水杯底水壓完全相等！"}, {"myth": "把一顆 50g 的鐵球（沉體）越壓進水底越深的地方，因為水壓越來越大，鐵球受到的「浮力」也會越來越大？", "truth": "經典浮力陷阱！鐵球完全沒入水中後，【排開水體積 V排（＝鐵球體積）就不再改變】！由 B＝V排×d液 可知，完全沒入後越往下沉水壓變大，但【浮力維持定值不變】！"}], "four_learning_flow": [{"phase": "學生自學", "minutes": 5, "color": "#0284C7", "title": "大力士定標・為何吸管吸飲料與輪船浮海上？", "student_action": "閱讀《大力士物理學院》彩漫，預測「細跟高跟鞋 vs 寬大雪鞋壓力差」、「鋼鐵密度大於水為何巨輪不會沉？」並定標。", "teacher_action": "現場示範「裝滿水玻璃杯蓋上紙卡倒立不漏水」與「寶特瓶側壁上中下三孔噴水遠近不同」，視覺震撼切入壓力！"}, {"phase": "組內共學", "minutes": 18, "color": "#16A34A", "title": "虎克定律彈簧掛五組砝碼（20→100gw）伸長量實測", "student_action": "取原長 10.0 cm 彈簧，依序掛上 20、40、60、80、100 gw 砝碼，記錄總長度（11.5 → 13.0 → 14.5 → 16.0 → 17.5 cm）並減去原長算伸長量（1.5→7.5 cm），登錄互動實驗室驗證彈性限度內 Δx 與外力完美正比！", "teacher_action": "巡視提醒學生作圖時縱軸畫「伸長量」過原點、畫「總長度」時截距必為【彈簧原長 10.0 cm】！"}, {"phase": "組間互學", "minutes": 12, "color": "#7C3AED", "title": "3 關力學浮力排序 × 8 格摩擦壓力浮力填圖", "student_action": "挑戰 3 關「推重箱摩擦力三階段／托里切利水銀柱大氣壓原理／阿基米德浮體與沉體浮力判別」排序與「8 格力與壓力填圖測驗」，依錯題人數跨組互教。", "teacher_action": "投影全班「各題錯題人數」看板，重點狙擊「靜摩擦＝外力」、「P=hd 與容器形狀無關」、「沉體越深浮力不變」、「同一艘船江入海浮力不變但吃水變淺」。"}, {"phase": "教師導學", "minutes": 10, "color": "#D97706", "title": "高錯題收斂・貨輪由淡水河駛入大海浮力與吃水線實戰", "student_action": "破解「萬噸貨輪從淡水河開進高密度海水，所受浮力不變（仍＝船重），但 V排 變小故船身上浮！」終極會考題，完成自評。", "teacher_action": "針對紅字高錯題收斂講解，正式宣告翰林八下自然第四冊 Ch1～Ch6 理化全冊 100% 完封！"}], "observation_dimensions": [{"title": "維度一：自主定標自學", "desc": "學生能分辨接觸力與超距力，並用「受力面積越小、壓力越大」解釋切菜刀與雪鞋設計。"}, {"title": "維度二：虎克定律實測共學", "desc": "小組完成 5 組砝碼彈簧長度實測上傳，能由線性斜率與截距正確算出彈簧原長與未知物重。"}, {"title": "維度三：排序與 8 格填圖互學", "desc": "能透過 3 關排序與 8 格填圖看板，熟練摩擦力三階段、P=hd、76 cmHg 大氣壓與阿基米德浮力。"}, {"title": "維度四：生活力學素養遷移", "desc": "能正確解析油壓千斤頂（帕斯卡原理）、潛水艇控重上浮下沉與貨輪江入海浮力不變之考題。"}], "discussion_prompts": ["學生在閱讀「彈簧總長度 vs 外力」圖表時，是否記得先扣除「外力＝0 時的彈簧原長」再算正比？", "透過「8 格填圖錯題看板」，學生對「靜止時靜摩擦＝外力（未達最大靜摩擦前）」與「動摩擦為定值」的掌握度如何？", "對於會考壓軸題「貨輪由淡水駛入鹹水：浮力變大還是不變？」，為何先寫出「浮體 ➔ B＝W船」能一秒破題？", "完成翰林自然第一～四冊（七上～八下全 45 單元）後，力與壓力基礎如何銜接九上 Ch1～Ch3 直線運動、牛頓定律與功與能？"], "experiment": {"name": "虎克定律實測：原長 10.0 cm 彈簧掛五組砝碼（20→100gw）總長度量測（cm）", "unit_label": "cm", "instruction": "於原長 10.0 cm 彈簧下端依序懸掛 20、40、60、80、100 gw 砝碼，精準記錄彈簧總長度（11.5 → 13.0 → 14.5 → 16.0 → 17.5 cm），上傳全班看板驗證彈性限度內每加 20 gw 固定伸長 1.5 cm（Δx ∝ F）！", "sample_values": [11.5, 13.0, 14.5, 16.0, 17.5], "trend_hint": "總長度線性上升（截距＝原長 10.0 cm，斜率＝每 20 gw 伸長 1.5 cm），超過彈性限度則不再呈直線！"}, "ordering_stages": [{"id": "Q1", "shortName": "Q1 摩擦力三階段演變", "title": "關卡 1 / 3｜📦 推動地上重木箱：外力由 0 慢慢加大，摩擦力的 4 階段演變！", "desc": "木箱最大靜摩擦力為 60 gw、動摩擦力為 45 gw。當你用 0→30→60→80 gw 水平拉動它時，依序發生哪 4 步？", "trapNote": "⚠️ 必考鐵律：①還沒動前【靜摩擦 ＝ 外力】；②一旦開始滑動，摩擦力立刻掉成定值【動摩擦（＜最大靜摩擦）】！", "answer": ["f_zero", "f_static", "f_max", "f_kinetic"], "cards": [{"id": "f_zero", "label": "🛑 水平外力＝0 gw：木箱靜置無移動趨勢，摩擦力＝【0 gw】", "sub": "此時僅受重力與桌面向上正向力二力平衡"}, {"id": "f_static", "label": "💪 外力增至 30 gw（拉不動）：木箱仍靜止，靜摩擦力＝【30 gw】！", "sub": "靜止時合力必為 0，故靜摩擦力永遠等於外力"}, {"id": "f_max", "label": "🔥 外力增至 60 gw（剛好啟動瞬間）：摩擦力達最高峰【最大靜摩擦 60 gw】", "sub": "最大靜摩擦力正比於接觸面正向力與粗糙度，與接觸面積無關！"}, {"id": "f_kinetic", "label": "🚀 木箱開始滑動（外力 80 gw）：摩擦力驟降為定值【動摩擦 45 gw】！", "sub": "這就是為何「推重箱啟動最費力，動起來後就變輕了」！"}], "explain": "外力0(摩擦0) → 拉不動靜止(靜摩擦=外力) → 剛動瞬間(達最大靜摩擦) → 滑動後(定值動摩擦＜最大靜摩擦)！"}, {"id": "Q2", "shortName": "Q2 托里切利大氣壓", "title": "關卡 2 / 3｜🌡️ 托里切利實驗：如何用水銀柱量出「1 大氣壓 ＝ 76 cmHg」？（4 步）", "desc": "17 世紀托里切利怎麼證實看不見的大氣竟然有巨大壓力？排出經典水銀柱實驗 4 步！", "trapNote": "⚠️ 會考陷阱：把玻璃管傾斜、換粗管或細管，只要上方仍是真空，【垂直高度 h 永遠維持 76 cm 不變】！", "answer": ["fill_hg", "invert_hg", "drop_76", "tilt_same"], "cards": [{"id": "fill_hg", "label": "🧪 取 1 公尺長一端封閉玻璃管，裝滿高密度水銀（Hg，d＝13.6 g/cm³）", "sub": "徹底排空管內所有空氣不留氣泡"}, {"id": "invert_hg", "label": "🔄 壓住管口倒立插入水銀槽液面下後放手，觀察管內水銀變化", "sub": "外界大氣壓力向下壓住槽內水銀液面"}, {"id": "drop_76", "label": "📏 水銀柱下降至【垂直高度 76 cm】處停止！頂端形成【托里切利真空】", "sub": "76 cm × 13.6 ＝ 1033.6 gw/cm² ＝ 1 大氣壓（約 1013 百帕）"}, {"id": "tilt_same", "label": "📐 若將玻璃管傾斜或換粗細管，【垂直高度仍恆為 76 cm】（上高山才降低！）", "sub": "高山空氣稀薄大氣壓變小，故水銀柱垂直高度下降！"}], "explain": "裝滿水銀排氣 → 倒插水銀槽 → 降至垂直高 76cm（頂端真空）→ 傾斜換粗細垂直高度皆不變！"}, {"id": "Q3", "shortName": "Q3 貨輪江入海浮力", "title": "關卡 3 / 3｜🚢 阿基米德神題：萬噸貨輪從「淡水河」開進「大海」會如何變化？（4 步）", "desc": "貨輪本身重量不變，從密度 1.0 的淡水河駛入密度 1.03 的鹹水大海！排出正確物理推理 4 步！", "trapNote": "⚠️ 90% 學生必錯點：只要船浮在水面（浮體），浮力永遠【等於船重】，故浮力【完全不變】，但船身會上浮！", "answer": ["float_w", "sea_dense", "b_same", "v_less"], "cards": [{"id": "float_w", "label": "⚓ 貨輪在淡水河與大海中皆為【浮體】，浮力必等於貨輪總重（B ＝ W）", "sub": "浮體靜止於液面，向上浮力與向下重力二力平衡！"}, {"id": "sea_dense", "label": "🌊 駛入大海後，液體密度 d液 由淡水 1.0 上升為海水 1.03 g/cm³", "sub": "海水含鹽量高、密度比淡水更大"}, {"id": "b_same", "label": "⚖️ 因貨輪總重量 W 未改變，所受【浮力 B 維持不變】（仍＝W）！", "sub": "絕對不可誤選「海水密度大所以浮力變大」！"}, {"id": "v_less", "label": "⬆️ 由 B ＝ V排 × d液：B 不變而 d液 變大 ➔ 【排開體積 V排 變小，船身上浮】！", "sub": "吃水線變淺（露出水面部分變多！）"}], "explain": "浮體 B=W → 進海 d液↑ → 船重不變故浮力 B 不變 → V排 縮小船身上浮吃水變淺！"}], "labeling_quiz": {"title": "虎克定律・摩擦力三階段・液壓帕斯卡大氣壓・阿基米德浮力 8 格填圖測驗", "left_panel_title": "力的測量、平衡與摩擦力（①～④）", "right_panel_title": "壓力、大氣壓與阿基米德浮力（⑤～⑧）", "items": [{"id": "force_type", "num": "①", "label": "接觸力(推拉摩擦浮力) vs. 超距力(重力・磁力・靜電力)", "hint": "二力平衡三條件：大小相等、方向相反、作用於同一直線同一物"}, {"id": "hooke_law", "num": "②", "label": "虎克定律：彈性限度內【伸長量 Δx ∝ 外力 F】（總長＝原長＋Δx）", "hint": "讀圖時切記先扣掉「外力＝0 時的彈簧原長」！"}, {"id": "friction_3", "num": "③", "label": "靜摩擦(＝外力) → 最大靜摩擦(∝正向力・無關面積) → 動摩擦(定值較小)", "hint": "滾動摩擦遠小於滑動摩擦（輪子與滾珠軸承省力原理）"}, {"id": "solid_p", "num": "④", "label": "固體壓力：P ＝ F ÷ A（受力面積越小 ➔ 壓力越大！）", "hint": "菜刀磨薄(增壓易切)；雪鞋履帶加寬(減壓防下陷)"}, {"id": "liq_p", "num": "⑤", "label": "液體壓力：P ＝ h × d（只看垂直深度與液體密度・與容器形狀無關！）", "hint": "帕斯卡原理（油壓千斤頂 F₁/A₁＝F₂/A₂）與連通管液面等高"}, {"id": "atm_p", "num": "⑥", "label": "大氣壓力：1 atm ＝ 76 cmHg ＝ 1033.6 gw/cm²（傾斜垂直高仍 76cm）", "hint": "吸管喝飲料、吸盤掛鉤皆靠大氣壓力；高山氣壓低水沸點＜100°C"}, {"id": "buoy_eq", "num": "⑦", "label": "阿基米德浮力：B ＝ 減輕重量 ＝ 排開液重 ＝ V排 × d液", "hint": "同一沉體完全沒入後，越往下沉水壓變大，但【浮力維持不變】！"}, {"id": "float_sink", "num": "⑧", "label": "浮體(D物＜D液)：B＝W物（江入海浮力不變上浮）｜沉體(D物＞D液)：B＝V物×d液", "hint": "鋼鐵巨輪內部中空使「平均密度＜海水密度」，故能浮於海面！"}]}, "slides": [{"title": "力與平衡、摩擦力、大氣壓力與浮力", "subtitle": "翰林八下 Ch6｜科技輔助自主學習四學模式公開授課", "bullets": ["《大力士物理學院》：推不動重箱時摩擦力多大？寬口杯水壓較大嗎？貨輪由河進海浮力會變大嗎？", "自主學習四學：自學力壓定標 → 共學虎克彈簧線性實測 → 互學 3 關排序與 8 格填圖 → 導學貨輪浮力破題"], "callout": "🏋️ 掃描 QR Code 進入互動實驗室，攻克八下最重量級力學單元！"}, {"title": "6-1～6-2 力的平衡、虎克定律與摩擦力", "subtitle": "接觸力 vs. 超距力（重力・磁力・靜電力）", "bullets": ["【虎克定律】：彈性限度內，外力 F 與【伸長量 Δx】成正比（總長＝原長＋Δx）", "【二力平衡】：等大、反向、同一直線作用於同一物體（合力＝0 ➔ 靜止或等速）", "【摩擦力三階段】：靜止時【靜摩擦＝外力】→ 剛動瞬間【最大靜摩擦（∝正向力，無關面積）】→ 滑動後【動摩擦（定值且＜最大靜摩擦）】"], "callout": "📦 必考陷阱：推 30gw 推不動，靜摩擦力就是 30gw，絕不是最大靜摩擦力！"}, {"title": "6-3 固體壓力、液體壓力與大氣壓力", "subtitle": "面積越小壓力越大；水壓只看垂直深度！", "bullets": ["【固體壓力】：P ＝ F / A（圖釘尖端增壓、坦克履帶減壓）", "【液體壓力】：P ＝ h × d（只看垂直深度 h 與液體密度 d，與容器形狀無關！水壩必上窄下寬）", "【帕斯卡原理】：密閉液體加壓均勻傳遞 ➔ 油壓千斤頂（小力推小活塞，舉起大汽車：F₁/A₁＝F₂/A₂）", "【大氣壓力】：1 atm ＝ 76 cmHg ＝ 1033.6 gw/cm²（玻璃管傾斜垂直高仍 76cm；高山氣壓低）"], "callout": "🥤 生活解密：吸管喝珍奶不是把水「吸」上來，而是口腔降壓後，外界【大氣壓力把飲料壓上來】！"}, {"title": "6-4 阿基米德原理與浮沉判斷（會考大魔王！）", "subtitle": "B ＝ 空氣重 − 液中重 ＝ 排開液體重量 ＝ V排 × d液", "bullets": ["【浮體（D物 ＜ D液）】：直接寫【浮力 B ＝ 物體重量 W】！（貨輪江入海：船重不變 ➔ 浮力不變、d液↑ ➔ V排↓船身上浮！）", "【沉體（D物 ＞ D液）】：全部沒入 ➔ 【浮力 B ＝ V物 × d液】！（越壓入水底深處 V排不變 ➔ 浮力完全不變！）", "【潛水艇原理】：體積固定（B 固定），靠抽水／排水改變「船體總重 W」控制上浮下沉！"], "callout": "🚢 兩句口訣秒殺 95% 浮力題：「浮體看物重（B=W）；沉體看體積（B=V×d液）」！"}, {"title": "組內共學與組間互學：虎克實測 × 3 關排序 × 8 格填圖", "subtitle": "翰林八下自然第四冊 Ch1～Ch6 圓滿大完封！", "bullets": ["登錄 20→100gw 彈簧總長度（11.5→17.5cm）上傳看板驗證虎克線性關係", "挑戰 3 關排序（摩擦力三階段／托里切利水銀柱／貨輪江入海）與 8 格填圖錯題統計", "課末完成十分鐘線上掃碼測驗，立即獲得個人診斷報告！"], "callout": "🏆 恭喜完封翰林版自然第四冊（八下理化 Ch1～Ch6）全部五大核心單元！"}]};
+    const STORAGE_API = 'srl_gas_api_url_' + (UNIT_CONFIG.unit_id || 'default');
+    const LKEY_EXP = 'srl_loc_exp_' + (UNIT_CONFIG.unit_id || 'default');
+    const LKEY_ORD = 'srl_loc_ord_' + (UNIT_CONFIG.unit_id || 'default');
+    const LKEY_LBL = 'srl_loc_lbl_' + (UNIT_CONFIG.unit_id || 'default');
+
+    let gasApiUrl = '';
+    let cloudData = { experiment:{records:[]}, pathway:{records:[]}, labeling:{records:[]} };
+    let dashTab = 'label';
+
+    const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    const shuffle = a => { const x = a.slice(); for (let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]];} return x; };
+    const getLoc = k => { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch(_) { return []; } };
+    const saveLoc = (k, rec) => { const l = getLoc(k); l.unshift(rec); localStorage.setItem(k, JSON.stringify(l.slice(0, 100))); };
+
+    // Init Header & Mode Switch
+    document.getElementById('labTitle').textContent = `⚡ ${UNIT_CONFIG.title}｜互動實驗室`;
+    document.getElementById('labSub').textContent = `${UNIT_CONFIG.grade} • ${UNIT_CONFIG.chapter}`;
+    function setMode(m) {
+      document.querySelectorAll('.mode-btn').forEach(b => {
+        b.className = 'mode-btn' + (b.dataset.mode === m ? (m==='exp'?' act-exp':(m==='order'?' act-ord':' act-lbl')) : '');
+      });
+      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === `panel-${m}`));
+    }
+    document.querySelectorAll('.mode-btn').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+
+    // --- MODE 1: Experiment ---
+    const expCfg = UNIT_CONFIG.experiment || { name:'實驗登錄', unit_label:'', instruction:'', sample_values:[10,9,8,7,6], trend_hint:'' };
+    document.getElementById('expTitle').textContent = `📏 ${expCfg.name}`;
+    document.getElementById('expDesc').textContent = expCfg.instruction;
+    document.getElementById('expInputs').innerHTML = [0,1,2,3,4].map(i => `<div class="trial-box"><label style="font-size:0.8rem;color:#bbf7d0;">第 ${i+1} 次 (${esc(expCfg.unit_label)})</label><input type="number" step="any" id="ev-${i}" placeholder="數值" /></div>`).join('');
+    const evInputs = [0,1,2,3,4].map(i => document.getElementById(`ev-${i}`));
+    function recalcExp() {
+      const vs = evInputs.map(el => parseFloat(el.value));
+      if (vs.every(v => !isNaN(v))) {
+        const avg = vs.reduce((a,b)=>a+b,0)/5;
+        const sd = Math.sqrt(vs.reduce((a,v)=>a+Math.pow(v-avg,2),0)/5);
+        const diff = vs[4] - vs[0];
+        document.getElementById('expAvg').textContent = `${avg.toFixed(1)} ${expCfg.unit_label}`;
+        document.getElementById('expSd').textContent = `±${sd.toFixed(1)}`;
+        document.getElementById('expDiff').textContent = `${diff>0?'+':''}${diff.toFixed(1)}`;
+        document.getElementById('expHint').textContent = expCfg.trend_hint || '已計算完成';
+      }
+    }
+    evInputs.forEach(el => el.addEventListener('input', recalcExp));
+    document.getElementById('fillSampleBtn').addEventListener('click', () => { (expCfg.sample_values||[240,225,212,200,190]).forEach((v,i)=>{ evInputs[i].value = v; }); recalcExp(); });
+    document.getElementById('clearExpBtn').addEventListener('click', () => { evInputs.forEach(e=>e.value=''); document.getElementById('expAvg').textContent='--'; });
+    document.getElementById('uploadExpBtn').addEventListener('click', async () => {
+      const name = document.getElementById('nameInput').value.trim(), seat = document.getElementById('seatInput').value.trim();
+      const times = evInputs.map(el => parseFloat(el.value));
+      const msg = document.getElementById('expMsg');
+      if (!name || times.some(isNaN)) { msg.className='feedback err show'; msg.textContent='⚠️ 請填妥姓名與全部 5 次數值！'; return; }
+      const avg = Number((times.reduce((a,b)=>a+b,0)/5).toFixed(1)), diff51 = Number((times[4]-times[0]).toFixed(1));
+      const rec = { seat, name, modeLabel: expCfg.name, times, avg, diff51 };
+      saveLoc(LKEY_EXP, rec);
+      if (gasApiUrl) {
+        try { await fetch(gasApiUrl, { method:'POST', redirect:'follow', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ ...rec, mode:'experiment' }) }); } catch(_) {}
+      }
+      msg.className='feedback ok show'; msg.textContent=`✅ ${name} 的五次實驗數據（平均 ${avg} ${expCfg.unit_label}）已送出！`;
+    });
+
+    // --- MODE 2: Ordering Game (4 Stages) ---
+    const STAGES = UNIT_CONFIG.ordering_stages || [];
+    let ordIdx = 0, ordBanks = STAGES.map(s => shuffle(s.cards)), ordPlaced = STAGES.map(s => new Array(s.answer.length).fill(null));
+    let ordChecked = STAGES.map(() => false), ordFirst = STAGES.map(() => null), ordStart = Date.now();
+    function renderOrder() {
+      const st = STAGES[ordIdx]; if (!st) return;
+      const cmap = Object.fromEntries(st.cards.map(c => [c.id, c]));
+      document.getElementById('ordTabs').innerHTML = STAGES.map((s,i) => {
+        const icon = ordFirst[i]===true?'✅':(ordFirst[i]===false?'❌':(i===ordIdx?'🔵':'⚪'));
+        return `<button class="btn ${i===ordIdx?'pink':'outline'}" data-os="${i}" type="button" style="justify-content:space-between;"><span>${esc(s.shortName)}</span><span>${icon}</span></button>`;
+      }).join('');
+      document.querySelectorAll('[data-os]').forEach(b => b.addEventListener('click', () => { ordIdx = Number(b.dataset.os); renderOrder(); }));
+      document.getElementById('ordTitle').textContent = st.title;
+      document.getElementById('ordDesc').textContent = st.desc;
+      document.getElementById('ordTrap').textContent = st.trapNote || '';
+      const pl = ordPlaced[ordIdx], chk = ordChecked[ordIdx];
+      document.getElementById('ordSlots').innerHTML = pl.map((cid, i) => {
+        const c = cid ? cmap[cid] : null;
+        const cls = 'slot' + (c?' filled':'') + (chk?(cid===st.answer[i]?' ok':' err'):'');
+        return `${i>0?'<span style="color:var(--pink);font-weight:900;">➔</span>':''}<div class="${cls}" data-rm="${i}"><div style="font-size:0.7rem;color:var(--muted);">步驟 ${i+1}</div><div style="font-weight:800;font-size:0.84rem;">${c?esc(c.label):'點下方卡片'}</div></div>`;
+      }).join('');
+      document.querySelectorAll('[data-rm]').forEach(el => el.addEventListener('click', () => { pl[Number(el.dataset.rm)] = null; ordChecked[ordIdx] = false; renderOrder(); }));
+      const used = new Set(pl.filter(Boolean));
+      document.getElementById('ordBank').innerHTML = ordBanks[ordIdx].filter(c => !used.has(c.id)).map(c =>
+        `<button class="chip" data-add="${c.id}" type="button">${esc(c.label)}<div style="font-size:0.7rem;color:var(--muted);">${esc(c.sub||'')}</div></button>`
+      ).join('') || '<span style="color:var(--muted);font-size:0.82rem;">卡片已全部填入空格！</span>';
+      document.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', () => {
+        const ei = pl.indexOf(null); if (ei >= 0) { pl[ei] = b.dataset.add; ordChecked[ordIdx] = false; renderOrder(); }
+      }));
+      const fb = document.getElementById('ordFb');
+      if (chk) {
+        const ok = pl.every((id, i) => id === st.answer[i]);
+        fb.className = 'feedback show ' + (ok ? 'ok' : 'err');
+        fb.innerHTML = (ok ? '<strong>🎉 本關排序完全正確！</strong> ' : '<strong>❌ 部分順序有誤！</strong> ') + `<br/>💡 解析：${esc(st.explain)}`;
+      } else fb.className = 'feedback';
+      document.getElementById('ordNextBtn').style.display = (chk && ordIdx < STAGES.length - 1) ? 'inline-flex' : 'none';
+      document.getElementById('ordUploadBtn').style.display = ordFirst.every(v => v !== null) ? 'inline-flex' : 'none';
+    }
+    document.getElementById('ordCheckBtn').addEventListener('click', () => {
+      const st = STAGES[ordIdx], pl = ordPlaced[ordIdx];
+      if (pl.some(v => v === null)) { const fb=document.getElementById('ordFb'); fb.className='feedback show err'; fb.textContent='⚠️ 請將全部空格排滿再送出檢查！'; return; }
+      const ok = pl.every((id, i) => id === st.answer[i]);
+      ordChecked[ordIdx] = true;
+      if (ordFirst[ordIdx] === null) ordFirst[ordIdx] = ok;
+      renderOrder();
+    });
+    document.getElementById('ordClearBtn').addEventListener('click', () => { ordPlaced[ordIdx] = new Array(STAGES[ordIdx].answer.length).fill(null); ordChecked[ordIdx] = false; renderOrder(); });
+    document.getElementById('ordNextBtn').addEventListener('click', () => { if (ordIdx < STAGES.length - 1) { ordIdx++; renderOrder(); } });
+    document.getElementById('ordUploadBtn').addEventListener('click', async () => {
+      const name = document.getElementById('nameInput').value.trim(), seat = document.getElementById('seatInput').value.trim();
+      const fb = document.getElementById('ordFb');
+      if (!name) { fb.className='feedback show err'; fb.textContent='⚠️ 請先於上方輸入姓名！'; return; }
+      const results = ordFirst.map(Boolean), cc = results.filter(Boolean).length, acc = Math.round((cc / STAGES.length) * 100);
+      const mis = STAGES.filter((_,i)=>!results[i]).map(s=>s.shortName).join('、') || '✨ 全對';
+      const rec = { seat, name, results, correctCount: cc, accuracy: acc, durationSec: Math.floor((Date.now()-ordStart)/1000), misconception: mis };
+      saveLoc(LKEY_ORD, rec);
+      if (gasApiUrl) { try { await fetch(gasApiUrl, { method:'POST', redirect:'follow', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ type:'pathway', ...rec }) }); } catch(_) {} }
+      fb.className='feedback show ok'; fb.textContent=`🎉 ${name} 的排序測驗（${cc}/${STAGES.length} 題正確，${acc}%）已送出至全班看板！`;
+    });
+
+    // --- MODE 3: 8-Blank Labeling Quiz (With Wrong-Count Analytics) ---
+    const LCFG = UNIT_CONFIG.labeling_quiz || { title:'8 格填圖測驗', items:[] };
+    const LITEMS = LCFG.items || [];
+    const LMAP = Object.fromEntries(LITEMS.map(it => [it.id, it]));
+    let lblBank = shuffle(LITEMS), lblPlaced = new Array(LITEMS.length).fill(null), lblSel = 0, lblChecked = false, lblFirst = null, lblStart = Date.now();
+    document.getElementById('lblMainTitle').textContent = `🩻 ${LCFG.title}`;
+    document.getElementById('lblLeftTitle').textContent = LCFG.left_panel_title || '區塊一（①～③ ＋ ⑦）';
+    document.getElementById('lblRightTitle').textContent = LCFG.right_panel_title || '區塊二（④～⑥ ＋ ⑧）';
+
+    function renderLabelQuiz() {
+      const makeSlotHtml = idx => {
+        const it = LITEMS[idx]; if (!it) return '';
+        const pid = lblPlaced[idx], pObj = pid ? LMAP[pid] : null;
+        const ok = lblChecked && pid === it.id, err = lblChecked && pid !== it.id;
+        const cls = 'lbl-slot' + (pObj?' filled':'') + (idx===lblSel&&!lblChecked?' sel':'') + (ok?' ok':'') + (err?' err':'');
+        return `<div class="${cls}" data-ls="${idx}"><div><strong style="color:#5eead4;">${esc(it.num)}</strong> <span style="font-size:0.76rem;color:var(--muted);">(${esc(it.hint)})</span></div><div style="text-align:right;"><strong style="color:#fff;">${pObj?esc(pObj.label):'點擊填入'}</strong>${err?`<div style="font-size:0.7rem;color:#fde047;">正解：${esc(it.label)}</div>`:''}</div></div>`;
+      };
+      document.getElementById('lblLeftSlots').innerHTML = [0,1,2,6].map(makeSlotHtml).join('');
+      document.getElementById('lblRightSlots').innerHTML = [3,4,5,7].map(makeSlotHtml).join('');
+      document.querySelectorAll('[data-ls]').forEach(el => el.addEventListener('click', () => {
+        const i = Number(el.dataset.ls);
+        if (lblPlaced[i]) { lblPlaced[i] = null; lblSel = i; lblChecked = false; } else { lblSel = i; }
+        renderLabelQuiz();
+      }));
+      const used = new Set(lblPlaced.filter(Boolean));
+      document.getElementById('lblBank').innerHTML = lblBank.filter(it => !used.has(it.id)).map(it =>
+        `<button class="chip" data-lc="${it.id}" type="button">${esc(it.label)}</button>`
+      ).join('') || '<span style="color:var(--muted);font-size:0.82rem;">全部 8 張標籤已填入，請點「✅ 送出 8 格填圖批改」！</span>';
+      document.querySelectorAll('[data-lc]').forEach(b => b.addEventListener('click', () => {
+        const target = (lblSel >= 0 && !lblPlaced[lblSel]) ? lblSel : lblPlaced.indexOf(null);
+        if (target >= 0) { lblPlaced[target] = b.dataset.lc; lblChecked = false; const nx = lblPlaced.indexOf(null); lblSel = nx >= 0 ? nx : -1; renderLabelQuiz(); }
+      }));
+    }
+    document.getElementById('lblCheckBtn').addEventListener('click', () => {
+      const fb = document.getElementById('lblFb');
+      if (lblPlaced.some(v => v === null)) { fb.className='feedback show err'; fb.textContent='⚠️ 請將全部 8 格填完再批改！'; return; }
+      lblChecked = true;
+      const res = LITEMS.map((it, i) => lblPlaced[i] === it.id);
+      if (!lblFirst) lblFirst = res;
+      const cc = res.filter(Boolean).length, wc = res.length - cc;
+      const missed = LITEMS.filter((_,i)=>!res[i]).map(it=>it.short).join('、');
+      fb.className = 'feedback show ' + (wc === 0 ? 'ok' : 'err');
+      fb.innerHTML = wc === 0 ? '<strong>🎉 全部 8 格完全正確（100 分）！</strong> 請點擊送出匯入全班看板！' : `<strong>📋 批改完成：答對 ${cc}/8 格，錯 ${wc} 題（${esc(missed)}）</strong>，紅框處已顯示正確答案！`;
+      document.getElementById('lblUploadBtn').style.display = 'inline-flex';
+      renderLabelQuiz();
+    });
+    document.getElementById('lblClearBtn').addEventListener('click', () => { lblPlaced.fill(null); lblSel=0; lblChecked=false; lblFirst=null; document.getElementById('lblFb').className='feedback'; document.getElementById('lblUploadBtn').style.display='none'; renderLabelQuiz(); });
+    document.getElementById('lblUploadBtn').addEventListener('click', async () => {
+      const name = document.getElementById('nameInput').value.trim(), seat = document.getElementById('seatInput').value.trim();
+      const fb = document.getElementById('lblFb');
+      if (!name) { fb.className='feedback show err'; fb.textContent='⚠️ 請先於上方輸入姓名！'; return; }
+      const results = lblFirst.slice(0, 8), cc = results.filter(Boolean).length, wc = 8 - cc, score = Number(((cc/8)*100).toFixed(1));
+      const wrongSummary = wc ? '錯：' + LITEMS.filter((_,i)=>!results[i]).map(it=>it.short).join('、') : '✨ 8格全對';
+      const rec = { seat, name, results, correctCount: cc, wrongCount: wc, score, durationSec: Math.floor((Date.now()-lblStart)/1000), wrongSummary };
+      saveLoc(LKEY_LBL, rec);
+      if (gasApiUrl) { try { await fetch(gasApiUrl, { method:'POST', redirect:'follow', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ type:'labeling', ...rec }) }); } catch(_) {} }
+      fb.className='feedback show ok'; fb.textContent=`🎉 ${name} 的填圖成績（答對 ${cc}/8、錯 ${wc} 題）已計入全班錯題人數統計！`;
+    });
+
+    // --- Unified Class Dashboard Modal ---
+    async function syncCloud() {
+      if (!gasApiUrl) { renderDash(); return; }
+      try {
+        const sep = gasApiUrl.includes('?') ? '&' : '?';
+        const d = await (await fetch(`${gasApiUrl}${sep}type=admin_summary&_t=${Date.now()}`, { redirect:'follow' })).json();
+        if (d.ok) cloudData = d;
+      } catch(_) {}
+      renderDash();
+    }
+    const getList = (key, locKey) => (cloudData[key] && cloudData[key].records && cloudData[key].records.length) ? cloudData[key].records : getLoc(locKey);
+    function renderDash() {
+      document.querySelectorAll('#dashTabs button').forEach(b => b.className = 'btn ' + (b.dataset.dt===dashTab?'primary':'outline'));
+      const box = document.getElementById('dashContent');
+      if (dashTab === 'label') {
+        const list = getList('labeling', LKEY_LBL), n = list.length;
+        const wc = [0,0,0,0,0,0,0,0], wNames = [[],[],[],[],[],[],[],[]];
+        list.forEach(r => (r.results||[]).slice(0,8).forEach((ok,i)=>{ if(!ok){ wc[i]++; wNames[i].push(r.name); } }));
+        const ranked = LITEMS.map((it,i)=>({ it, w:wc[i], pct:n?Math.round((wc[i]/n)*100):0, names:wNames[i] })).sort((a,b)=>b.w-a.w);
+        box.innerHTML = `<div class="grid-4"><div class="kpi"><div>作答人數</div><div class="k-v" style="color:var(--teal);">${n} 人</div></div><div class="kpi"><div>平均得分</div><div class="k-v" style="color:var(--green);">${n?(list.reduce((a,r)=>a+Number(r.score||0),0)/n).toFixed(1):'--'} 分</div></div><div class="kpi"><div>🚨 錯題最多</div><div class="k-v" style="color:#ff7b93;font-size:1rem;">${ranked[0]&&ranked[0].w>0?`${ranked[0].it.short}(錯${ranked[0].w}人)`:'無錯題'}</div></div><div class="kpi"><div>8 格全對</div><div class="k-v">${list.filter(r=>r.wrongCount===0).length} 人</div></div></div>` +
+          `<div class="grid-2">${ranked.map(x=>`<div style="background:rgba(30,41,59,0.85);border-left:4px solid ${x.pct>=30?'#ff3b5c':(x.pct>=15?'#facc15':'#4ade80')};border-radius:9px;padding:8px 10px;font-size:0.82rem;"><div style="display:flex;justify-content:space-between;"><strong>${esc(x.it.short)}</strong><strong>錯 ${x.w} 人 (${x.pct}%)</strong></div><div style="font-size:0.74rem;color:var(--muted);margin-top:3px;">答錯名單：${x.names.length?esc(x.names.join('、')):'全員答對！'}</div></div>`).join('')}</div>` +
+          (n ? `<table><thead><tr><th>座號</th><th>姓名</th>${LITEMS.map(it=>`<th>${it.num}</th>`).join('')}<th>錯題數</th><th>得分</th></tr></thead><tbody>${list.map(r=>`<tr><td>${esc(r.seat)}</td><td>${esc(r.name)}</td>${(r.results||[]).slice(0,8).map(ok=>`<td>${ok?'✅':'❌'}</td>`).join('')}<td style="color:#ff7b93;font-weight:800;">錯${r.wrongCount}題</td><td>${r.score}</td></tr>`).join('')}</tbody></table>` : '');
+      } else if (dashTab === 'order') {
+        const list = getList('pathway', LKEY_ORD), n = list.length;
+        box.innerHTML = n ? `<table><thead><tr><th>座號</th><th>姓名</th>${STAGES.map(s=>`<th>${esc(s.shortName)}</th>`).join('')}<th>正確率</th><th>診斷</th></tr></thead><tbody>${list.map(r=>`<tr><td>${esc(r.seat)}</td><td>${esc(r.name)}</td>${(r.results||[]).map(ok=>`<td>${ok?'✅':'❌'}</td>`).join('')}<td style="color:var(--pink);font-weight:800;">${r.accuracy}%</td><td>${esc(r.misconception)}</td></tr>`).join('')}</tbody></table>` : '<p style="text-align:center;color:var(--muted);padding:20px;">尚無排序測驗紀錄，可點上方「🧪 預覽 20 人示範數據」。</p>';
+      } else {
+        const list = getList('experiment', LKEY_EXP), n = list.length;
+        box.innerHTML = n ? `<table><thead><tr><th>座號</th><th>姓名</th><th>第1次</th><th>第2次</th><th>第3次</th><th>第4次</th><th>第5次</th><th>平均</th><th>第5-第1</th></tr></thead><tbody>${list.map(r=>`<tr><td>${esc(r.seat)}</td><td>${esc(r.name)}</td>${(r.times||[]).map(t=>`<td>${t}</td>`).join('')}<td style="color:var(--green);font-weight:800;">${r.avg}</td><td>${r.diff51}</td></tr>`).join('')}</tbody></table>` : '<p style="text-align:center;color:var(--muted);padding:20px;">尚無實驗數據。</p>';
+      }
+    }
+
+    function openDash(t) { dashTab = t || dashTab; document.getElementById('dashModal').classList.add('open'); syncCloud(); }
+    document.getElementById('openDashBtn').addEventListener('click', () => openDash());
+    document.getElementById('ordOpenDashBtn').addEventListener('click', () => openDash('order'));
+    document.getElementById('lblOpenDashBtn').addEventListener('click', () => openDash('label'));
+    document.getElementById('closeDashBtn').addEventListener('click', () => document.getElementById('dashModal').classList.remove('open'));
+    document.querySelectorAll('#dashTabs button').forEach(b => b.addEventListener('click', () => { dashTab = b.dataset.dt; renderDash(); }));
+    document.getElementById('dashRefreshBtn').addEventListener('click', syncCloud);
+    document.getElementById('dashDemoBtn').addEventListener('click', () => {
+      const names = ['陳品睿','林宥廷','黃語彤','張子軒','李品妍','王冠宇','吳思妤','劉承翰','蔡宜臻','楊柏翰','許芷晴','鄭宇辰','謝心語','郭秉宸','曾詠晴','洪楷翔','邱沛珊','周彥廷','徐子晴','孫浩宇'];
+      cloudData.labeling.records = names.map((nm,i)=>{ const r=[i%10!==0,i%7!==1,i%5!==2,i%4!==0,i%3!==1,i%3!==2,i%4!==1,i%4!==1]; const cc=r.filter(Boolean).length; return { seat:`${i+1}號`, name:nm, results:r, correctCount:cc, wrongCount:8-cc, score:Number(((cc/8)*100).toFixed(1)) }; });
+      cloudData.pathway.records = names.map((nm,i)=>{ const r=[i%6!==0,i%8!==1,i%4!==2,i%3!==0]; const r3=r.slice(0,3); const cc=r3.filter(Boolean).length; return { seat:`${i+1}號`, name:nm, results:r3, correctCount:cc, accuracy:Math.round((cc/3)*100), misconception:cc===4?'✨全對':'部分順序有誤' }; });
+      cloudData.experiment.records = names.map((nm,i)=>{ const sv=expCfg.sample_values||[240,225,212,200,190]; const ts=sv.map(v=>Math.round(v+(i%5)*6)); const avg=Number((ts.reduce((a,b)=>a+b,0)/5).toFixed(1)); return { seat:`${i+1}號`, name:nm, times:ts, avg, diff51:ts[4]-ts[0] }; });
+      renderDash();
+    });
+    document.getElementById('dashCsvBtn').addEventListener('click', () => {
+      const list = getList('labeling', LKEY_LBL); if (!list.length) return;
+      const wc = [0,0,0,0,0,0,0,0]; list.forEach(r => (r.results||[]).slice(0,8).forEach((ok,i)=>{ if(!ok) wc[i]++; }));
+      const rows = ['題號部位,錯題人數,錯誤率(%)', ...LITEMS.map((it,i)=>`${it.short},${wc[i]},${((wc[i]/list.length)*100).toFixed(1)}%`), '', '座號,姓名,錯題數,得分', ...list.map(r=>`${r.seat},${r.name},${r.wrongCount},${r.score}`)];
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\uFEFF'+rows.join('\r\n')],{type:'text/csv;charset=utf-8;'})); a.download = `${UNIT_CONFIG.title}_錯題人數統計.csv`; a.click();
+    });
+
+    // Boot
+    const ps = new URLSearchParams(window.location.search);
+    if (ps.get('api') && ps.get('api').startsWith('https://script.google.com/')) { gasApiUrl = ps.get('api').trim(); localStorage.setItem(STORAGE_API, gasApiUrl); }
+    else gasApiUrl = (localStorage.getItem(STORAGE_API) || '').trim();
+    renderOrder(); renderLabelQuiz();
+    if (['exp','order','label'].includes(ps.get('mode'))) setMode(ps.get('mode'));
+  </script>
+</body>
+</html>
