@@ -228,4 +228,175 @@
     }
   };
 
+  // #57 laser-cutting: 雷射焦距功率速度切透模擬・Kerf 割縫補償卡榫緊配合・圖層加工順序與 PVC 防毒安全
+  E['laser-cutting'] = {
+    principle: 'CO₂ 雷射聚焦氣化（減材製造）：向量檔（SVG/DXF）切割、點陣圖（PNG）雕刻；先雕→內孔→外框防跑位；Kerf 補償達免膠緊配合；嚴禁切 PVC！',
+    formula: '切割能量密度 ∝ 功率 ÷ (速度 × 光斑面積) ｜ 緊配合補償 ＝ 實測板厚 ＋ Kerf（~0.15 mm）',
+    missions: [
+      '在「🔥 焦距・功率×速度切透」先調至失焦（±5 mm）觀察光斑變粗切不穿，再歸零對焦並調整功率 65%、速度 20 mm/s 找出剛好切透 3 mm 木板又低焦痕的黃金參數！',
+      '切換「🧩 Kerf 割縫補償與指接卡榫」：先將補償值設為 0.00 mm 觀察卡榫鬆垮脫落，再調至 0.15 mm 達成完美免膠緊配合（Press-fit）！',
+      '切換「🎨 加工順序與 PVC 毒材警報」：比較「先雕→內孔→外框 ✅」與「先切外框 ❌ 工件掉落歪斜」，再切換 PVC 塑膠體驗劇毒氯氣安全攔截！'
+    ],
+    modes: [
+      { id: 'cut',   label: '🔥 焦距・功率×速度切透' },
+      { id: 'kerf',  label: '🧩 Kerf 割縫與卡榫緊配合' },
+      { id: 'order', label: '🎨 圖層加工順序 & PVC安全' }
+    ],
+    controls: [
+      { id: 'power',  label: '雷射輸出功率 Power', type: 'range', min: 15, max: 100, step: 5, value: 65, unit: ' %', mode: 'cut' },
+      { id: 'speed',  label: '雷射頭移動速度 Speed', type: 'range', min: 10, max: 60, step: 5, value: 20, unit: ' mm/s', mode: 'cut' },
+      { id: 'defoc',  label: '對焦高度偏差（0 = 精準對焦！）', type: 'range', min: -6, max: 6, step: 1, value: 0, unit: ' mm', mode: 'cut' },
+      { id: 'kerf',   label: '雷射光束實測割縫 Kerf', type: 'range', min: 0.10, max: 0.25, step: 0.05, value: 0.15, unit: ' mm', mode: 'kerf' },
+      { id: 'comp',   label: '設計圖 Kerf 補償值', type: 'range', min: 0.00, max: 0.30, step: 0.05, value: 0.15, unit: ' mm', mode: 'kerf' },
+      { id: 'seqBad', label: '加工順序（0=先雕→內孔→外框✅｜1=誤先切外框❌）', type: 'range', min: 0, max: 1, step: 1, value: 0, unit: '', mode: 'order' },
+      { id: 'matId',  label: '測試板材（0=椴木✅｜1=壓克力✅｜2=PVC 🚫）', type: 'range', min: 0, max: 2, step: 1, value: 0, unit: '', mode: 'order' }
+    ],
+    init(st) { st.t = 0; },
+    update(dt, st) { st.t += dt; },
+    draw(c, W, H, st, p, HLP) {
+      HLP.clear(c); HLP.grid(c, 40);
+      const t = st.t;
+
+      if (p.mode === 'cut') {
+        const pwr = p.power, spd = p.speed, df = Math.abs(p.defoc);
+        const spot = 0.15 + df * 0.14; // mm
+        const energyIdx = (pwr / spd) / (1 + df * 0.45);
+        const depth = Math.min(3.0, Math.max(0.2, energyIdx * 1.15));
+        const thru = depth >= 2.95;
+        const scorch = Math.min(1, Math.max(0, (energyIdx - 3.2) * 0.22 + df * 0.12));
+
+        // Laser head + Focusing lens shifting vertically by defoc
+        const headX = 160 + ((t * spd * 3.5) % 440);
+        const lensY = 125 + p.defoc * 6;
+        c.fillStyle = '#475569'; c.fillRect(90, lensY - 48, 600, 12); // gantry rail
+        c.fillStyle = '#334155'; c.fillRect(headX - 24, lensY - 42, 48, 46);
+        c.fillStyle = '#38bdf8'; c.beginPath(); c.ellipse(headX, lensY + 4, 18, 6, 0, 0, Math.PI * 2); c.fill(); // ZnSe focus lens
+        HLP.text(c, 'CO₂ 聚焦透鏡', headX, lensY - 56, { size: 12, bold: true, align: 'center', color: '#7dd3fc' });
+
+        // 3mm Basswood board cross-section
+        const boardTop = 260, boardH = 96; // 96px = 3.0mm
+        c.fillStyle = '#b45309'; c.fillRect(110, boardTop, 560, boardH);
+        c.strokeStyle = '#fbbf24'; c.lineWidth = 2; c.strokeRect(110, boardTop, 560, boardH);
+        // Honeycomb bed underneath
+        c.fillStyle = '#1e293b'; c.fillRect(110, boardTop + boardH, 560, 26);
+        HLP.text(c, '3.0 mm 椴木夾板剖面（下方蜂巢工作網）', 390, boardTop + boardH + 46, { size: 12.5, bold: true, align: 'center', color: '#cbd5e1' });
+
+        // Laser converging beam cone from lens to focal point (boardTop + p.defoc*8)
+        const beamW = Math.max(2, spot * 16);
+        c.fillStyle = 'rgba(244,63,94,0.45)';
+        c.beginPath();
+        c.moveTo(headX - 14, lensY + 8); c.lineTo(headX + 14, lensY + 8);
+        c.lineTo(headX + beamW / 2, boardTop); c.lineTo(headX - beamW / 2, boardTop); c.closePath(); c.fill();
+
+        // Cut kerf trail behind headX
+        const cutPx = (depth / 3.0) * boardH;
+        c.fillStyle = scorch > 0.35 ? '#09090b' : '#451a03';
+        c.fillRect(160, boardTop, Math.max(0, headX - 160), cutPx);
+        // Bright glowing plasma spark at cut point
+        c.fillStyle = '#fef08a'; c.beginPath(); c.arc(headX, boardTop + Math.min(boardH, cutPx), 5 + Math.sin(t * 24) * 2, 0, Math.PI * 2); c.fill();
+
+        // Right telemetry summary card
+        HLP.rrect(c, 695, 76, 185, 290, 12, 'rgba(15,23,42,0.92)', thru ? '#4ade80' : '#fb7185', 1.8);
+        HLP.text(c, '📊 即時切割診斷', 787, 104, { size: 13.5, bold: true, align: 'center', color: '#fde047' });
+        HLP.text(c, `光斑寬度：${spot.toFixed(2)} mm`, 710, 142, { size: 12.5, color: df === 0 ? '#4ade80' : '#fb7185' });
+        HLP.text(c, `實測切深：${depth.toFixed(1)} / 3.0 mm`, 710, 174, { size: 12.5, bold: true, color: thru ? '#4ade80' : '#facc15' });
+        HLP.text(c, thru ? (scorch > 0.35 ? '⚠️ 切穿但焦黑過熱!' : '✅ 完美切穿潔淨!') : '❌ 未切穿！(降速/對焦)', 710, 212, { size: 12.5, bold: true, color: thru ? (scorch > 0.35 ? '#fb923c' : '#4ade80') : '#fb7185' });
+        HLP.text(c, df === 0 ? '🎯 焦距：精準合焦' : `⚠️ 失焦偏差 ${p.defoc} mm`, 710, 250, { size: 12, color: df === 0 ? '#7dd3fc' : '#fda4af' });
+        HLP.text(c, '💨 氣吹輔助：ON\n(壓制明火＋排煙)', 710, 300, { size: 12, color: '#86efac' });
+
+        HLP.badge(c, `🔥 CO₂ 雷切模擬：功率 ${pwr}% ｜ 速度 ${spd} mm/s ｜ 焦距偏差 ${p.defoc} mm`, 24, 24, 'rgba(234,88,12,0.28)', '#fed7aa');
+      } else if (p.mode === 'kerf') {
+        const k = p.kerf, comp = p.comp;
+        const diff = comp - k; // ~0 = perfect press-fit! <-0.04 loose, >+0.06 too tight!
+        const status = Math.abs(diff) <= 0.04 ? 'perfect' : (diff < -0.04 ? 'loose' : 'tight');
+
+        // Animate finger joint tab sliding into slot
+        const slide = Math.min(1, ((t * 0.45) % 1.4));
+        const gapPx = Math.max(0, -diff * 90);
+        const tabX = 240, slotX = 520 - slide * (status === 'tight' ? 115 : 175);
+
+        // Left Board with Finger Tab (凸榫)
+        c.fillStyle = '#b45309'; c.fillRect(110, 145, 190, 180);
+        c.fillStyle = '#d97706'; c.fillRect(300, 195 + gapPx / 2, 72, 80 - gapPx);
+        c.strokeStyle = '#fef08a'; c.lineWidth = 2; c.strokeRect(300, 195 + gapPx / 2, 72, 80 - gapPx);
+        HLP.text(c, '木板 A（凸榫）', 205, 235, { size: 14, bold: true, align: 'center', color: '#fff' });
+
+        // Right Board with Finger Slot (凹槽)
+        c.fillStyle = '#0369a1';
+        c.fillRect(slotX, 145, 190, 50);
+        c.fillRect(slotX + 72, 195, 118, 80);
+        c.fillRect(slotX, 275, 190, 50);
+        c.strokeStyle = '#7dd3fc'; c.lineWidth = 2;
+        c.strokeRect(slotX, 145, 190, 180);
+        HLP.text(c, '木板 B（凹槽）', slotX + 130, 235, { size: 14, bold: true, align: 'center', color: '#fff' });
+
+        // Fit Verdict Banner
+        const msg = status === 'perfect' ? '✅ 黃金免膠緊配合（Press-fit）！凸榫與凹槽絲滑緊咬不鬆脫！'
+          : status === 'loose' ? `❌ 補償不足（間隙 ${Math.abs(diff).toFixed(2)} mm）➔ 鬆垮搖晃一碰就散架！`
+          : `⚠️ 補償過度（干涉 +${diff.toFixed(2)} mm）➔ 卡太死硬敲容易把木板撐裂！`;
+        HLP.badge(c, msg, 40, 26, status === 'perfect' ? 'rgba(22,163,74,0.32)' : 'rgba(225,29,72,0.32)', status === 'perfect' ? '#86efac' : '#fda4af');
+        HLP.text(c, `實測割縫 Kerf ＝ ${k.toFixed(2)} mm ｜ 設計圖補償 ＝ ${comp.toFixed(2)} mm ｜ 淨配合差 ＝ ${(diff >= 0 ? '+' : '') + diff.toFixed(2)} mm`, 450, 385, { size: 14, bold: true, align: 'center', color: '#fde047' });
+      } else {
+        const badSeq = p.seqBad === 1, mat = p.matId;
+        if (mat === 2) {
+          // PVC EMERGENCY LOCKOUT SCREEN
+          c.fillStyle = 'rgba(159,18,57,0.45)'; c.fillRect(40, 60, W - 80, H - 100);
+          c.strokeStyle = '#fb7185'; c.lineWidth = 4; c.strokeRect(40, 60, W - 80, H - 100);
+          HLP.text(c, '🚨 絕對禁止切割 PVC（聚氯乙烯）緊急安全鎖定！', W / 2, 160, { size: 22, bold: true, align: 'center', color: '#fda4af' });
+          HLP.text(c, 'PVC 遇 CO₂ 雷射高溫瞬間分解【劇毒氯氣 Cl₂】與【鹽酸霧 HCl】！', W / 2, 220, { size: 16, bold: true, align: 'center', color: '#fef08a' });
+          HLP.text(c, '☠️ 嚴重危害師生呼吸道健康，並在一週內腐蝕整台雷切機金屬導軌與昂貴透鏡！', W / 2, 268, { size: 14.5, align: 'center', color: '#fecdd3' });
+          HLP.text(c, '✅ 請立即改用「0 = 椴木夾板」或「1 = 透明壓克力（PMMA）」再啟動加工！', W / 2, 326, { size: 15, bold: true, align: 'center', color: '#86efac' });
+          return;
+        }
+        const matCol = mat === 0 ? '#b45309' : 'rgba(56,189,248,0.28)';
+        const stepIdx = Math.floor((t * 0.65) % 3); // 0, 1, 2
+        // Base sheet
+        c.fillStyle = matCol; c.fillRect(150, 95, 600, 290);
+        c.strokeStyle = '#94a3b8'; c.lineWidth = 2; c.strokeRect(150, 95, 600, 290);
+        // Keychain piece (shifts & tilts if badSeq and outer cut happened first!)
+        const dropped = badSeq && stepIdx >= 1;
+        c.save();
+        c.translate(450 + (dropped ? 26 : 0), 240 + (dropped ? 18 : 0));
+        if (dropped) c.rotate(0.16);
+        HLP.rrect(c, -135, -75, 270, 150, 18, mat === 0 ? '#d97706' : 'rgba(125,211,252,0.35)', (badSeq || stepIdx === 2) ? '#ef4444' : 'rgba(239,68,68,0.35)', 3);
+        // Inner hanging hole
+        if ((!badSeq && stepIdx >= 1) || (badSeq && stepIdx >= 2)) {
+          c.fillStyle = '#091526'; c.beginPath(); c.arc(-96, 0, 14, 0, Math.PI * 2); c.fill();
+          c.strokeStyle = '#4ade80'; c.lineWidth = 2.5; c.stroke();
+        }
+        c.restore();
+        // Laser engraving text fixed in machine coordinates (if piece dropped, engraving misses!)
+        if ((!badSeq && stepIdx >= 0) || (badSeq && stepIdx >= 1)) {
+          HLP.text(c, '★ MAKER 2026 ★', 468, 240, { size: 20, bold: true, align: 'center', color: '#1e1b4b' });
+        }
+        const stageLbl = badSeq
+          ? ['❌ 錯誤第1步：先切紅線外框（木牌直接鬆脫掉落！）', '💥 錯誤第2步：掉落歪斜後才雕刻 ➔ 文字大偏移報銷！', '💥 錯誤第3步：內孔也整個歪掉！請務必把外框排最後！'][stepIdx]
+          : ['✅ 第1步（黑）：木板固定不動 ➔ 精準掃描雕刻文字！', '✅ 第2步（綠）：切割內部掛孔 ➔ 本體仍相連不掉落！', '✅ 第3步（紅）：最後一刀切斷外框 ➔ 完美精準零跑位！'][stepIdx];
+        HLP.badge(c, stageLbl, 36, 24, badSeq ? 'rgba(225,29,72,0.32)' : 'rgba(22,163,74,0.32)', badSeq ? '#fda4af' : '#86efac');
+      }
+    },
+    readouts(st, p) {
+      if (p.mode === 'cut') {
+        const df = Math.abs(p.defoc), eIdx = (p.power / p.speed) / (1 + df * 0.45), d = Math.min(3.0, Math.max(0.2, eIdx * 1.15));
+        return [
+          { label: '切割深度（3mm板）', value: `${d.toFixed(1)} / 3.0 mm`, color: d >= 2.95 ? '#4ade80' : '#fb7185' },
+          { label: '焦點光斑寬度', value: `${(0.15 + df * 0.14).toFixed(2)} mm`, color: df === 0 ? '#38bdf8' : '#fb7185' },
+          { label: '切透判定', value: d >= 2.95 ? '✅ 完全切透' : '❌ 未切穿', color: d >= 2.95 ? '#4ade80' : '#facc15' }
+        ];
+      }
+      if (p.mode === 'kerf') {
+        const diff = p.comp - p.kerf;
+        return [
+          { label: '實測割縫 Kerf', value: `${p.kerf.toFixed(2)} mm`, color: '#fb923c' },
+          { label: '設計補償值', value: `${p.comp.toFixed(2)} mm`, color: '#38bdf8' },
+          { label: '卡榫配合結果', value: Math.abs(diff) <= 0.04 ? '✅ 免膠緊配合' : (diff < 0 ? '❌ 鬆垮脫落' : '⚠️ 過緊難敲'), color: Math.abs(diff) <= 0.04 ? '#4ade80' : '#fb7185' }
+        ];
+      }
+      return [
+        { label: '材料安全檢測', value: p.matId === 2 ? '🚫 PVC 劇毒禁切!' : (p.matId === 0 ? '✅ 椴木夾板安全' : '✅ 壓克力 PMMA 安全'), color: p.matId === 2 ? '#ef4444' : '#4ade80' },
+        { label: '加工順序設定', value: p.seqBad === 0 ? '✅ 雕→內孔→外框' : '❌ 誤先切外框歪斜', color: p.seqBad === 0 ? '#4ade80' : '#fb7185' }
+      ];
+    }
+  };
+
 })(window.SIM_ENGINES);

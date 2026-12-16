@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>🔬 互動科學原理模擬實驗室（全學年 50 單元六冊大滿貫）｜自主學習數位教學島嶼</title>
+  <title>🔬 互動科學原理模擬實驗室（全學年 57 單元四大支柱）｜自主學習數位教學島嶼</title>
   <style>
     :root {
       --bg: #050a16;
@@ -221,10 +221,10 @@
       <a class="nav-pill" href="https://otterlin.github.io/bio7-srl-hub/">🧬 生物（34）</a>
       <a class="nav-pill" href="https://otterlin.github.io/phychem-srl-hub/">⚛️ 理化（16）</a>
       <a class="nav-pill" href="https://otterlin.github.io/earth-srl-hub/">🌍 地球科學（5）</a>
-      <a class="nav-pill" href="https://otterlin.github.io/maker-srl-hub/">🛠️ 創客課程（1）</a>
-      <a class="nav-pill active" href="./">🔬 原理模擬（56單元）</a>
-      <a class="nav-pill" href="https://otterlin.github.io/phychem-srl-hub/slides/">🖥️ 互動簡報（56單元）</a>
-      <a class="nav-pill" href="https://otterlin.github.io/bio7-srl-hub/omr-scanner/">📷 56單元 OMR診斷</a>
+      <a class="nav-pill" href="https://otterlin.github.io/maker-srl-hub/">🛠️ 創客課程（2）</a>
+      <a class="nav-pill active" href="./">🔬 原理模擬（57單元）</a>
+      <a class="nav-pill" href="https://otterlin.github.io/phychem-srl-hub/slides/">🖥️ 互動簡報（57單元）</a>
+      <a class="nav-pill" href="https://otterlin.github.io/bio7-srl-hub/omr-scanner/">📷 57單元 OMR診斷</a>
     </div>
     <button class="btn btn-outline" id="btnFs" type="button">🖥️ 投影全螢幕模式</button>
   </nav>
@@ -233,13 +233,13 @@
     <!-- Left Sidebar: 45-Unit Directory -->
     <aside class="sidebar">
       <div class="sb-head">
-        <span>📚 全站 56 單元模擬清單</span>
-        <span style="font-size:0.74rem; color:var(--green);" id="sbCount">56 / 56</span>
+        <span>📚 全站 57 單元模擬清單</span>
+        <span style="font-size:0.74rem; color:var(--green);" id="sbCount">57 / 57</span>
       </div>
-      <input class="sb-search" id="sbSearch" type="search" placeholder="🔍 搜尋單元、原理或關鍵字（如 3D列印、Onshape、浮力、板塊）..." />
+      <input class="sb-search" id="sbSearch" type="search" placeholder="🔍 搜尋單元、原理或關鍵字（如 雷射切割、3D列印、割縫、浮力）..." />
       <div class="sb-filters" id="sbFilters">
-        <button class="sbf active" data-g="all" type="button">全部(56)</button>
-        <button class="sbf" data-g="maker" type="button">🛠️ 創客(1)</button>
+        <button class="sbf active" data-g="all" type="button">全部(57)</button>
+        <button class="sbf" data-g="maker" type="button">🛠️ 創客(2)</button>
         <button class="sbf" data-g="g8a" type="button">📘 八上理化(6)</button>
         <button class="sbf" data-g="g8b" type="button">🧪 八下理化(5)</button>
         <button class="sbf" data-g="g9a" type="button">⚡ 九上理化(3)</button>
@@ -353,9 +353,11 @@ window.SIM_CATALOG = [
   { id: 55, slug: 'climate-sustain',  g: 'earth9', chap: '翰林九下 Ch4', title: '🌍 全球氣候變遷、聖嬰現象與永續發展',
     lab: 'https://otterlin.github.io/earth-srl-hub/climate-sustain-lab/', hub: 'https://otterlin.github.io/earth-srl-hub/climate-sustain-lesson-hub/' },
 
-  // 創客與生活科技專題 (Maker Series, 1 unit)
+  // 創客與生活科技專題 (Maker Series, 2 units)
   { id: 56, slug: '3d-printing',      g: 'maker',  chap: '創客專題 01',  title: '🛠️ 3D 列印（Onshape・切片・FDM 與光固化）',
     lab: 'https://otterlin.github.io/maker-srl-hub/3d-printing-lab/', hub: 'https://otterlin.github.io/maker-srl-hub/3d-printing-lesson-hub/' },
+  { id: 57, slug: 'laser-cutting',    g: 'maker',  chap: '創客專題 02',  title: '🔥 雷射切割設計（2D 向量・焦距・Kerf 割縫與卡榫）',
+    lab: 'https://otterlin.github.io/maker-srl-hub/laser-cutting-lab/', hub: 'https://otterlin.github.io/maker-srl-hub/laser-cutting-lesson-hub/' },
 
   // 七上生物 (Vol.1, 15 units)
   { id: 31, slug: 'sci-method',        g: 'g7a', chap: '翰林七上 Ch1', title: '🔬 生命現象、科學方法與顯微鏡操作',
