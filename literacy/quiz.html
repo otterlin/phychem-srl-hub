@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>線上素養題 ＆ 40 題會考模擬測驗｜國中自然自主學習島嶼</title>
+<style>
+  :root {
+    --ink: #0f172a; --muted: #64748b; --blue: #2563eb; --amber: #d97706;
+    --green: #16a34a; --red: #dc2626; --purple: #7c3aed;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif;
+    background: #f1f5f9; color: var(--ink); line-height: 1.55;
+  }
+  #island-return-nav {
+    position: sticky; top: 0; z-index: 9999;
+    background: rgba(15,23,42,0.96); backdrop-filter: blur(8px);
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+    padding: 8px 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px;
+  }
+  #island-return-nav a {
+    color: #e2e8f0; text-decoration: none; padding: 5px 10px; border-radius: 999px;
+    background: rgba(255,255,255,0.08); font-weight: 600;
+  }
+  #island-return-nav a:hover { background: rgba(255,255,255,0.2); color: #fff; }
+  #island-return-nav a.active { background: linear-gradient(135deg,#f59e0b,#ea580c); color: #fff; }
+
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 16px 14px 48px; }
+  .exam-header {
+    background: linear-gradient(135deg,#0f172a,#1e3a8a); color: #fff; border-radius: 16px;
+    padding: 20px; margin-bottom: 14px; box-shadow: 0 6px 20px rgba(15,23,42,0.15);
+  }
+  .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .badge { padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: rgba(255,255,255,0.16); color: #fff; }
+  .badge-amber { background: #f59e0b; color: #fff; }
+  .exam-header h1 { margin: 4px 0 6px; font-size: clamp(20px, 3.2vw, 28px); }
+  .exam-meta { font-size: 13.5px; color: #cbd5e1; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+
+  .sticky-bar {
+    position: sticky; top: 44px; z-index: 900; background: #fff; border: 1px solid #cbd5e1;
+    border-radius: 12px; padding: 10px 14px; margin-bottom: 14px;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    box-shadow: 0 4px 14px rgba(15,23,42,0.08);
+  }
+  .stu-field { display: flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 700; }
+  .stu-field input {
+    padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 13px; font-family: inherit;
+  }
+  .timer-pill {
+    margin-left: auto; background: #0f172a; color: #fde68a; padding: 6px 12px;
+    border-radius: 999px; font-weight: 800; font-variant-numeric: tabular-nums; font-size: 14px;
+  }
+  .btn {
+    display: inline-flex; align-items: center; gap: 5px; padding: 8px 14px; border: none;
+    border-radius: 9px; font-weight: 700; font-size: 13.5px; cursor: pointer; text-decoration: none;
+  }
+  .btn-blue { background: #2563eb; color: #fff; }
+  .btn-green { background: #16a34a; color: #fff; }
+  .btn-amber { background: #d97706; color: #fff; }
+  .btn-soft { background: #e2e8f0; color: #0f172a; }
+
+  .palette-box {
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 14px; margin-bottom: 14px;
+  }
+  .palette-grid { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .p-dot {
+    width: 34px; height: 30px; border-radius: 7px; border: 1px solid #cbd5e1; background: #f8fafc;
+    font-size: 12px; font-weight: 700; cursor: pointer; color: #334155;
+  }
+  .p-dot.lit { border-color: #f59e0b; background: #fffbeb; }
+  .p-dot.answered { background: #2563eb; color: #fff; border-color: #2563eb; }
+  .p-dot.correct { background: #16a34a; color: #fff; border-color: #16a34a; }
+  .p-dot.wrong { background: #dc2626; color: #fff; border-color: #dc2626; }
+
+  .sec-banner {
+    background: #1e3a8a; color: #fff; padding: 10px 14px; border-radius: 10px;
+    font-weight: 800; font-size: 15px; margin: 18px 0 12px;
+  }
+  .sec-banner.amber { background: linear-gradient(135deg,#b45309,#d97706); }
+
+  .scenario-card {
+    background: #eff6ff; border: 1px solid #93c5fd; border-left: 5px solid #2563eb;
+    border-radius: 12px; padding: 14px 16px; margin: 14px 0 10px;
+  }
+  .scenario-title { font-size: 16px; font-weight: 800; color: #1e3a8a; margin-bottom: 6px; }
+  .passage { font-size: 14.5px; color: #1e293b; margin: 0 0 10px; text-align: justify; }
+  .data-table { width: 100%; border-collapse: collapse; background: #fff; font-size: 13px; border-radius: 8px; overflow: hidden; }
+  .data-table th { background: #1e293b; color: #fff; padding: 7px 8px; text-align: left; }
+  .data-table td { border: 1px solid #cbd5e1; padding: 6px 8px; }
+  .table-cap { font-size: 12.5px; font-weight: 700; color: #334155; margin-bottom: 4px; }
+
+  .q-card {
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 16px;
+    margin-bottom: 10px; scroll-margin-top: 120px;
+  }
+  .q-card.is-wrong { border-color: #fca5a5; background: #fef2f2; }
+  .q-card.is-right { border-color: #86efac; }
+  .q-head { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; margin-bottom: 8px; }
+  .q-no { font-weight: 800; color: #1e3a8a; font-size: 15.5px; }
+  .pisa-pill { font-size: 11.5px; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: #e0e7ff; color: #3730a3; }
+  .q-stem { font-weight: 700; font-size: 15px; color: #0f172a; margin-bottom: 10px; }
+
+  .opt-list { display: grid; gap: 7px; }
+  .opt-btn {
+    display: flex; align-items: flex-start; gap: 9px; text-align: left; width: 100%;
+    padding: 10px 12px; border-radius: 9px; border: 1.5px solid #cbd5e1; background: #f8fafc;
+    cursor: pointer; font-size: 14px; font-family: inherit; color: #0f172a; transition: 0.12s;
+  }
+  .opt-btn:hover { border-color: #2563eb; background: #eff6ff; }
+  .opt-btn.selected { border-color: #2563eb; background: #dbeafe; font-weight: 700; }
+  .opt-btn.correct-ans { border-color: #16a34a; background: #dcfce7; font-weight: 700; }
+  .opt-btn.wrong-ans { border-color: #dc2626; background: #fee2e2; }
+  .opt-letter {
+    flex: 0 0 24px; height: 24px; border-radius: 50%; background: #e2e8f0; color: #0f172a;
+    display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12.5px;
+  }
+  .opt-btn.selected .opt-letter { background: #2563eb; color: #fff; }
+  .opt-btn.correct-ans .opt-letter { background: #16a34a; color: #fff; }
+  .opt-btn.wrong-ans .opt-letter { background: #dc2626; color: #fff; }
+
+  .explain-box {
+    display: none; margin-top: 10px; padding: 10px 12px; border-radius: 8px;
+    background: #f8fafc; border-left: 4px solid #16a34a; font-size: 13.5px; color: #1e293b;
+  }
+  .explain-box.show { display: block; }
+
+  .open-card {
+    background: #fff; border: 1.5px solid #94a3b8; border-radius: 12px; padding: 16px; margin-top: 14px;
+  }
+  .open-card textarea {
+    width: 100%; min-height: 95px; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1;
+    font-family: inherit; font-size: 14px; margin-top: 8px;
+  }
+  .rubric-reveal {
+    display: none; margin-top: 12px; background: #f0fdf4; border: 1px solid #86efac; border-radius: 10px; padding: 12px; font-size: 13.5px;
+  }
+  .rubric-reveal.show { display: block; }
+
+  .result-panel {
+    display: none; background: #fff; border: 2px solid #2563eb; border-radius: 16px;
+    padding: 20px; margin-bottom: 16px; box-shadow: 0 8px 28px rgba(37,99,235,0.14);
+  }
+  .result-panel.show { display: block; }
+  .score-hero { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-bottom: 14px; }
+  .score-circle {
+    width: 112px; height: 112px; border-radius: 50%; background: linear-gradient(135deg,#2563eb,#4f46e5);
+    color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 800;
+  }
+  .score-circle big { font-size: 30px; line-height: 1.1; }
+  .grade-badge {
+    display: inline-block; padding: 4px 14px; border-radius: 999px; font-size: 18px; font-weight: 900;
+    background: #fef3c7; color: #92400e; border: 2px solid #f59e0b;
+  }
+  .pisa-bars { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin: 12px 0; }
+  .pisa-bar-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; }
+  .bar-track { height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 6px; }
+  .bar-fill { height: 100%; border-radius: 999px; transition: width 0.4s; }
+
+  footer { background: #0f172a; color: #cbd5e1; text-align: center; padding: 18px 14px; font-size: 13px; margin-top: 30px; }
+  footer a { color: #93c5fd; }
+  @media print {
+    #island-return-nav, .sticky-bar, .palette-box, .no-print { display: none !important; }
+    body { background: #fff; }
+  }
+</style>
+</head>
+<body>
+
+<nav id="island-return-nav">
+  <a href="https://otterlin.github.io/bio7-srl-hub/">🧬 生物入口</a>
+  <a href="https://otterlin.github.io/phychem-srl-hub/">⚗️ 理化入口</a>
+  <a href="https://otterlin.github.io/earth-srl-hub/">🌍 地科入口</a>
+  <a href="https://otterlin.github.io/maker-srl-hub/">🛠️ 創客入口</a>
+  <a href="./index.html">⬅️ 回素養＆模擬試卷館</a>
+  <a class="active" href="#">✍️ 線上作答系統</a>
+  <a href="./omr.html">📷 7-Bit OMR 讀卡</a>
+</nav>
+
+<div class="wrap">
+  <div id="examHeader" class="exam-header">
+    <div class="badges" id="headerBadges"></div>
+    <h1 id="examTitle">載入試題中…</h1>
+    <div class="exam-meta" id="examMeta"></div>
+  </div>
+
+  <!-- Result Panel (hidden until submit) -->
+  <section id="resultPanel" class="result-panel">
+    <div class="score-hero">
+      <div class="score-circle">
+        <big id="resScore">0</big>
+        <span>分</span>
+      </div>
+      <div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span class="grade-badge" id="resGrade">會考等級：--</span>
+          <span id="resCorrect" style="font-size:16px;font-weight:800;"></span>
+        </div>
+        <div id="resUploadMsg" style="font-size:13.5px;margin-top:6px;font-weight:700;color:#2563eb;"></div>
+        <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
+          <button class="btn btn-soft" onclick="filterWrongOnly(true)">🔎 只看錯題解析</button>
+          <button class="btn btn-soft" onclick="filterWrongOnly(false)">📋 顯示全部題目</button>
+          <button class="btn btn-amber" onclick="resetExam()">🔄 重新作答</button>
+          <button class="btn btn-soft" onclick="window.print()">🖨️ 列印成績解析</button>
+        </div>
+      </div>
+    </div>
+    <div class="pisa-bars" id="pisaBars"></div>
+  </section>
+
+  <!-- Sticky Student Info & Controls -->
+  <div class="sticky-bar no-print">
+    <div class="stu-field">班級 <input id="stuClass" size="7" placeholder="例: 801"></div>
+    <div class="stu-field">座號 <input id="stuSeat" size="4" placeholder="01"></div>
+    <div class="stu-field">姓名 <input id="stuName" size="8" placeholder="請輸入姓名"></div>
+    <span id="progressText" style="font-size:13px;font-weight:700;color:#475569;">已答 0 / 0 題</span>
+    <span class="timer-pill" id="timerPill">⏱️ 00:00</span>
+    <button class="btn btn-green" id="submitBtn" onclick="submitExam()">✅ 交卷批改與診斷</button>
+  </div>
+
+  <!-- Question Navigator -->
+  <div class="palette-box no-print">
+    <div style="font-size:13px;font-weight:700;color:#334155;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+      <span>題號快速跳轉（黃框為 PISA 素養題組）</span>
+      <span id="pdfLinksBox"></span>
+    </div>
+    <div id="paletteGrid" class="palette-grid"></div>
+  </div>
+
+  <!-- Exam Body -->
+  <div id="examBody"></div>
+</div>
+
+<footer>
+  作者：臺中市大雅國中林永祥老師｜信箱：<a href="mailto:9502@tyjh.tc.edu.tw">9502@tyjh.tc.edu.tw</a><br>
+  國中自然自主學習島嶼｜108 課綱 PISA 素養評量與翰林 33 大章節 40 題會考模擬系統
+</footer>
+
+<script>
+const GAS_KEY = 'srl_literacy_gas_url';
+const LETTERS = ['A', 'B', 'C', 'D'];
+const PISA_LABEL = {
+  EP: 'EP 科學解釋現象',
+  ID: 'ID 數據證據判讀',
+  ED: 'ED 探究變因評析'
+};
+
+let MODE = 'unit';
+let ITEM_ID = '';
+let EXAM = null;       // Normalized exam structure
+let USER_ANS = {};     // qNo -> 'A'|'B'|'C'|'D'
+let SUBMITTED = false;
+let TIMER_SEC = 600;
+let TIMER_HANDLE = null;
+
+function esc(s) {
+  return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function getGasUrl() {
+  const sp = new URLSearchParams(location.search);
+  const fromUrl = sp.get('api');
+  if (fromUrl) { localStorage.setItem(GAS_KEY, fromUrl); return fromUrl; }
+  return localStorage.getItem(GAS_KEY) || '';
+}
+
+function renderDataTable(dt) {
+  if (!dt || !dt.headers) return '';
+  const ths = dt.headers.map(h => `<th>${esc(h)}</th>`).join('');
+  const trs = dt.rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+  return `
+    ${dt.caption ? `<div class="table-cap">${esc(dt.caption)}</div>` : ''}
+    <div style="overflow-x:auto;"><table class="data-table"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table></div>
+  `;
+}
+
+function renderQuestionCard(q) {
+  const optsHtml = q.options.map((opt, idx) => {
+    const L = LETTERS[idx];
+    return `
+      <button type="button" class="opt-btn" id="opt-${q.no}-${L}" onclick="pickAnswer(${q.no}, '${L}')">
+        <span class="opt-letter">${L}</span>
+        <span>${esc(opt)}</span>
+      </button>
+    `;
+  }).join('');
+  const tagText = PISA_LABEL[q.pisa] || q.pisa;
+  return `
+    <div class="q-card" id="qcard-${q.no}">
+      <div class="q-head">
+        <span class="q-no">第 ${String(q.no).padStart(2,'0')} 題</span>
+        <span class="pisa-pill">${esc(tagText)}${q.perfCode ? '・' + esc(q.perfCode) : ''}</span>
+        ${q.concept_tag ? `<span style="font-size:12px;color:#64748b;">${esc(q.concept_tag)}</span>` : ''}
+      </div>
+      <div class="q-stem">${esc(q.stem)}</div>
+      <div class="opt-list">${optsHtml}</div>
+      <div class="explain-box" id="exp-${q.no}">
+        <b>正確答案：(${q.answer})</b>｜${esc(q.explain)}
+      </div>
+    </div>
+  `;
+}
+
+function pickAnswer(qNo, letter) {
+  if (SUBMITTED) return;
+  USER_ANS[qNo] = letter;
+  LETTERS.forEach(L => {
+    const el = document.getElementById(`opt-${qNo}-${L}`);
+    if (el) el.classList.toggle('selected', L === letter);
+  });
+  const dot = document.getElementById(`pdot-${qNo}`);
+  if (dot) dot.classList.add('answered');
+  updateProgress();
+}
+
+function updateProgress() {
+  const n = Object.keys(USER_ANS).length;
+  const tot = EXAM ? EXAM.questions.length : 0;
+  document.getElementById('progressText').textContent = `已答 ${n} / ${tot} 題`;
+}
+
+function startTimer(minutes) {
+  if (TIMER_HANDLE) clearInterval(TIMER_HANDLE);
+  TIMER_SEC = minutes * 60;
+  const tick = () => {
+    const m = Math.floor(TIMER_SEC / 60);
+    const s = TIMER_SEC % 60;
+    document.getElementById('timerPill').textContent = `⏱️ ${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    if (TIMER_SEC > 0 && !SUBMITTED) TIMER_SEC--;
+  };
+  tick();
+  TIMER_HANDLE = setInterval(tick, 1000);
+}
+
+function calcCapGrade(pct) {
+  if (pct >= 93) return 'A++ (精熟頂標)';
+  if (pct >= 85) return 'A+ (精熟高標)';
+  if (pct >= 77) return 'A (精熟)';
+  if (pct >= 67) return 'B++ (基礎高標)';
+  if (pct >= 57) return 'B+ (基礎中上)';
+  if (pct >= 40) return 'B (基礎)';
+  return 'C (待加強)';
+}
+
+function shortGrade(pct) {
+  if (pct >= 93) return 'A++';
+  if (pct >= 85) return 'A+';
+  if (pct >= 77) return 'A';
+  if (pct >= 67) return 'B++';
+  if (pct >= 57) return 'B+';
+  if (pct >= 40) return 'B';
+  return 'C';
+}
+
+async function submitExam() {
+  if (!EXAM || SUBMITTED) return;
+  const total = EXAM.questions.length;
+  const answered = Object.keys(USER_ANS).length;
+  if (answered < total) {
+    if (!confirm(`您尚有 ${total - answered} 題未作答，確定要直接交卷批改嗎？`)) return;
+  }
+  SUBMITTED = true;
+  if (TIMER_HANDLE) clearInterval(TIMER_HANDLE);
+  document.getElementById('submitBtn').disabled = true;
+
+  let correct = 0;
+  const pisaStat = { EP: { ok: 0, tot: 0 }, ID: { ok: 0, tot: 0 }, ED: { ok: 0, tot: 0 } };
+  const stuAnsArr = [];
+  const keyArr = [];
+  const pisaArr = [];
+
+  EXAM.questions.forEach(q => {
+    const pick = USER_ANS[q.no] || '';
+    const isHit = (pick === q.answer);
+    if (isHit) correct++;
+    stuAnsArr.push(pick);
+    keyArr.push(q.answer);
+    pisaArr.push(q.pisa);
+
+    if (pisaStat[q.pisa]) {
+      pisaStat[q.pisa].tot++;
+      if (isHit) pisaStat[q.pisa].ok++;
+    }
+
+    const card = document.getElementById(`qcard-${q.no}`);
+    if (card) card.classList.add(isHit ? 'is-right' : 'is-wrong');
+    const dot = document.getElementById(`pdot-${q.no}`);
+    if (dot) {
+      dot.classList.remove('answered');
+      dot.classList.add(isHit ? 'correct' : 'wrong');
+    }
+    const corrBtn = document.getElementById(`opt-${q.no}-${q.answer}`);
+    if (corrBtn) corrBtn.classList.add('correct-ans');
+    if (pick && !isHit) {
+      const wrongBtn = document.getElementById(`opt-${q.no}-${pick}`);
+      if (wrongBtn) wrongBtn.classList.add('wrong-ans');
+    }
+    const exp = document.getElementById(`exp-${q.no}`);
+    if (exp) exp.classList.add('show');
+  });
+
+  // Reveal open question rubric if unit mode
+  const rub = document.getElementById('rubricReveal');
+  if (rub) rub.classList.add('show');
+
+  const score = Math.round((correct / total) * 1000) / 10;
+  document.getElementById('resScore').textContent = score;
+  document.getElementById('resGrade').textContent = '會考等級：' + calcCapGrade(score);
+  document.getElementById('resCorrect').textContent = `答對 ${correct} / ${total} 題`;
+
+  // Render PISA 3-dimension diagnostic bars
+  const colors = { EP: '#2563eb', ID: '#d97706', ED: '#7c3aed' };
+  const epPct = pisaStat.EP.tot ? Math.round((pisaStat.EP.ok / pisaStat.EP.tot) * 100) : 0;
+  const idPct = pisaStat.ID.tot ? Math.round((pisaStat.ID.ok / pisaStat.ID.tot) * 100) : 0;
+  const edPct = pisaStat.ED.tot ? Math.round((pisaStat.ED.ok / pisaStat.ED.tot) * 100) : 0;
+  const pctMap = { EP: epPct, ID: idPct, ED: edPct };
+
+  document.getElementById('pisaBars').innerHTML = ['EP', 'ID', 'ED'].map(k => {
+    const st = pisaStat[k];
+    const pct = pctMap[k];
+    return `
+      <div class="pisa-bar-card">
+        <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;">
+          <span>${PISA_LABEL[k]}</span>
+          <span>${st.ok}/${st.tot} (${pct}%)</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${colors[k]};"></div></div>
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('resultPanel').classList.add('show');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  // Upload to teacher GAS if bound
+  const gasUrl = getGasUrl();
+  const msgEl = document.getElementById('resUploadMsg');
+  if (!gasUrl) {
+    msgEl.style.color = '#64748b';
+    msgEl.textContent = '💡 本機作答診斷完成（若老師已提供 Google Sheet 收集網址，於首頁綁定即可自動雲端彙整全班成績）。';
+    return;
+  }
+
+  msgEl.style.color = '#2563eb';
+  msgEl.textContent = '☁️ 正在上傳成績與 PISA 診斷紀錄至教師試算表…';
+  const openText = document.getElementById('openAnswerInput') ? document.getElementById('openAnswerInput').value.trim() : '';
+  const payload = {
+    mode: MODE,
+    code: EXAM.code,
+    title: EXAM.title,
+    className: (document.getElementById('stuClass').value || '未填班級').trim(),
+    seat: (document.getElementById('stuSeat').value || '').trim(),
+    name: (document.getElementById('stuName').value || '匿名學生').trim(),
+    source: 'online',
+    total: total,
+    correct: correct,
+    score: score,
+    grade: shortGrade(score),
+    epPct: epPct,
+    idPct: idPct,
+    edPct: edPct,
+    studentAnswers: stuAnsArr,
+    answerKey: keyArr,
+    pisaTags: pisaArr,
+    openNote: openText.slice(0, 300)
+  };
+
+  try {
+    await fetch(gasUrl, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    msgEl.style.color = '#16a34a';
+    msgEl.textContent = '✅ 作答紀錄已成功送出至教師 Google Sheet 雲端分析看板！';
+  } catch (err) {
+    msgEl.style.color = '#dc2626';
+    msgEl.textContent = '⚠️ 雲端上傳失敗（但本機成績解析已保留）：' + err.message;
+  }
+}
+
+function filterWrongOnly(wrongOnly) {
+  if (!EXAM) return;
+  EXAM.questions.forEach(q => {
+    const card = document.getElementById(`qcard-${q.no}`);
+    if (!card) return;
+    if (wrongOnly) {
+      card.style.display = card.classList.contains('is-wrong') ? '' : 'none';
+    } else {
+      card.style.display = '';
+    }
+  });
+}
+
+function resetExam() {
+  location.reload();
+}
+
+async function init() {
+  const sp = new URLSearchParams(location.search);
+  MODE = (sp.get('mode') === 'mock') ? 'mock' : 'unit';
+  ITEM_ID = sp.get('id') || (MODE === 'mock' ? 'B1-Ch1' : 'cell');
+
+  try {
+    if (MODE === 'unit') {
+      const bank = await fetch('./data/unit_literacy.json').then(r => r.json());
+      const u = bank.units.find(x => x.slug === ITEM_ID) || bank.units[0];
+      EXAM = {
+        code: `U${String(u.unitId).padStart(2,'0')}_${u.slug}`,
+        title: u.title,
+        subtitle: u.chapter,
+        timeMinutes: 10,
+        pdfUrl: `./pdfs/units/${String(u.unitId).padStart(2,'0')}_${u.slug}_literacy.pdf`,
+        keyPdfUrl: `./pdfs/units/${String(u.unitId).padStart(2,'0')}_${u.slug}_literacy_key.pdf`,
+        questions: u.questions.map(q => ({ ...q, section: 'literacy', concept_tag: u.contextTheme })),
+        unitData: u
+      };
+      document.title = `${u.title}｜素養題線上作答`;
+      document.getElementById('headerBadges').innerHTML = `
+        <span class="badge">單元素養題 #${String(u.unitId).padStart(2,'0')}</span>
+        <span class="badge badge-amber">${esc(u.contextLevel)}脈絡｜${esc(u.contextTheme)}</span>
+        <span class="badge">3 題 PISA 選擇 ＋ 1 題開放評分規準</span>
+      `;
+      document.getElementById('examTitle').textContent = u.title;
+      document.getElementById('examMeta').innerHTML = `<span>📚 ${esc(u.chapter)}</span><span>⏱️ 建議作答 10 分鐘</span>`;
+
+      const oq = u.openQuestion;
+      document.getElementById('examBody').innerHTML = `
+        <div class="scenario-card">
+          <div class="scenario-title">${esc(u.scenarioTitle)}</div>
+          <p class="passage">${esc(u.passage)}</p>
+          ${renderDataTable(u.dataTable)}
+        </div>
+        <div class="sec-banner">一、PISA 科學素養三向度選擇題（EP・ID・ED 共 3 題）</div>
+        ${EXAM.questions.map(renderQuestionCard).join('')}
+        <div class="open-card">
+          <div style="font-weight:800;font-size:15.5px;color:#1e3a8a;">二、科學推理論證開放題（滿分 5 分｜交卷後顯示參考答案與 5/2/0 規準自評）</div>
+          <p style="margin:6px 0 4px;font-size:14.5px;">${esc(oq.prompt)}</p>
+          <textarea id="openAnswerInput" placeholder="請依『主張 → 證據 → 科學推理 (CER)』寫下您的完整說明…"></textarea>
+          <div id="rubricReveal" class="rubric-reveal">
+            <div style="font-weight:800;color:#166534;margin-bottom:6px;">🔑 參考範例解答與評分規準（Rubric）</div>
+            <p style="margin:0 0 8px;"><b>範例解答：</b>${esc(oq.modelAnswer)}</p>
+            <div>● <b>5 分（完全正確）：</b>${esc(oq.rubric.full)}</div>
+            <div>● <b>2 分（部分正確）：</b>${esc(oq.rubric.partial)}</div>
+            <div>● <b>0 分（不正確）：</b>${esc(oq.rubric.zero)}</div>
+          </div>
+        </div>
+      `;
+    } else {
+      const m = await fetch(`./data/mocks/${encodeURIComponent(ITEM_ID)}.json`).then(r => r.json());
+      EXAM = {
+        code: m.code,
+        title: m.title,
+        subtitle: m.book,
+        timeMinutes: m.timeMinutes || 50,
+        pdfUrl: `./pdfs/mocks/${String(m.mockId).padStart(2,'0')}_${m.code}_mock40.pdf`,
+        keyPdfUrl: `./pdfs/mocks/${String(m.mockId).padStart(2,'0')}_${m.code}_mock40_key.pdf`,
+        questions: m.questions,
+        mockData: m
+      };
+      document.title = `${m.title}｜40 題會考模擬考`;
+      document.getElementById('headerBadges').innerHTML = `
+        <span class="badge">翰林大章節模擬考 M${String(m.mockId).padStart(2,'0')} (${esc(m.code)})</span>
+        <span class="badge">${esc(m.book)}</span>
+        <span class="badge badge-amber">共 40 題（含 12 題 PISA 素養題組）</span>
+      `;
+      document.getElementById('examTitle').textContent = m.title;
+      document.getElementById('examMeta').innerHTML = `<span>⏱️ 測驗時間 50 分鐘</span><span>🎯 每題 2.5 分・滿分 100 分</span>`;
+
+      const part1Html = m.questions.slice(0, 28).map(renderQuestionCard).join('');
+      const qByNo = {};
+      m.questions.forEach(q => qByNo[q.no] = q);
+      const part2Html = m.literacyGroups.map(g => {
+        const subHtml = g.questionNos.map(qn => renderQuestionCard(qByNo[qn])).join('');
+        return `
+          <div class="scenario-card">
+            <div class="scenario-title">【素養題組 ${g.groupId}｜第 ${g.questionNos[0]}–${g.questionNos[g.questionNos.length-1]} 題】${esc(g.scenarioTitle)}（${esc(g.contextLevel)}・${esc(g.contextTheme)}）</div>
+            <p class="passage">${esc(g.passage)}</p>
+            ${renderDataTable(g.dataTable)}
+          </div>
+          ${subHtml}
+        `;
+      }).join('');
+
+      document.getElementById('examBody').innerHTML = `
+        <div class="sec-banner">第一部分：核心概念與實驗探究單選題（第 01–28 題，共 28 題）</div>
+        ${part1Html}
+        <div class="sec-banner amber">第二部分：108 課綱 PISA 科學素養閱讀與數據題組（第 29–40 題，共 4 題組 12 題）</div>
+        ${part2Html}
+      `;
+    }
+
+    // Build navigator dots & PDF links
+    document.getElementById('pdfLinksBox').innerHTML = `
+      <a href="${EXAM.pdfUrl}" target="_blank" style="color:#1d4ed8;font-weight:700;margin-right:10px;">📄 下載紙本含畫卡 PDF</a>
+      <a href="${EXAM.keyPdfUrl}" target="_blank" style="color:#15803d;font-weight:700;">🔑 下載解答解析 PDF</a>
+    `;
+    document.getElementById('paletteGrid').innerHTML = EXAM.questions.map(q => {
+      const isLit = q.section === 'literacy';
+      return `<button type="button" class="p-dot ${isLit ? 'lit' : ''}" id="pdot-${q.no}" onclick="document.getElementById('qcard-${q.no}').scrollIntoView({behavior:'smooth'})">${String(q.no).padStart(2,'0')}</button>`;
+    }).join('');
+
+    updateProgress();
+    startTimer(EXAM.timeMinutes);
+  } catch (err) {
+    document.getElementById('examTitle').textContent = '載入試題失敗';
+    document.getElementById('examBody').innerHTML = `<div style="padding:20px;color:#dc2626;">錯誤訊息：${esc(err.message)}</div>`;
+  }
+}
+
+init();
+</script>
+</body>
+</html>

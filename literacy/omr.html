@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>7-Bit OMR 光學讀卡系統（3 題素養卡 × 40 題模擬考答案卡）｜國中自然自主學習島嶼</title>
+<style>
+  :root { --ink:#0f172a; --muted:#64748b; --blue:#2563eb; --green:#16a34a; --amber:#d97706; --red:#dc2626; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif;
+    background: #f1f5f9; color: var(--ink); line-height: 1.5;
+  }
+  #island-return-nav {
+    position: sticky; top: 0; z-index: 9999;
+    background: rgba(15,23,42,0.96); backdrop-filter: blur(8px);
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+    padding: 8px 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px;
+  }
+  #island-return-nav a {
+    color: #e2e8f0; text-decoration: none; padding: 5px 10px; border-radius: 999px;
+    background: rgba(255,255,255,0.08); font-weight: 600;
+  }
+  #island-return-nav a:hover { background: rgba(255,255,255,0.2); color: #fff; }
+  #island-return-nav a.active { background: linear-gradient(135deg,#f59e0b,#ea580c); color: #fff; }
+
+  .hero {
+    background: linear-gradient(135deg,#0f172a,#1e3a8a,#4c1d95); color: #fff;
+    padding: 24px 16px; text-align: center;
+  }
+  .hero h1 { margin: 0 0 6px; font-size: clamp(21px, 3.4vw, 30px); }
+  .hero p { margin: 0 auto; max-width: 780px; color: #cbd5e1; font-size: 14px; }
+
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 16px 14px 48px; }
+  .layout { display: grid; grid-template-columns: 1.05fr 1fr; gap: 16px; align-items: start; }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px;
+    box-shadow: 0 2px 10px rgba(15,23,42,0.05); margin-bottom: 16px;
+  }
+  .panel h2 { margin: 0 0 10px; font-size: 17px; color: #1e3a8a; border-bottom: 2px solid #f1f5f9; padding-bottom: 6px; }
+
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; align-items: center; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 5px; padding: 8px 13px; border: none;
+    border-radius: 9px; font-weight: 700; font-size: 13.5px; cursor: pointer; font-family: inherit;
+  }
+  .btn-blue { background: #2563eb; color: #fff; }
+  .btn-green { background: #16a34a; color: #fff; }
+  .btn-amber { background: #d97706; color: #fff; }
+  .btn-red { background: #dc2626; color: #fff; }
+  .btn-soft { background: #e2e8f0; color: #0f172a; }
+
+  select, input[type="text"], input[type="url"] {
+    padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13.5px; font-family: inherit;
+  }
+
+  .stage-box {
+    position: relative; background: #0f172a; border-radius: 12px; overflow: hidden;
+    min-height: 260px; display: flex; align-items: center; justify-content: center;
+  }
+  #camVideo { width: 100%; max-height: 460px; display: none; object-fit: contain; }
+  #previewCanvas { max-width: 100%; max-height: 520px; display: block; }
+  .status-bar {
+    margin-top: 10px; padding: 10px 12px; border-radius: 9px; background: #f8fafc;
+    border-left: 4px solid #2563eb; font-size: 13.5px; font-weight: 700;
+  }
+
+  .tbl-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { border: 1px solid #e2e8f0; padding: 6px 8px; text-align: center; }
+  th { background: #f1f5f9; color: #0f172a; }
+  td input { width: 64px; text-align: center; padding: 3px 5px; }
+
+  .err-bars { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 6px; margin-top: 10px; }
+  .err-pill {
+    background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 6px 8px; font-size: 12px;
+  }
+  .err-pill.ok { background: #f0fdf4; border-color: #bbf7d0; }
+
+  footer { background: #0f172a; color: #cbd5e1; text-align: center; padding: 18px 14px; font-size: 13px; }
+  footer a { color: #93c5fd; }
+</style>
+</head>
+<body>
+
+<nav id="island-return-nav">
+  <a href="https://otterlin.github.io/bio7-srl-hub/">🧬 生物入口</a>
+  <a href="https://otterlin.github.io/phychem-srl-hub/">⚗️ 理化入口</a>
+  <a href="https://otterlin.github.io/earth-srl-hub/">🌍 地科入口</a>
+  <a href="https://otterlin.github.io/maker-srl-hub/">🛠️ 創客入口</a>
+  <a href="./index.html">⬅️ 回素養＆模擬試卷館</a>
+  <a class="active" href="./omr.html">📷 7-Bit OMR 讀卡系統</a>
+</nav>
+
+<header class="hero">
+  <h1>📷 7-Bit OMR 雙模式光學讀卡系統（3 題素養卡 × 40 題會考模擬卡）</h1>
+  <p>自動辨識紙本試卷四角定位點與 7-Bit 試卷識別碼（Bit 0＝模式・Bit 1–6＝編號 1～59 單元或 M01～M33 大章節），支援手機鏡頭拍卡、批次照片上傳、即時閱卷診斷與 Google Sheet 雲端彙整！</p>
+</header>
+
+<div class="wrap">
+  <div class="layout">
+    <!-- Left: Scanner & Preview -->
+    <div>
+      <div class="panel">
+        <h2>1. 掃描設定與鏡頭／照片匯入</h2>
+        <div class="controls">
+          <label style="font-size:13px;font-weight:700;">預設班級：<input id="defaultClass" type="text" value="801" style="width:74px;"></label>
+          <label style="font-size:13px;font-weight:700;">試卷辨識：
+            <select id="examOverride">
+              <option value="auto">🤖 自動判讀 7-Bit 條碼（推薦）</option>
+            </select>
+          </label>
+        </div>
+        <div class="controls">
+          <button class="btn btn-blue" onclick="startCamera()">📹 開啟鏡頭即時掃卡</button>
+          <button class="btn btn-green" id="snapBtn" style="display:none;" onclick="captureCameraFrame()">📸 拍攝並讀卡</button>
+          <button class="btn btn-soft" id="stopCamBtn" style="display:none;" onclick="stopCamera()">⏹️ 關閉鏡頭</button>
+          <label class="btn btn-amber" style="cursor:pointer;">
+            🖼️ 批次匯入答案卡照片
+            <input type="file" id="photoInput" accept="image/*" multiple style="display:none;" onchange="handlePhotoFiles(this.files)">
+          </label>
+        </div>
+        <div class="controls" style="padding-top:6px;border-top:1px dashed #cbd5e1;">
+          <span style="font-size:12.5px;color:#475569;font-weight:700;">教師快速測試：</span>
+          <button class="btn btn-soft" onclick="runSampleCard('./samples/sample_mock01_filled.png')">🧪 測試 40 題模擬卡 (M01)</button>
+          <button class="btn btn-soft" onclick="runSampleCard('./samples/sample_unit01_filled.png')">🧪 測試 3 題素養卡 (#01)</button>
+        </div>
+
+        <div class="stage-box">
+          <video id="camVideo" autoplay playsinline></video>
+          <canvas id="previewCanvas" width="600" height="320"></canvas>
+        </div>
+        <div id="scanStatus" class="status-bar">等待載入答案卡照片，或點擊上方「教師快速測試」立即驗證 40 題／3 題精準光學讀卡！</div>
+      </div>
+    </div>
+
+    <!-- Right: Live Grading Table & Class Diagnostics -->
+    <div>
+      <div class="panel">
+        <h2>2. 閱卷紀錄與 Google Sheet 雲端上傳</h2>
+        <div class="controls">
+          <input id="gasUrlInput" type="url" placeholder="貼上教師 Google Apps Script 網址（與首頁共用）" style="flex:1 1 240px;">
+          <button class="btn btn-green" onclick="uploadAllToGas()">☁️ 批次上傳雲端試算表</button>
+        </div>
+        <div class="controls">
+          <button class="btn btn-blue" onclick="exportCsv()">⬇️ 匯出成績 CSV</button>
+          <button class="btn btn-red" onclick="clearRecords()">🗑️ 清空列表</button>
+          <span id="recSummary" style="font-size:13px;font-weight:700;color:#475569;margin-left:auto;">累計已掃描 0 份</span>
+        </div>
+
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr><th>#</th><th>模式/試卷</th><th>班級</th><th>座號</th><th>答對</th><th>得分</th><th>等級</th><th>EP/ID/ED%</th><th>操作</th></tr>
+            </thead>
+            <tbody id="recBody">
+              <tr><td colspan="9" style="color:#64748b;padding:18px;">尚無掃描紀錄</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>3. 全班錯題熱點與 PISA 三向度即時分析</h2>
+        <div id="classAnalytics" style="font-size:13.5px;color:#64748b;">掃描任一張答案卡後，此處自動顯示各題答對率與全班 EP／ID／ED 能力分布。</div>
+        <div id="errGrid" class="err-bars"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  作者：臺中市大雅國中林永祥老師｜信箱：<a href="mailto:9502@tyjh.tc.edu.tw">9502@tyjh.tc.edu.tw</a><br>
+  國中自然自主學習島嶼｜7-Bit OMR 雙模式光學讀卡與 108 課綱 PISA 診斷系統
+</footer>
+
+<script>
+const GAS_KEY = 'srl_literacy_gas_url';
+const LETTERS = ['A', 'B', 'C', 'D'];
+let GEOM = null;
+let CATALOG = null;
+let RECORDS = [];
+let CAM_STREAM = null;
+
+// =========================================================================
+// Core Pure-JS OMR Computer Vision Engine (Shared Math for Unit 3Q & Mock 40Q)
+// =========================================================================
+
+function toGrayscale(imgData) {
+  const { data, width, height } = imgData;
+  const gray = new Uint8Array(width * height);
+  for (let i = 0, p = 0; i < data.length; i += 4, p++) {
+    gray[p] = (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) | 0;
+  }
+  return gray;
+}
+
+/**
+ * Find the dark corner fiducial center inside a given quadrant search box.
+ * Uses dark pixel centroid of the darkest connected/clustered corner square.
+ */
+function findCornerFiducial(gray, w, h, x0, y0, x1, y1, cornerName) {
+  // Find minimum luminance in search window to compute adaptive threshold
+  let minV = 255, maxV = 0;
+  for (let y = y0; y < y1; y += 2) {
+    const rowOff = y * w;
+    for (let x = x0; x < x1; x += 2) {
+      const v = gray[rowOff + x];
+      if (v < minV) minV = v;
+      if (v > maxV) maxV = v;
+    }
+  }
+  const thresh = Math.min(130, minV + (maxV - minV) * 0.38);
+
+  // Score candidate square blocks (step 2px) with a template block size scaled to image
+  const boxHalf = Math.max(5, Math.round(Math.min(w, h) * 0.018));
+  let bestScore = -1;
+  let bestX = (x0 + x1) / 2;
+  let bestY = (y0 + y1) / 2;
+
+  // Bias gently toward the extreme outer corner so we always lock the fiducial and not inner text!
+  const cornerX = cornerName.includes('l') ? x0 : x1;
+  const cornerY = cornerName.includes('t') ? y0 : y1;
+  const maxDist = Math.hypot(x1 - x0, y1 - y0) + 1;
+
+  for (let y = y0 + boxHalf; y < y1 - boxHalf; y += 3) {
+    for (let x = x0 + boxHalf; x < x1 - boxHalf; x += 3) {
+      if (gray[y * w + x] > thresh) continue;
+      // Sample 5x5 inside block
+      let darkCount = 0;
+      const step = Math.max(2, Math.floor(boxHalf / 2));
+      for (let dy = -boxHalf; dy <= boxHalf; dy += step) {
+        const ro = (y + dy) * w;
+        for (let dx = -boxHalf; dx <= boxHalf; dx += step) {
+          if (gray[ro + (x + dx)] <= thresh) darkCount++;
+        }
+      }
+      const distRatio = 1 - (Math.hypot(x - cornerX, y - cornerY) / maxDist) * 0.35;
+      const score = darkCount * distRatio;
+      if (score > bestScore) {
+        bestScore = score;
+        bestX = x;
+        bestY = y;
+      }
+    }
+  }
+
+  // Refine centroid around best block
+  const rad = Math.max(10, Math.round(Math.min(w, h) * 0.032));
+  let sx = 0, sy = 0, cnt = 0;
+  const rx0 = Math.max(x0, bestX - rad), rx1 = Math.min(x1 - 1, bestX + rad);
+  const ry0 = Math.max(y0, bestY - rad), ry1 = Math.min(y1 - 1, bestY + rad);
+  for (let y = ry0; y <= ry1; y++) {
+    const ro = y * w;
+    for (let x = rx0; x <= rx1; x++) {
+      if (gray[ro + x] <= thresh) { sx += x; sy += y; cnt++; }
+    }
+  }
+  return cnt > 10 ? [sx / cnt, sy / cnt] : [bestX, bestY];
+}
+
+/**
+ * Solve 8-DOF homography mapping 4 normalized card fiducials (u,v) -> 4 detected image corners (x,y).
+ */
+function solveHomography(srcPts, dstPts) {
+  // Build 8x9 augmented matrix for Gaussian elimination
+  const A = [];
+  for (let i = 0; i < 4; i++) {
+    const [u, v] = srcPts[i];
+    const [x, y] = dstPts[i];
+    A.push([u, v, 1, 0, 0, 0, -x * u, -x * v, x]);
+    A.push([0, 0, 0, u, v, 1, -y * u, -y * v, y]);
+  }
+  const n = 8;
+  for (let col = 0; col < n; col++) {
+    let pivot = col;
+    for (let r = col + 1; r < n; r++) {
+      if (Math.abs(A[r][col]) > Math.abs(A[pivot][col])) pivot = r;
+    }
+    [A[col], A[pivot]] = [A[pivot], A[col]];
+    const div = A[col][col] || 1e-12;
+    for (let j = col; j <= n; j++) A[col][j] /= div;
+    for (let r = 0; r < n; r++) {
+      if (r === col) continue;
+      const factor = A[r][col];
+      for (let j = col; j <= n; j++) A[r][j] -= factor * A[col][j];
+    }
+  }
+  return [A[0][8], A[1][8], A[2][8], A[3][8], A[4][8], A[5][8], A[6][8], A[7][8], 1];
+}
+
+function projectPoint(H, u, v) {
+  const d = H[6] * u + H[7] * v + H[8];
+  return [(H[0] * u + H[1] * v + H[2]) / d, (H[3] * u + H[4] * v + H[5]) / d];
+}
+
+/** Measure average darkness [0..255] inside a circular interior region (0=white, 255=black). */
+function sampleDarkness(gray, w, h, cx, cy, rPx) {
+  const r = Math.max(2, Math.round(rPx * 0.62)); // stay cleanly inside circle outline!
+  let sum = 0, cnt = 0;
+  const x0 = Math.max(0, Math.round(cx - r)), x1 = Math.min(w - 1, Math.round(cx + r));
+  const y0 = Math.max(0, Math.round(cy - r)), y1 = Math.min(h - 1, Math.round(cy + r));
+  const r2 = r * r;
+  for (let y = y0; y <= y1; y++) {
+    const dy = y - cy;
+    const ro = y * w;
+    for (let x = x0; x <= x1; x++) {
+      const dx = x - cx;
+      if (dx * dx + dy * dy <= r2) {
+        sum += (255 - gray[ro + x]);
+        cnt++;
+      }
+    }
+  }
+  return cnt ? sum / cnt : 0;
+}
+
+function decodeRow(gray, w, h, H, pts, rPx, minDark = 78, minGap = 22) {
+  const scores = pts.map(([u, v]) => {
+    const [x, y] = projectPoint(H, u, v);
+    return { x, y, dark: sampleDarkness(gray, w, h, x, y, rPx) };
+  });
+  let bestIdx = -1, bestVal = -1, secondVal = -1;
+  scores.forEach((s, idx) => {
+    if (s.dark > bestVal) { secondVal = bestVal; bestVal = s.dark; bestIdx = idx; }
+    else if (s.dark > secondVal) { secondVal = s.dark; }
+  });
+  const picked = (bestVal >= minDark && (bestVal - secondVal) >= minGap) ? bestIdx : -1;
+  return { picked, scores };
+}
+
+function scanCanvasImage(srcCanvas) {
+  const w = srcCanvas.width, h = srcCanvas.height;
+  const ctx = srcCanvas.getContext('2d');
+  const gray = toGrayscale(ctx.getImageData(0, 0, w, h));
+
+  // Detect 4 corner fiducials in 4 outer search quadrants (18% margin)
+  const qx = Math.round(w * 0.18), qy = Math.round(h * 0.18);
+  const tl = findCornerFiducial(gray, w, h, 0, 0, qx, qy, 'tl');
+  const tr = findCornerFiducial(gray, w, h, w - qx, 0, w, qy, 'tr');
+  const bl = findCornerFiducial(gray, w, h, 0, h - qy, qx, h, 'bl');
+  const br = findCornerFiducial(gray, w, h, w - qx, h - qy, w, h, 'br');
+
+  // Auto-select card template by detected fiducial aspect ratio
+  const detW = (Math.hypot(tr[0] - tl[0], tr[1] - tl[1]) + Math.hypot(br[0] - bl[0], br[1] - bl[1])) / 2;
+  const detH = (Math.hypot(bl[0] - tl[0], bl[1] - tl[1]) + Math.hypot(br[0] - tr[0], br[1] - tr[1])) / 2;
+  const aspect = detW / (detH || 1);
+
+  const override = document.getElementById('examOverride').value;
+  let cardType = (aspect > 1.55) ? 'unit_card' : 'mock_card';
+  if (override.startsWith('unit:')) cardType = 'unit_card';
+  else if (override.startsWith('mock:')) cardType = 'mock_card';
+
+  const spec = GEOM[cardType];
+  const srcFids = [spec.fiducials.tl, spec.fiducials.tr, spec.fiducials.bl, spec.fiducials.br];
+  const H = solveHomography(srcFids, [tl, tr, bl, br]);
+  const rPx = spec.bubble_r_norm * detW;
+
+  // Read 7-bit ID strip (bit 0 = mode, bits 1..6 = id)
+  const bitVals = spec.id_bits.map(([u, v]) => {
+    const [x, y] = projectPoint(H, u, v);
+    const d = sampleDarkness(gray, w, h, x, y, rPx * 0.9);
+    return { x, y, bit: d >= 95 ? 1 : 0, dark: d };
+  });
+  const modeBit = bitVals[0].bit;
+  let decodedId = 0;
+  for (let i = 1; i <= 6; i++) decodedId = (decodedId << 1) | bitVals[i].bit;
+
+  // Resolve target exam metadata
+  let mode = (cardType === 'mock_card' || modeBit === 1) ? 'mock' : 'unit';
+  let meta = null;
+  if (override.startsWith('unit:')) {
+    mode = 'unit';
+    meta = CATALOG.units.find(u => u.slug === override.slice(5));
+  } else if (override.startsWith('mock:')) {
+    mode = 'mock';
+    meta = CATALOG.mocks.find(m => m.code === override.slice(5));
+  } else {
+    if (mode === 'mock') meta = CATALOG.mocks.find(m => m.mockId === decodedId) || CATALOG.mocks[0];
+    else meta = CATALOG.units.find(u => u.unitId === decodedId) || CATALOG.units[0];
+  }
+
+  // Decode seat tens & ones
+  const tensRes = decodeRow(gray, w, h, H, spec.seat_tens, rPx, 70, 18);
+  const onesRes = decodeRow(gray, w, h, H, spec.seat_ones, rPx, 70, 18);
+  const seatStr = (tensRes.picked >= 0 && onesRes.picked >= 0)
+    ? String(tensRes.picked * 10 + onesRes.picked).padStart(2, '0')
+    : '??';
+
+  // Decode all MCQ rows
+  const studentAnswers = [];
+  const rowDetails = [];
+  spec.mcqs.forEach((pts, qIdx) => {
+    const res = decodeRow(gray, w, h, H, pts, rPx, 72, 18);
+    const ans = res.picked >= 0 ? LETTERS[res.picked] : '';
+    studentAnswers.push(ans);
+    rowDetails.push(res);
+  });
+
+  // Grade against answer key
+  const key = meta.answers;
+  const pisaTags = meta.pisaTags || [];
+  let correct = 0;
+  const pisaStat = { EP: { ok: 0, tot: 0 }, ID: { ok: 0, tot: 0 }, ED: { ok: 0, tot: 0 } };
+  key.forEach((kAns, i) => {
+    const hit = (studentAnswers[i] === kAns);
+    if (hit) correct++;
+    const p = pisaTags[i] || 'EP';
+    if (pisaStat[p]) { pisaStat[p].tot++; if (hit) pisaStat[p].ok++; }
+  });
+  const total = key.length;
+  const score = Math.round((correct / total) * 1000) / 10;
+  const grade = calcShortGrade(score);
+  const epPct = pisaStat.EP.tot ? Math.round((pisaStat.EP.ok / pisaStat.EP.tot) * 100) : 0;
+  const idPct = pisaStat.ID.tot ? Math.round((pisaStat.ID.ok / pisaStat.ID.tot) * 100) : 0;
+  const edPct = pisaStat.ED.tot ? Math.round((pisaStat.ED.ok / pisaStat.ED.tot) * 100) : 0;
+
+  // Draw visual verification overlay onto previewCanvas
+  const prev = document.getElementById('previewCanvas');
+  prev.width = w; prev.height = h;
+  const pctx = prev.getContext('2d');
+  pctx.drawImage(srcCanvas, 0, 0);
+
+  // Draw fiducials
+  pctx.strokeStyle = '#22c55e'; pctx.lineWidth = Math.max(3, w * 0.003);
+  [tl, tr, bl, br].forEach(([fx, fy]) => {
+    pctx.strokeRect(fx - rPx * 1.4, fy - rPx * 1.4, rPx * 2.8, rPx * 2.8);
+  });
+  // Draw 7-bit boxes
+  bitVals.forEach(b => {
+    pctx.strokeStyle = b.bit ? '#f59e0b' : '#38bdf8';
+    pctx.strokeRect(b.x - rPx * 0.8, b.y - rPx * 0.8, rPx * 1.6, rPx * 1.6);
+  });
+  // Draw detected MCQ bubbles (green = right, red = wrong, yellow = correct key when missed)
+  rowDetails.forEach((rd, qIdx) => {
+    const corrIdx = LETTERS.indexOf(key[qIdx]);
+    if (rd.picked >= 0) {
+      const s = rd.scores[rd.picked];
+      pctx.beginPath();
+      pctx.arc(s.x, s.y, rPx * 1.15, 0, Math.PI * 2);
+      pctx.strokeStyle = (rd.picked === corrIdx) ? '#16a34a' : '#dc2626';
+      pctx.lineWidth = Math.max(3, w * 0.0028);
+      pctx.stroke();
+    }
+    if (rd.picked !== corrIdx && corrIdx >= 0) {
+      const cs = rd.scores[corrIdx];
+      pctx.beginPath();
+      pctx.arc(cs.x, cs.y, rPx * 0.85, 0, Math.PI * 2);
+      pctx.strokeStyle = '#f59e0b';
+      pctx.lineWidth = Math.max(2, w * 0.0022);
+      pctx.stroke();
+    }
+  });
+
+  const rec = {
+    mode,
+    code: mode === 'mock' ? meta.code : `U${String(meta.unitId).padStart(2,'0')}_${meta.slug}`,
+    title: meta.title,
+    className: (document.getElementById('defaultClass').value || '801').trim(),
+    seat: seatStr,
+    name: '',
+    source: 'omr',
+    total,
+    correct,
+    score,
+    grade,
+    epPct, idPct, edPct,
+    studentAnswers,
+    answerKey: key,
+    pisaTags
+  };
+  RECORDS.push(rec);
+  renderRecords();
+
+  document.getElementById('scanStatus').innerHTML =
+    `✅ 讀卡成功！辨識為 <b>${mode === 'mock' ? '40 題模擬考 ' + meta.code : '單元素養題 #' + String(meta.unitId).padStart(2,'0')}</b>｜座號 <b>${seatStr}</b>｜答對 <b>${correct}/${total}</b>（${score} 分・${grade}）｜EP ${epPct}%・ID ${idPct}%・ED ${edPct}%`;
+  return rec;
+}
+
+function calcShortGrade(pct) {
+  if (pct >= 93) return 'A++';
+  if (pct >= 85) return 'A+';
+  if (pct >= 77) return 'A';
+  if (pct >= 67) return 'B++';
+  if (pct >= 57) return 'B+';
+  if (pct >= 40) return 'B';
+  return 'C';
+}
+
+function esc(s) {
+  return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function renderRecords() {
+  document.getElementById('recSummary').textContent = `累計已掃描 ${RECORDS.length} 份`;
+  const tbody = document.getElementById('recBody');
+  if (!RECORDS.length) {
+    tbody.innerHTML = '<tr><td colspan="9" style="color:#64748b;padding:18px;">尚無掃描紀錄</td></tr>';
+    document.getElementById('classAnalytics').textContent = '掃描任一張答案卡後，此處自動顯示各題答對率與全班 EP／ID／ED 能力分布。';
+    document.getElementById('errGrid').innerHTML = '';
+    return;
+  }
+
+  tbody.innerHTML = RECORDS.map((r, i) => `
+    <tr>
+      <td>${i + 1}</td>
+      <td style="text-align:left;"><b>${esc(r.code)}</b></td>
+      <td><input value="${esc(r.className)}" onchange="RECORDS[${i}].className=this.value"></td>
+      <td><input value="${esc(r.seat)}" style="width:46px;" onchange="RECORDS[${i}].seat=this.value"></td>
+      <td>${r.correct}/${r.total}</td>
+      <td><b>${r.score}</b></td>
+      <td><b>${r.grade}</b></td>
+      <td style="font-size:11.5px;">${r.epPct}/${r.idPct}/${r.edPct}</td>
+      <td><button class="btn btn-soft" style="padding:3px 7px;font-size:11.5px;" onclick="RECORDS.splice(${i},1);renderRecords();">刪</button></td>
+    </tr>
+  `).join('');
+
+  // Compute live class analytics for the most recent exam code
+  const activeCode = RECORDS[RECORDS.length - 1].code;
+  const grp = RECORDS.filter(r => r.code === activeCode);
+  const n = grp.length;
+  const avgScore = (grp.reduce((a, b) => a + b.score, 0) / n).toFixed(1);
+  const avgEp = (grp.reduce((a, b) => a + b.epPct, 0) / n).toFixed(1);
+  const avgId = (grp.reduce((a, b) => a + b.idPct, 0) / n).toFixed(1);
+  const avgEd = (grp.reduce((a, b) => a + b.edPct, 0) / n).toFixed(1);
+  document.getElementById('classAnalytics').innerHTML =
+    `目前試卷 <b>${esc(activeCode)}</b>（共 ${n} 份）：全班平均 <b>${avgScore} 分</b>｜PISA 平均達成率：<b>EP ${avgEp}%</b>・<b>ID ${avgId}%</b>・<b>ED ${avgEd}%</b>`;
+
+  const qCount = grp[0].total;
+  const pills = [];
+  for (let q = 0; q < qCount; q++) {
+    let ok = 0;
+    grp.forEach(r => { if (r.studentAnswers[q] === r.answerKey[q]) ok++; });
+    const rate = Math.round((ok / n) * 100);
+    pills.push(`<div class="err-pill ${rate >= 70 ? 'ok' : ''}"><b>Q${String(q+1).padStart(2,'0')}</b> (${grp[0].pisaTags[q]||'EP'})：${rate}%（錯 ${n - ok}）</div>`);
+  }
+  document.getElementById('errGrid').innerHTML = pills.join('');
+}
+
+function loadImageAndScan(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      c.width = img.naturalWidth;
+      c.height = img.naturalHeight;
+      c.getContext('2d').drawImage(img, 0, 0);
+      resolve(scanCanvasImage(c));
+    };
+    img.onerror = () => reject(new Error('無法讀取圖片：' + src));
+    img.src = src;
+  });
+}
+
+async function runSampleCard(url) {
+  document.getElementById('scanStatus').textContent = '正在光學掃描範例答案卡…';
+  try {
+    await loadImageAndScan(url);
+  } catch (e) {
+    document.getElementById('scanStatus').textContent = '❌ ' + e.message;
+  }
+}
+
+async function handlePhotoFiles(files) {
+  if (!files || !files.length) return;
+  for (let i = 0; i < files.length; i++) {
+    const url = URL.createObjectURL(files[i]);
+    try {
+      await loadImageAndScan(url);
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+}
+
+async function startCamera() {
+  try {
+    CAM_STREAM = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }
+    });
+    const v = document.getElementById('camVideo');
+    v.srcObject = CAM_STREAM;
+    v.style.display = 'block';
+    document.getElementById('previewCanvas').style.display = 'none';
+    document.getElementById('snapBtn').style.display = 'inline-flex';
+    document.getElementById('stopCamBtn').style.display = 'inline-flex';
+    document.getElementById('scanStatus').textContent = '📹 鏡頭已啟動！請將紙本答案卡「四個黑色角落定位方塊」完整拍入畫面內，再點「拍攝並讀卡」。';
+  } catch (e) {
+    document.getElementById('scanStatus').textContent = '⚠️ 無法開啟鏡頭（請允許相機權限，或改用「批次匯入答案卡照片」）：' + e.message;
+  }
+}
+
+function captureCameraFrame() {
+  const v = document.getElementById('camVideo');
+  if (!v.videoWidth) return;
+  const c = document.createElement('canvas');
+  c.width = v.videoWidth; c.height = v.videoHeight;
+  c.getContext('2d').drawImage(v, 0, 0);
+  document.getElementById('previewCanvas').style.display = 'block';
+  v.style.display = 'none';
+  scanCanvasImage(c);
+}
+
+function stopCamera() {
+  if (CAM_STREAM) {
+    CAM_STREAM.getTracks().forEach(t => t.stop());
+    CAM_STREAM = null;
+  }
+  document.getElementById('camVideo').style.display = 'none';
+  document.getElementById('previewCanvas').style.display = 'block';
+  document.getElementById('snapBtn').style.display = 'none';
+  document.getElementById('stopCamBtn').style.display = 'none';
+}
+
+function exportCsv() {
+  if (!RECORDS.length) { alert('尚無掃描紀錄可匯出。'); return; }
+  const header = ['模式', '試卷代碼', '班級', '座號', '總題數', '答對', '得分', '會考等級', 'EP%', 'ID%', 'ED%', '作答串'];
+  const rows = RECORDS.map(r => [r.mode, r.code, r.className, r.seat, r.total, r.correct, r.score, r.grade, r.epPct, r.idPct, r.edPct, r.studentAnswers.join('')]);
+  const csv = '\uFEFF' + [header, ...rows].map(r => r.map(x => `"${String(x).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `OMR_素養與模擬考成績_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+}
+
+function clearRecords() {
+  if (!RECORDS.length || confirm('確定清空目前所有掃描紀錄？')) {
+    RECORDS = [];
+    renderRecords();
+  }
+}
+
+async function uploadAllToGas() {
+  if (!RECORDS.length) { alert('尚無掃描紀錄可上傳。'); return; }
+  const url = (document.getElementById('gasUrlInput').value || '').trim();
+  if (!url.startsWith('https://script.google.com/')) {
+    alert('請先貼上有效的 Google Apps Script Web App 網址（https://script.google.com/macros/s/.../exec）。');
+    return;
+  }
+  localStorage.setItem(GAS_KEY, url);
+  document.getElementById('scanStatus').textContent = `☁️ 正在批次上傳 ${RECORDS.length} 筆讀卡紀錄至教師試算表…`;
+  try {
+    await fetch(url, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ records: RECORDS })
+    });
+    document.getElementById('scanStatus').textContent = `✅ 已成功上傳 ${RECORDS.length} 筆 7-Bit OMR 讀卡成績與逐題誘答紀錄至 Google Sheet！`;
+  } catch (e) {
+    document.getElementById('scanStatus').textContent = '❌ 上傳失敗：' + e.message;
+  }
+}
+
+async function init() {
+  const savedGas = new URLSearchParams(location.search).get('api') || localStorage.getItem(GAS_KEY) || '';
+  if (savedGas) document.getElementById('gasUrlInput').value = savedGas;
+
+  const [g, c] = await Promise.all([
+    fetch('./data/omr_geom.json').then(r => r.json()),
+    fetch('./data/catalog.json').then(r => r.json())
+  ]);
+  GEOM = g;
+  CATALOG = c;
+
+  const sel = document.getElementById('examOverride');
+  const og1 = document.createElement('optgroup'); og1.label = '📝 翰林 33 大章節 40 題模擬試卷';
+  c.mocks.forEach(m => {
+    const o = document.createElement('option');
+    o.value = 'mock:' + m.code;
+    o.textContent = `M${String(m.mockId).padStart(2,'0')} ${m.code}｜${m.title}`;
+    og1.appendChild(o);
+  });
+  sel.appendChild(og1);
+
+  const og2 = document.createElement('optgroup'); og2.label = '🧩 全站 59 單元素養題（3 題）';
+  c.units.forEach(u => {
+    const o = document.createElement('option');
+    o.value = 'unit:' + u.slug;
+    o.textContent = `#${String(u.unitId).padStart(2,'0')} ${u.title}`;
+    og2.appendChild(o);
+  });
+  sel.appendChild(og2);
+}
+
+init();
+</script>
+</body>
+</html>

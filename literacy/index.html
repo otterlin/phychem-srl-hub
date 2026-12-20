@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>素養題專區 × 翰林 33 大章節 40 題會考模擬試卷館｜國中自然自主學習島嶼</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #64748b;
+    --blue: #2563eb;
+    --indigo: #4f46e5;
+    --amber: #d97706;
+    --green: #16a34a;
+    --purple: #7c3aed;
+    --rose: #e11d48;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Microsoft JhengHei", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    background: #f1f5f9;
+    color: var(--ink);
+    line-height: 1.55;
+  }
+  /* Unified Cross-Island Return Nav */
+  #island-return-nav {
+    position: sticky; top: 0; z-index: 9999;
+    background: rgba(15,23,42,0.96); backdrop-filter: blur(8px);
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+    padding: 8px 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    font-size: 13px;
+  }
+  #island-return-nav a {
+    color: #e2e8f0; text-decoration: none; padding: 5px 10px; border-radius: 999px;
+    background: rgba(255,255,255,0.08); transition: 0.15s; font-weight: 600;
+  }
+  #island-return-nav a:hover { background: rgba(255,255,255,0.2); color: #fff; }
+  #island-return-nav a.active { background: linear-gradient(135deg,#f59e0b,#ea580c); color: #fff; }
+
+  .hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 52%, #312e81 100%);
+    color: #fff; padding: 34px 18px 28px; text-align: center;
+  }
+  .hero-badge {
+    display: inline-block; background: rgba(251,191,36,0.18); border: 1px solid rgba(251,191,36,0.5);
+    color: #fde68a; padding: 4px 14px; border-radius: 999px; font-size: 13px; font-weight: 700; margin-bottom: 10px;
+  }
+  .hero h1 { margin: 4px 0 8px; font-size: clamp(24px, 4vw, 36px); letter-spacing: 0.5px; }
+  .hero p { margin: 0 auto 18px; max-width: 820px; color: #cbd5e1; font-size: 15px; }
+  .stats-row {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 980px; margin: 0 auto 16px;
+  }
+  .stat-pill {
+    background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 12px; padding: 10px 16px; min-width: 150px;
+  }
+  .stat-pill b { display: block; font-size: 20px; color: #fde68a; }
+  .stat-pill span { font-size: 12px; color: #e2e8f0; }
+
+  .hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 12px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: 10px;
+    border: none; cursor: pointer; font-weight: 700; font-size: 14px; text-decoration: none; transition: 0.15s;
+  }
+  .btn-amber { background: linear-gradient(135deg,#f59e0b,#d97706); color: #fff; }
+  .btn-amber:hover { filter: brightness(1.08); }
+  .btn-blue { background: #2563eb; color: #fff; }
+  .btn-blue:hover { background: #1d4ed8; }
+  .btn-green { background: #16a34a; color: #fff; }
+  .btn-green:hover { background: #15803d; }
+  .btn-outline { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.35); }
+  .btn-outline:hover { background: rgba(255,255,255,0.22); }
+  .btn-sm { padding: 6px 10px; font-size: 12.5px; border-radius: 8px; }
+  .btn-soft { background: #e2e8f0; color: #0f172a; }
+  .btn-soft:hover { background: #cbd5e1; }
+
+  .container { max-width: 1220px; margin: 0 auto; padding: 18px 16px 48px; }
+
+  .tab-bar {
+    display: flex; flex-wrap: wrap; gap: 8px; background: #fff; padding: 8px;
+    border-radius: 14px; box-shadow: 0 2px 10px rgba(15,23,42,0.06); margin-bottom: 16px;
+  }
+  .tab-btn {
+    flex: 1 1 220px; padding: 12px 14px; border: none; border-radius: 10px;
+    background: transparent; color: #475569; font-weight: 700; font-size: 15px; cursor: pointer; transition: 0.15s;
+  }
+  .tab-btn.active { background: linear-gradient(135deg,#1d4ed8,#4f46e5); color: #fff; box-shadow: 0 4px 12px rgba(37,99,235,0.28); }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+
+  .filter-bar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 16px;
+    background: #fff; padding: 12px 14px; border-radius: 12px; border: 1px solid #e2e8f0;
+  }
+  .chip {
+    padding: 6px 12px; border-radius: 999px; border: 1px solid #cbd5e1; background: #f8fafc;
+    color: #334155; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .chip.active { background: #1e3a8a; color: #fff; border-color: #1e3a8a; }
+  .search-input {
+    margin-left: auto; padding: 7px 12px; border-radius: 8px; border: 1px solid #cbd5e1;
+    min-width: 220px; font-size: 13.5px; font-family: inherit;
+  }
+
+  .grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px;
+  }
+  .card {
+    background: #fff; border-radius: 14px; padding: 15px; border: 1px solid #e2e8f0;
+    box-shadow: 0 2px 8px rgba(15,23,42,0.04); display: flex; flex-direction: column; gap: 8px;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(15,23,42,0.09); }
+  .card-top { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .tag {
+    display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 700;
+  }
+  .tag-bio { background: #dcfce7; color: #166534; }
+  .tag-phychem { background: #dbeafe; color: #1e40af; }
+  .tag-earth { background: #ede9fe; color: #5b21b6; }
+  .tag-maker { background: #ffedd5; color: #9a3412; }
+  .tag-ctx { background: #fef3c7; color: #92400e; }
+  .tag-pisa { background: #f1f5f9; color: #334155; }
+  .card h3 { margin: 0; font-size: 16px; color: #0f172a; line-height: 1.35; }
+  .card-sub { font-size: 12.5px; color: #475569; }
+  .card-scenario { font-size: 13px; color: #1e40af; font-weight: 700; background: #eff6ff; padding: 6px 9px; border-radius: 8px; }
+  .card-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 6px; }
+
+  .info-panel {
+    background: #fff; border-radius: 14px; padding: 20px; border: 1px solid #e2e8f0; margin-bottom: 16px;
+  }
+  .info-panel h2 { margin-top: 0; font-size: 19px; color: #1e3a8a; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; }
+  .spec-table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 10px 0; }
+  .spec-table th, .spec-table td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; }
+  .spec-table th { background: #f1f5f9; color: #0f172a; }
+
+  .gas-box {
+    background: #eff6ff; border: 1px solid #93c5fd; border-radius: 12px; padding: 14px; margin-top: 10px;
+  }
+  .gas-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .gas-row input {
+    flex: 1 1 320px; padding: 9px 12px; border-radius: 8px; border: 1px solid #94a3b8; font-size: 13.5px;
+  }
+  .status-msg { font-size: 13px; margin-top: 6px; font-weight: 700; }
+
+  /* QR Modal */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(15,23,42,0.65); display: none;
+    align-items: center; justify-content: center; z-index: 10000; padding: 16px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal-box {
+    background: #fff; border-radius: 16px; max-width: 400px; width: 100%; padding: 22px; text-align: center;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+  }
+  .modal-box img { width: 220px; height: 220px; border: 1px solid #e2e8f0; border-radius: 10px; margin: 10px 0; }
+  .modal-url { font-size: 11.5px; color: #475569; word-break: break-all; background: #f8fafc; padding: 8px; border-radius: 8px; margin-bottom: 12px; }
+
+  footer {
+    background: #0f172a; color: #cbd5e1; text-align: center; padding: 20px 14px; font-size: 13px;
+  }
+  footer a { color: #93c5fd; }
+</style>
+</head>
+<body>
+
+<nav id="island-return-nav">
+  <a href="https://otterlin.github.io/bio7-srl-hub/">🧬 生物入口</a>
+  <a href="https://otterlin.github.io/phychem-srl-hub/">⚗️ 理化入口</a>
+  <a href="https://otterlin.github.io/earth-srl-hub/">🌍 地科入口</a>
+  <a href="https://otterlin.github.io/maker-srl-hub/">🛠️ 創客入口</a>
+  <a href="https://otterlin.github.io/phychem-srl-hub/sim-lab/">🧪 59單元模擬器</a>
+  <a href="https://otterlin.github.io/phychem-srl-hub/slides/">📊 59單元簡報</a>
+  <a href="https://otterlin.github.io/bio7-srl-hub/omr-scanner/">📝 十分鐘測驗</a>
+  <a class="active" href="./index.html">🧩 素養＆40題模擬</a>
+  <a href="./omr.html">📷 40題 OMR 讀卡</a>
+</nav>
+
+<header class="hero">
+  <div class="hero-badge">108 課綱 PISA 科學素養評量 × 翰林全冊會考模擬雙軌系統</div>
+  <h1>🧩 全站素養題專區 ＆ 翰林 33 大章節 40 題模擬試卷館</h1>
+  <p>依據 PISA 2015 三向度（EP 科學解釋現象・ID 數據證據判讀・ED 探究變因評析）與個人／社會／全球生活脈絡命題，提供「線上掃碼即時作答收集」與「紙本 7-Bit OMR 畫卡光學讀卡」雙軌診斷！</p>
+  <div class="stats-row">
+    <div class="stat-pill"><b id="statUnits">59</b><span>單元素養題組（177 題＋59 開放規準）</span></div>
+    <div class="stat-pill"><b id="statMocks">33</b><span>翰林大章節 40 題會考模擬試卷</span></div>
+    <div class="stat-pill"><b id="statTotalQ">1,497</b><span>全站素養與模擬試題總數</span></div>
+    <div class="stat-pill"><b>184 份</b><span>可列印含畫卡試卷與解答 PDF</span></div>
+  </div>
+  <div class="hero-actions">
+    <a class="btn btn-amber" href="./omr.html">📷 開啟 7-Bit 素養＆40題 OMR 光學讀卡系統</a>
+    <button class="btn btn-outline" onclick="switchTab('guide')">☁️ 綁定教師 Google Sheet 雲端收集</button>
+    <a class="btn btn-outline" href="./Code.gs" download="Literacy_Mock_Code.gs">⬇️ 下載 GAS 雲端後端 (Code.gs)</a>
+  </div>
+</header>
+
+<main class="container">
+  <div class="tab-bar">
+    <button class="tab-btn active" id="tabBtn-units" onclick="switchTab('units')">🧩 59 單元素養題專區（生物・理化・地科・創客）</button>
+    <button class="tab-btn" id="tabBtn-mocks" onclick="switchTab('mocks')">📝 翰林 33 大章節 40 題會考模擬試卷館</button>
+    <button class="tab-btn" id="tabBtn-guide" onclick="switchTab('guide')">📖 108 素養命題原則 ＆ Google Sheet 收集設定</button>
+  </div>
+
+  <!-- TAB 1: 59 Unit Literacy -->
+  <section id="pane-units" class="tab-pane active">
+    <div class="filter-bar">
+      <button class="chip active" data-subj="all" onclick="setUnitSubj('all',this)">全部 (59)</button>
+      <button class="chip" data-subj="bio" onclick="setUnitSubj('bio',this)">🧬 生物 (34)</button>
+      <button class="chip" data-subj="phychem" onclick="setUnitSubj('phychem',this)">⚗️ 理化 (16)</button>
+      <button class="chip" data-subj="earth" onclick="setUnitSubj('earth',this)">🌍 地球科學 (5)</button>
+      <button class="chip" data-subj="maker" onclick="setUnitSubj('maker',this)">🛠️ 創客課程 (4)</button>
+      <input class="search-input" id="unitSearch" placeholder="搜尋單元名稱、章節、情境關鍵字…" oninput="renderUnits()">
+    </div>
+    <div id="unitsGrid" class="grid">載入 59 單元素養題資料中…</div>
+  </section>
+
+  <!-- TAB 2: 33 Chapter 40-Q Mocks -->
+  <section id="pane-mocks" class="tab-pane">
+    <div class="filter-bar">
+      <button class="chip active" data-book="all" onclick="setMockBook('all',this)">全部大章節 (33)</button>
+      <button class="chip" data-book="七上" onclick="setMockBook('七上',this)">七上生物 (6)</button>
+      <button class="chip" data-book="七下" onclick="setMockBook('七下',this)">七下生物 (5)</button>
+      <button class="chip" data-book="八上" onclick="setMockBook('八上',this)">八上理化 (6)</button>
+      <button class="chip" data-book="八下" onclick="setMockBook('八下',this)">八下理化 (5)</button>
+      <button class="chip" data-book="九上" onclick="setMockBook('九上',this)">九上理化地科 (6)</button>
+      <button class="chip" data-book="九下" onclick="setMockBook('九下',this)">九下理化地科 (4)</button>
+      <button class="chip" data-book="創客" onclick="setMockBook('創客',this)">創客綜合 (1)</button>
+      <input class="search-input" id="mockSearch" placeholder="搜尋章節代碼 (如 B1-Ch3, P4-Ch6) 或主題…" oninput="renderMocks()">
+    </div>
+    <div id="mocksGrid" class="grid">載入 33 大章節 40 題模擬試卷中…</div>
+  </section>
+
+  <!-- TAB 3: Guidelines & GAS Setup -->
+  <section id="pane-guide" class="tab-pane">
+    <div class="info-panel">
+      <h2>☁️ 綁定教師 Google Sheet 雲端成績與錯題收集（選用）</h2>
+      <p>貼上您的 Google Apps Script 網頁應用程式網址後，從本入口開啟的所有「線上素養作答」、「40 題模擬考」與「7-Bit OMR 讀卡系統」都會自動將全班作答明細、各題誘答統計與 PISA 三向度能力分析寫入您的試算表！</p>
+      <div class="gas-box">
+        <label for="gasInput"><b>教師專屬 Google Apps Script Web App URL：</b></label>
+        <div class="gas-row">
+          <input id="gasInput" type="url" placeholder="https://script.google.com/macros/s/...../exec">
+          <button class="btn btn-blue" onclick="saveGasUrl()">💾 儲存並啟用連動</button>
+          <button class="btn btn-soft" onclick="testGasUrl()">🔍 連線測試</button>
+          <button class="btn btn-soft" onclick="clearGasUrl()">🗑️ 清除</button>
+        </div>
+        <div id="gasStatus" class="status-msg"></div>
+      </div>
+      <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:10px;">
+        <a class="btn btn-green" href="./Code.gs" download="Literacy_Mock_Code.gs">⬇️ 下載四工作表統一後端 Code.gs</a>
+        <button class="btn btn-soft" onclick="copyCodeGs()">📋 一鍵複製 Code.gs 程式碼</button>
+      </div>
+    </div>
+
+    <div class="info-panel">
+      <h2>📖 108 課綱 × PISA 2015 科學素養命題核心原則（本專區設計依據）</h2>
+      <p>本專區全數 59 單元素養題組與 33 大章節 40 題模擬試卷（每份含 28 題核心概念單題 ＋ 4 組 12 題素養題組，素養比例 30%），皆嚴格對齊十二年國教自然科素養導向評量四大特色與 PISA 科學素養三向度：</p>
+      <table class="spec-table">
+        <thead>
+          <tr><th>PISA 2015 素養向度</th><th>對應 108 課綱學習表現</th><th>本專區命題設計特徵</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><b>EP 科學的解釋現象</b></td><td>觀察定題 (po)、推理論證 (tr)</td><td>連結課綱核心科學概念，解釋臺灣在地生活、食安、防災與工程現象（不考死背定義）。</td></tr>
+          <tr><td><b>ID 科學的闡述數據與證據</b></td><td>分析詮釋 (pa)、溝通分享 (tc)</td><td>提供結構化實測數據表、比較表或族群／氣象紀錄，要求學生判讀趨勢、計算並判斷推論證據力。</td></tr>
+          <tr><td><b>ED 評估和設計科學探究</b></td><td>計畫執行 (pe)、反思批判</td><td>聚焦操縱／控制／應變變因辨識、實驗操作安全與誤差批判、迷思澄清與改良方案。</td></tr>
+        </tbody>
+      </table>
+      <table class="spec-table">
+        <thead>
+          <tr><th>生活情境脈絡層次</th><th>涵蓋主題領域</th><th>評量回饋雙軌機制</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><b>個人（Personal）</b></td><td>飲食健康、視力保健、居家電路安全、校園探究、創客實作</td><td rowspan="3">
+            ① <b>線上即時作答</b>：自動計分、會考等級（A++～C）、PISA 三向度達標長條圖、逐題詳解、開放題 5/2/0 分規準自評與雲端寫入。<br>
+            ② <b>紙本 7-Bit OMR 讀卡</b>：試卷內建四角定位點與 7-Bit 試卷識別碼，手機或筆電鏡頭秒讀 3 題素養卡與 40 題模擬答案卡！
+          </td></tr>
+          <tr><td><b>社會（Social）</b></td><td>臺灣石虎與黑面琵鷺保育、彰化重金屬食安、高鐵與 0403 地震速報、梅雨颱風</td></tr>
+          <tr><td><b>全球（Global）</b></td><td>2050 淨零碳排、10% 能量塔、聖嬰現象與全球暖化、半導體週期表與再生能源</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<!-- QR Code Modal -->
+<div id="qrModal" class="modal-bg" onclick="if(event.target===this) closeQr()">
+  <div class="modal-box">
+    <h3 id="qrTitle" style="margin:0 0 6px;">掃描 QR Code 線上作答</h3>
+    <div id="qrSub" style="font-size:13px; color:#475569;"></div>
+    <img id="qrImg" src="" alt="QR Code">
+    <div id="qrUrl" class="modal-url"></div>
+    <div style="display:flex; gap:8px; justify-content:center;">
+      <button class="btn btn-blue btn-sm" onclick="copyQrUrl()">📋 複製連結</button>
+      <a id="qrOpenBtn" class="btn btn-green btn-sm" href="#" target="_blank">🚀 直接開啟</a>
+      <button class="btn btn-soft btn-sm" onclick="closeQr()">關閉</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  作者：臺中市大雅國中林永祥老師｜信箱：<a href="mailto:9502@tyjh.tc.edu.tw">9502@tyjh.tc.edu.tw</a><br>
+  國中自然自主學習四學模式公開授課島嶼｜59 單元素養題專區 × 翰林 33 大章節 40 題會考模擬試卷館
+</footer>
+
+<script>
+const GAS_KEY = 'srl_literacy_gas_url';
+let CATALOG = null;
+let curUnitSubj = 'all';
+let curMockBook = 'all';
+let currentQrUrl = '';
+
+const SUBJ_META = {
+  bio: { label: '🧬 生物', cls: 'tag-bio' },
+  phychem: { label: '⚗️ 理化', cls: 'tag-phychem' },
+  earth: { label: '🌍 地科', cls: 'tag-earth' },
+  maker: { label: '🛠️ 創客', cls: 'tag-maker' }
+};
+
+function getGasUrl() {
+  const sp = new URLSearchParams(location.search);
+  const fromUrl = sp.get('api');
+  if (fromUrl) {
+    localStorage.setItem(GAS_KEY, fromUrl);
+    return fromUrl;
+  }
+  return localStorage.getItem(GAS_KEY) || '';
+}
+
+function buildQuizUrl(mode, id) {
+  const api = getGasUrl();
+  const base = './quiz.html?mode=' + encodeURIComponent(mode) + '&id=' + encodeURIComponent(id);
+  return api ? base + '&api=' + encodeURIComponent(api) : base;
+}
+
+function buildAbsQuizUrl(mode, id) {
+  const api = getGasUrl();
+  const base = 'https://otterlin.github.io/phychem-srl-hub/literacy/quiz.html?mode=' + encodeURIComponent(mode) + '&id=' + encodeURIComponent(id);
+  return api ? base + '&api=' + encodeURIComponent(api) : base;
+}
+
+function switchTab(tab) {
+  ['units', 'mocks', 'guide'].forEach(t => {
+    document.getElementById('tabBtn-' + t).classList.toggle('active', t === tab);
+    document.getElementById('pane-' + t).classList.toggle('active', t === tab);
+  });
+}
+
+function setUnitSubj(subj, el) {
+  curUnitSubj = subj;
+  document.querySelectorAll('#pane-units .chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderUnits();
+}
+
+function setMockBook(book, el) {
+  curMockBook = book;
+  document.querySelectorAll('#pane-mocks .chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderMocks();
+}
+
+function esc(s) {
+  return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function renderUnits() {
+  if (!CATALOG) return;
+  const kw = (document.getElementById('unitSearch').value || '').trim().toLowerCase();
+  const list = CATALOG.units.filter(u => {
+    if (curUnitSubj !== 'all' && u.subject !== curUnitSubj) return false;
+    if (kw) {
+      const hay = (u.title + ' ' + u.chapter + ' ' + u.scenarioTitle + ' ' + u.slug + ' ' + u.contextTheme).toLowerCase();
+      if (!hay.includes(kw)) return false;
+    }
+    return true;
+  });
+
+  const grid = document.getElementById('unitsGrid');
+  if (!list.length) {
+    grid.innerHTML = '<div style="padding:24px;color:#64748b;">找不到符合條件的單元素養題。</div>';
+    return;
+  }
+
+  grid.innerHTML = list.map(u => {
+    const sm = SUBJ_META[u.subject] || SUBJ_META.bio;
+    const qUrl = buildQuizUrl('unit', u.slug);
+    const absUrl = buildAbsQuizUrl('unit', u.slug);
+    return `
+      <article class="card">
+        <div class="card-top">
+          <span class="tag ${sm.cls}">${sm.label} #${String(u.unitId).padStart(2,'0')}</span>
+          <span class="tag tag-ctx">${esc(u.contextLevel)}・${esc(u.contextTheme)}</span>
+          <span class="tag tag-pisa">EP+ID+ED+開放題</span>
+        </div>
+        <h3>${esc(u.title)}</h3>
+        <div class="card-sub">${esc(u.chapter)}</div>
+        <div class="card-scenario">${esc(u.scenarioTitle)}</div>
+        <div class="card-actions">
+          <a class="btn btn-blue btn-sm" href="${qUrl}">🚀 線上素養作答</a>
+          <a class="btn btn-soft btn-sm" href="./${esc(u.pdfFile)}" target="_blank">📄 試卷含畫卡 PDF</a>
+          <a class="btn btn-soft btn-sm" href="./${esc(u.keyPdfFile)}" target="_blank">🔑 解答規準 PDF</a>
+          <button class="btn btn-soft btn-sm" onclick="openQr('${esc(u.title)}','單元 #${String(u.unitId).padStart(2,'0')} 線上素養作答','${esc(absUrl)}')">📱 QR</button>
+        </div>
+      </article>
+    `;
+  }).join('');
+}
+
+function renderMocks() {
+  if (!CATALOG) return;
+  const kw = (document.getElementById('mockSearch').value || '').trim().toLowerCase();
+  const list = CATALOG.mocks.filter(m => {
+    if (curMockBook !== 'all' && !m.book.includes(curMockBook)) return false;
+    if (kw) {
+      const hay = (m.code + ' ' + m.title + ' ' + m.book + ' ' + m.unitSlugs.join(' ')).toLowerCase();
+      if (!hay.includes(kw)) return false;
+    }
+    return true;
+  });
+
+  const grid = document.getElementById('mocksGrid');
+  if (!list.length) {
+    grid.innerHTML = '<div style="padding:24px;color:#64748b;">找不到符合條件的章節模擬試卷。</div>';
+    return;
+  }
+
+  grid.innerHTML = list.map(m => {
+    const sm = SUBJ_META[m.subject] || SUBJ_META.phychem;
+    const qUrl = buildQuizUrl('mock', m.code);
+    const absUrl = buildAbsQuizUrl('mock', m.code);
+    const p = m.pisaDistribution || { EP: 0, ID: 0, ED: 0 };
+    return `
+      <article class="card">
+        <div class="card-top">
+          <span class="tag ${sm.cls}">M${String(m.mockId).padStart(2,'0')}・${esc(m.code)}</span>
+          <span class="tag tag-ctx">${esc(m.book)}</span>
+          <span class="tag tag-pisa">40 題（含 12 題素養）</span>
+        </div>
+        <h3>${esc(m.title)}</h3>
+        <div class="card-sub">測驗 50 分鐘｜EP ${p.EP} 題・ID ${p.ID} 題・ED ${p.ED} 題｜末頁附 40 題 OMR 答案卡</div>
+        <div class="card-actions">
+          <a class="btn btn-amber btn-sm" href="${qUrl}">🚀 線上 40 題模擬考</a>
+          <a class="btn btn-soft btn-sm" href="./${esc(m.pdfFile)}" target="_blank">📄 40題卷＋畫卡 PDF</a>
+          <a class="btn btn-soft btn-sm" href="./${esc(m.keyPdfFile)}" target="_blank">🔑 解答詳解 PDF</a>
+          <button class="btn btn-soft btn-sm" onclick="openQr('${esc(m.title)}','M${String(m.mockId).padStart(2,'0')} 線上 40 題會考模擬','${esc(absUrl)}')">📱 QR</button>
+        </div>
+      </article>
+    `;
+  }).join('');
+}
+
+function openQr(title, sub, url) {
+  currentQrUrl = url;
+  document.getElementById('qrTitle').textContent = title;
+  document.getElementById('qrSub').textContent = sub;
+  document.getElementById('qrUrl').textContent = url;
+  document.getElementById('qrOpenBtn').href = url;
+  document.getElementById('qrImg').src = 'https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=6&data=' + encodeURIComponent(url);
+  document.getElementById('qrModal').classList.add('open');
+}
+
+function closeQr() {
+  document.getElementById('qrModal').classList.remove('open');
+}
+
+function copyQrUrl() {
+  navigator.clipboard.writeText(currentQrUrl).then(() => alert('已複製線上測驗連結！'));
+}
+
+function saveGasUrl() {
+  const val = (document.getElementById('gasInput').value || '').trim();
+  const st = document.getElementById('gasStatus');
+  if (!val || !val.startsWith('https://script.google.com/')) {
+    st.style.color = '#dc2626';
+    st.textContent = '⚠️ 請輸入正確的 https://script.google.com/macros/s/.../exec 網址。';
+    return;
+  }
+  localStorage.setItem(GAS_KEY, val);
+  st.style.color = '#16a34a';
+  st.textContent = '✅ 已儲存並自動連動所有線上測驗與 7-Bit OMR 讀卡按鈕！';
+  renderUnits();
+  renderMocks();
+}
+
+function clearGasUrl() {
+  localStorage.removeItem(GAS_KEY);
+  document.getElementById('gasInput').value = '';
+  document.getElementById('gasStatus').textContent = '已清除教師雲端試算表綁定（目前為本機單機模式）。';
+  renderUnits();
+  renderMocks();
+}
+
+async function testGasUrl() {
+  const val = (document.getElementById('gasInput').value || '').trim();
+  const st = document.getElementById('gasStatus');
+  if (!val) { st.textContent = '請先貼上 GAS 網址。'; return; }
+  st.style.color = '#2563eb';
+  st.textContent = '連線測試中…';
+  try {
+    const res = await fetch(val + '?action=ping');
+    const data = await res.json();
+    if (data && data.ok) {
+      st.style.color = '#16a34a';
+      st.textContent = '✅ 連線成功！服務正常：' + (data.service || 'OK');
+    } else {
+      st.style.color = '#d97706';
+      st.textContent = '⚠️ 收到回應但格式非預期：' + JSON.stringify(data);
+    }
+  } catch (e) {
+    st.style.color = '#dc2626';
+    st.textContent = '❌ 無法連線（請確認 GAS 部署權限設為「所有人 Anyone」）：' + e.message;
+  }
+}
+
+async function copyCodeGs() {
+  try {
+    const txt = await fetch('./Code.gs').then(r => r.text());
+    await navigator.clipboard.writeText(txt);
+    alert('已完整複製 Code.gs 到剪貼簿！請貼到 Google Sheet → 擴充功能 → Apps Script。');
+  } catch (e) {
+    alert('複製失敗，請改點「下載 Code.gs」檔案。');
+  }
+}
+
+async function init() {
+  const savedGas = getGasUrl();
+  if (savedGas) {
+    document.getElementById('gasInput').value = savedGas;
+    const st = document.getElementById('gasStatus');
+    st.style.color = '#16a34a';
+    st.textContent = '✅ 目前已綁定教師雲端試算表，點擊線上測驗與 QR 皆會自動帶入收集參數。';
+  }
+  const sp = new URLSearchParams(location.search);
+  if (sp.get('tab') === 'mocks') switchTab('mocks');
+  else if (sp.get('tab') === 'guide') switchTab('guide');
+
+  try {
+    CATALOG = await fetch('./data/catalog.json').then(r => r.json());
+    document.getElementById('statUnits').textContent = CATALOG.unitCount;
+    document.getElementById('statMocks').textContent = CATALOG.mockCount;
+    document.getElementById('statTotalQ').textContent = CATALOG.totalQuestions.toLocaleString();
+    renderUnits();
+    renderMocks();
+  } catch (err) {
+    document.getElementById('unitsGrid').innerHTML = '<div style="color:#dc2626;padding:16px;">載入 catalog.json 失敗：' + esc(err.message) + '</div>';
+  }
+}
+
+init();
+</script>
+</body>
+</html>
