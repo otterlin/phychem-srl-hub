@@ -103,7 +103,7 @@
   .chip.active { background: #1e3a8a; color: #fff; border-color: #1e3a8a; }
   .search-input {
     margin-left: auto; padding: 7px 12px; border-radius: 8px; border: 1px solid #cbd5e1;
-    min-width: 220px; font-size: 13.5px; font-family: inherit;
+    flex: 1 1 220px; min-width: 0; max-width: 100%; font-size: 13.5px; font-family: inherit;
   }
 
   .grid {
@@ -304,7 +304,9 @@
   國中自然自主學習四學模式公開授課島嶼｜59 單元素養題專區 × 翰林 33 大章節 40 題會考模擬試卷館
 </footer>
 
+<script src="./data/catalog_data.js"></script>
 <script>
+const REMOTE_BASE = 'https://otterlin.github.io/phychem-srl-hub/literacy/';
 const GAS_KEY = 'srl_literacy_gas_url';
 let CATALOG = null;
 let curUnitSubj = 'all';
@@ -330,7 +332,7 @@ function getGasUrl() {
 
 function buildQuizUrl(mode, id) {
   const api = getGasUrl();
-  const base = './quiz.html?mode=' + encodeURIComponent(mode) + '&id=' + encodeURIComponent(id);
+  const base = getAssetBase() + 'quiz.html?mode=' + encodeURIComponent(mode) + '&id=' + encodeURIComponent(id);
   return api ? base + '&api=' + encodeURIComponent(api) : base;
 }
 
@@ -399,8 +401,8 @@ function renderUnits() {
         <div class="card-scenario">${esc(u.scenarioTitle)}</div>
         <div class="card-actions">
           <a class="btn btn-blue btn-sm" href="${qUrl}">🚀 線上素養作答</a>
-          <a class="btn btn-soft btn-sm" href="./${esc(u.pdfFile)}" target="_blank">📄 試卷含畫卡 PDF</a>
-          <a class="btn btn-soft btn-sm" href="./${esc(u.keyPdfFile)}" target="_blank">🔑 解答規準 PDF</a>
+          <a class="btn btn-soft btn-sm" href="${getAssetBase()}${esc(u.pdfFile)}" target="_blank">📄 試卷含畫卡 PDF</a>
+          <a class="btn btn-soft btn-sm" href="${getAssetBase()}${esc(u.keyPdfFile)}" target="_blank">🔑 解答規準 PDF</a>
           <button class="btn btn-soft btn-sm" onclick="openQr('${esc(u.title)}','單元 #${String(u.unitId).padStart(2,'0')} 線上素養作答','${esc(absUrl)}')">📱 QR</button>
         </div>
       </article>
@@ -442,8 +444,8 @@ function renderMocks() {
         <div class="card-sub">測驗 50 分鐘｜EP ${p.EP} 題・ID ${p.ID} 題・ED ${p.ED} 題｜末頁附 40 題 OMR 答案卡</div>
         <div class="card-actions">
           <a class="btn btn-amber btn-sm" href="${qUrl}">🚀 線上 40 題模擬考</a>
-          <a class="btn btn-soft btn-sm" href="./${esc(m.pdfFile)}" target="_blank">📄 40題卷＋畫卡 PDF</a>
-          <a class="btn btn-soft btn-sm" href="./${esc(m.keyPdfFile)}" target="_blank">🔑 解答詳解 PDF</a>
+          <a class="btn btn-soft btn-sm" href="${getAssetBase()}${esc(m.pdfFile)}" target="_blank">📄 40題卷＋畫卡 PDF</a>
+          <a class="btn btn-soft btn-sm" href="${getAssetBase()}${esc(m.keyPdfFile)}" target="_blank">🔑 解答詳解 PDF</a>
           <button class="btn btn-soft btn-sm" onclick="openQr('${esc(m.title)}','M${String(m.mockId).padStart(2,'0')} 線上 40 題會考模擬','${esc(absUrl)}')">📱 QR</button>
         </div>
       </article>
@@ -514,14 +516,42 @@ async function testGasUrl() {
   }
 }
 
+function getAssetBase() {
+  try {
+    if (location.protocol === 'http:' || location.protocol === 'https:') {
+      const p = location.pathname;
+      if (p.endsWith('/')) return location.origin + p;
+      if (p.endsWith('.html')) return location.origin + p.slice(0, p.lastIndexOf('/') + 1);
+      return location.origin + p + '/';
+    }
+    if (location.protocol === 'file:') {
+      return location.href.slice(0, location.href.lastIndexOf('/') + 1);
+    }
+  } catch (e) {}
+  return REMOTE_BASE;
+}
+
 async function copyCodeGs() {
   try {
-    const txt = await fetch('./Code.gs').then(r => r.text());
+    const txt = await fetch(getAssetBase() + 'Code.gs').then(r => r.text());
     await navigator.clipboard.writeText(txt);
     alert('已完整複製 Code.gs 到剪貼簿！請貼到 Google Sheet → 擴充功能 → Apps Script。');
   } catch (e) {
     alert('複製失敗，請改點「下載 Code.gs」檔案。');
   }
+}
+
+async function loadCatalog() {
+  if (window.LITERACY_CATALOG) return window.LITERACY_CATALOG;
+  const urls = [getAssetBase() + 'data/catalog.json', REMOTE_BASE + 'data/catalog.json'];
+  let lastErr = null;
+  for (const u of urls) {
+    try {
+      const r = await fetch(u);
+      if (r.ok) return await r.json();
+    } catch (e) { lastErr = e; }
+  }
+  throw lastErr || new Error('無法載入題庫目錄');
 }
 
 async function init() {
@@ -537,7 +567,7 @@ async function init() {
   else if (sp.get('tab') === 'guide') switchTab('guide');
 
   try {
-    CATALOG = await fetch('./data/catalog.json').then(r => r.json());
+    CATALOG = await loadCatalog();
     document.getElementById('statUnits').textContent = CATALOG.unitCount;
     document.getElementById('statMocks').textContent = CATALOG.mockCount;
     document.getElementById('statTotalQ').textContent = CATALOG.totalQuestions.toLocaleString();

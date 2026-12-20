@@ -176,7 +176,10 @@
   國中自然自主學習島嶼｜7-Bit OMR 雙模式光學讀卡與 108 課綱 PISA 診斷系統
 </footer>
 
+<script src="./data/omr_geom_data.js"></script>
+<script src="./data/catalog_data.js"></script>
 <script>
+const REMOTE_BASE = 'https://otterlin.github.io/phychem-srl-hub/literacy/';
 const GAS_KEY = 'srl_literacy_gas_url';
 const LETTERS = ['A', 'B', 'C', 'D'];
 let GEOM = null;
@@ -558,7 +561,8 @@ function loadImageAndScan(src) {
 async function runSampleCard(url) {
   document.getElementById('scanStatus').textContent = '正在光學掃描範例答案卡…';
   try {
-    await loadImageAndScan(url);
+    const resolved = url.startsWith('./') ? (getAssetBase() + url.slice(2)) : url;
+    await loadImageAndScan(resolved);
   } catch (e) {
     document.getElementById('scanStatus').textContent = '❌ ' + e.message;
   }
@@ -656,13 +660,36 @@ async function uploadAllToGas() {
   }
 }
 
+function getAssetBase() {
+  try {
+    if (location.protocol === 'http:' || location.protocol === 'https:') {
+      const p = location.pathname;
+      if (p.endsWith('/')) return location.origin + p;
+      if (p.endsWith('.html')) return location.origin + p.slice(0, p.lastIndexOf('/') + 1);
+      return location.origin + p + '/';
+    }
+    if (location.protocol === 'file:') {
+      return location.href.slice(0, location.href.lastIndexOf('/') + 1);
+    }
+  } catch (e) {}
+  return REMOTE_BASE;
+}
+
+async function fetchJsonSafe(relPath, globalObj) {
+  if (globalObj) return globalObj;
+  for (const u of [getAssetBase() + relPath, REMOTE_BASE + relPath]) {
+    try { const r = await fetch(u); if (r.ok) return await r.json(); } catch (e) {}
+  }
+  throw new Error('無法載入 ' + relPath);
+}
+
 async function init() {
   const savedGas = new URLSearchParams(location.search).get('api') || localStorage.getItem(GAS_KEY) || '';
   if (savedGas) document.getElementById('gasUrlInput').value = savedGas;
 
   const [g, c] = await Promise.all([
-    fetch('./data/omr_geom.json').then(r => r.json()),
-    fetch('./data/catalog.json').then(r => r.json())
+    fetchJsonSafe('data/omr_geom.json', window.OMR_GEOM_DATA),
+    fetchJsonSafe('data/catalog.json', window.LITERACY_CATALOG)
   ]);
   GEOM = g;
   CATALOG = c;

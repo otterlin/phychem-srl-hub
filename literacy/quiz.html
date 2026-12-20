@@ -237,7 +237,9 @@
   國中自然自主學習島嶼｜108 課綱 PISA 素養評量與翰林 33 大章節 40 題會考模擬系統
 </footer>
 
+<script src="./data/unit_literacy_data.js"></script>
 <script>
+const REMOTE_BASE = 'https://otterlin.github.io/phychem-srl-hub/literacy/';
 const GAS_KEY = 'srl_literacy_gas_url';
 const LETTERS = ['A', 'B', 'C', 'D'];
 const PISA_LABEL = {
@@ -498,6 +500,49 @@ function resetExam() {
   location.reload();
 }
 
+function getAssetBase() {
+  try {
+    if (location.protocol === 'http:' || location.protocol === 'https:') {
+      const p = location.pathname;
+      if (p.endsWith('/')) return location.origin + p;
+      if (p.endsWith('.html')) return location.origin + p.slice(0, p.lastIndexOf('/') + 1);
+      return location.origin + p + '/';
+    }
+    if (location.protocol === 'file:') {
+      return location.href.slice(0, location.href.lastIndexOf('/') + 1);
+    }
+  } catch (e) {}
+  return REMOTE_BASE;
+}
+
+function loadScriptData(src, globalName) {
+  return new Promise((resolve, reject) => {
+    window[globalName] = null;
+    const s = document.createElement('script');
+    s.src = src;
+    s.onload = () => window[globalName] ? resolve(window[globalName]) : reject(new Error('Empty script data'));
+    s.onerror = () => reject(new Error('Script load failed: ' + src));
+    document.head.appendChild(s);
+  });
+}
+
+async function loadUnitBank() {
+  if (window.UNIT_LITERACY_DATA) return window.UNIT_LITERACY_DATA;
+  for (const u of [getAssetBase() + 'data/unit_literacy.json', REMOTE_BASE + 'data/unit_literacy.json']) {
+    try { const r = await fetch(u); if (r.ok) return await r.json(); } catch (e) {}
+  }
+  return await loadScriptData(REMOTE_BASE + 'data/unit_literacy_data.js', 'UNIT_LITERACY_DATA');
+}
+
+async function loadMockExam(code) {
+  const safe = encodeURIComponent(code);
+  try { return await loadScriptData(getAssetBase() + `data/mocks/${safe}.js`, 'MOCK_EXAM_DATA'); } catch (e) {}
+  for (const u of [getAssetBase() + `data/mocks/${safe}.json`, REMOTE_BASE + `data/mocks/${safe}.json`]) {
+    try { const r = await fetch(u); if (r.ok) return await r.json(); } catch (e) {}
+  }
+  return await loadScriptData(REMOTE_BASE + `data/mocks/${safe}.js`, 'MOCK_EXAM_DATA');
+}
+
 async function init() {
   const sp = new URLSearchParams(location.search);
   MODE = (sp.get('mode') === 'mock') ? 'mock' : 'unit';
@@ -505,15 +550,15 @@ async function init() {
 
   try {
     if (MODE === 'unit') {
-      const bank = await fetch('./data/unit_literacy.json').then(r => r.json());
+      const bank = await loadUnitBank();
       const u = bank.units.find(x => x.slug === ITEM_ID) || bank.units[0];
       EXAM = {
         code: `U${String(u.unitId).padStart(2,'0')}_${u.slug}`,
         title: u.title,
         subtitle: u.chapter,
         timeMinutes: 10,
-        pdfUrl: `./pdfs/units/${String(u.unitId).padStart(2,'0')}_${u.slug}_literacy.pdf`,
-        keyPdfUrl: `./pdfs/units/${String(u.unitId).padStart(2,'0')}_${u.slug}_literacy_key.pdf`,
+        pdfUrl: getAssetBase() + `pdfs/units/${String(u.unitId).padStart(2,'0')}_${u.slug}_literacy.pdf`,
+        keyPdfUrl: getAssetBase() + `pdfs/units/${String(u.unitId).padStart(2,'0')}_${u.slug}_literacy_key.pdf`,
         questions: u.questions.map(q => ({ ...q, section: 'literacy', concept_tag: u.contextTheme })),
         unitData: u
       };
@@ -549,14 +594,14 @@ async function init() {
         </div>
       `;
     } else {
-      const m = await fetch(`./data/mocks/${encodeURIComponent(ITEM_ID)}.json`).then(r => r.json());
+      const m = await loadMockExam(ITEM_ID);
       EXAM = {
         code: m.code,
         title: m.title,
         subtitle: m.book,
         timeMinutes: m.timeMinutes || 50,
-        pdfUrl: `./pdfs/mocks/${String(m.mockId).padStart(2,'0')}_${m.code}_mock40.pdf`,
-        keyPdfUrl: `./pdfs/mocks/${String(m.mockId).padStart(2,'0')}_${m.code}_mock40_key.pdf`,
+        pdfUrl: getAssetBase() + `pdfs/mocks/${String(m.mockId).padStart(2,'0')}_${m.code}_mock40.pdf`,
+        keyPdfUrl: getAssetBase() + `pdfs/mocks/${String(m.mockId).padStart(2,'0')}_${m.code}_mock40_key.pdf`,
         questions: m.questions,
         mockData: m
       };
